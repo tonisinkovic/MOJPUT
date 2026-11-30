@@ -11,3 +11,4 @@ export { AdventHowItWorks } from "./AdventHowItWorks";
 export { AdventLandingFooter } from "./AdventLandingFooter";
 export { AdventPrizeDrawSection } from "./AdventPrizeDrawSection";
 export { AdventReferralCatchUpCta } from "./AdventReferralCatchUpCta";
+export { AdventPrivateLeagueSection } from "./AdventPrivateLeagueSection";

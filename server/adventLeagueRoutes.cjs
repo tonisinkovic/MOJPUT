@@ -128,6 +128,15 @@ const {
 } = require("./adventLeagueDraw.cjs");
 const { isLocalQuizTestRequest, ensureLocalGuest, readGuestKey } = require("./adventLocalTest.cjs");
 const { getAdventReminderStatus, optInAdventReminder } = require("./adventStartReminder.cjs");
+const {
+  listMyLeagues,
+  createPrivateLeague,
+  joinPrivateLeague,
+  getLeagueDetail,
+  renamePrivateLeague,
+  removeLeagueMember,
+  leavePrivateLeague,
+} = require("./adventPrivateLeagues.cjs");
 
 function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddleware, adminMiddleware, getChatDayKey }) {
   function localOpenDayKeys() {
@@ -752,6 +761,87 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
     } catch (err) {
       console.error("[advent/draw/enter]", err);
       return apiFail(res, 500, "Prijava u nagradnu igru nije uspjela.");
+    }
+  });
+
+  app.get("/api/advent/leagues/mine", authMiddleware, async (req, res) => {
+    try {
+      const leagues = await listMyLeagues(db, req.user.id);
+      return res.json({ success: true, data: { leagues } });
+    } catch (err) {
+      console.error("[advent/leagues/mine]", err);
+      return apiFail(res, 500, "Ne mogu učitati tvoje lige.");
+    }
+  });
+
+  app.post("/api/advent/leagues", authMiddleware, async (req, res) => {
+    try {
+      const league = await createPrivateLeague(db, req.user.id, req.body?.name);
+      return res.json({ success: true, data: { league } });
+    } catch (err) {
+      if (err?.status) return apiFail(res, err.status, err.message);
+      console.error("[advent/leagues]", err);
+      return apiFail(res, 500, "Liga nije kreirana. Pokušaj ponovno.");
+    }
+  });
+
+  app.post("/api/advent/leagues/join", authMiddleware, async (req, res) => {
+    try {
+      const result = await joinPrivateLeague(db, req.user.id, req.body?.code);
+      return res.json({ success: true, data: result });
+    } catch (err) {
+      if (err?.status) return apiFail(res, err.status, err.message, err.status === 404 ? "LEAGUE_NOT_FOUND" : undefined);
+      console.error("[advent/leagues/join]", err);
+      return apiFail(res, 500, "Pridruživanje ligi nije uspjelo. Pokušaj ponovno.");
+    }
+  });
+
+  app.get("/api/advent/leagues/:id", authMiddleware, async (req, res) => {
+    try {
+      const todayKey = resolveTodayDayKey(getChatDayKey);
+      const data = await getLeagueDetail(db, req.user.id, req.params.id, {
+        scope: String(req.query.scope || "season").toLowerCase(),
+        dayKey: isDayKeyInSeason(todayKey) ? todayKey : null,
+      });
+      if (!data) return apiFail(res, 404, "Liga nije pronađena ili više nisi njezin član.", "LEAGUE_NOT_FOUND");
+      res.set("Cache-Control", "no-store");
+      return res.json({ success: true, data });
+    } catch (err) {
+      console.error("[advent/leagues/:id]", err);
+      return apiFail(res, 500, "Ne mogu učitati ligu.");
+    }
+  });
+
+  app.patch("/api/advent/leagues/:id", authMiddleware, async (req, res) => {
+    try {
+      const league = await renamePrivateLeague(db, req.user.id, req.params.id, req.body?.name);
+      return res.json({ success: true, data: { league } });
+    } catch (err) {
+      if (err?.status) return apiFail(res, err.status, err.message, err.status === 404 ? "LEAGUE_NOT_FOUND" : undefined);
+      console.error("[advent/leagues/rename]", err);
+      return apiFail(res, 500, "Naziv lige nije promijenjen. Pokušaj ponovno.");
+    }
+  });
+
+  app.delete("/api/advent/leagues/:id/members/:memberId", authMiddleware, async (req, res) => {
+    try {
+      const result = await removeLeagueMember(db, req.user.id, req.params.id, req.params.memberId);
+      return res.json({ success: true, data: result });
+    } catch (err) {
+      if (err?.status) return apiFail(res, err.status, err.message);
+      console.error("[advent/leagues/remove-member]", err);
+      return apiFail(res, 500, "Član nije uklonjen. Pokušaj ponovno.");
+    }
+  });
+
+  app.post("/api/advent/leagues/:id/leave", authMiddleware, async (req, res) => {
+    try {
+      const result = await leavePrivateLeague(db, req.user.id, req.params.id);
+      return res.json({ success: true, data: result });
+    } catch (err) {
+      if (err?.status) return apiFail(res, err.status, err.message, err.status === 404 ? "LEAGUE_NOT_FOUND" : undefined);
+      console.error("[advent/leagues/leave]", err);
+      return apiFail(res, 500, "Napuštanje lige nije uspjelo. Pokušaj ponovno.");
     }
   });
 

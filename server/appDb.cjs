@@ -150,6 +150,7 @@ const INSERT_RETURNING_TABLES = new Set([
   "advent_day_attempts",
   "advent_question_answers",
   "advent_answer_reports",
+  "advent_private_leagues",
 ]);
 
 function needsReturningId(sql) {
@@ -397,6 +398,7 @@ function migrateSqlite(db) {
   migrateAdventPrizeDrawSqlite(db);
   migrateAdventAnswerReportsSqlite(db);
   migrateAdventStartRemindersSqlite(db);
+  migrateAdventPrivateLeaguesSqlite(db);
 
   const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
   if (!userCols.includes("user_type")) {
@@ -863,6 +865,7 @@ async function migratePg(pool) {
   await migrateAdventPrizeDrawPg(run);
   await migrateAdventAnswerReportsPg(run);
   await migrateAdventStartRemindersPg(run);
+  await migrateAdventPrivateLeaguesPg(run);
 
   let migrated;
   try {
@@ -1186,6 +1189,59 @@ async function migrateAdventStartRemindersPg(run) {
     created_at TIMESTAMPTZ NOT NULL,
     sent_at TIMESTAMPTZ
   )`);
+}
+
+function migrateAdventPrivateLeaguesSqlite(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS advent_private_leagues (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      owner_user_id INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_advent_private_leagues_owner ON advent_private_leagues(owner_user_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS advent_private_league_members (
+      league_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      joined_at TEXT NOT NULL,
+      PRIMARY KEY (league_id, user_id),
+      FOREIGN KEY (league_id) REFERENCES advent_private_leagues(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_advent_private_league_members_user ON advent_private_league_members(user_id, joined_at);
+
+    INSERT INTO advent_private_league_members (league_id, user_id, joined_at)
+      SELECT id, owner_user_id, created_at FROM advent_private_leagues WHERE 1 = 1
+      ON CONFLICT DO NOTHING;
+  `);
+}
+
+async function migrateAdventPrivateLeaguesPg(run) {
+  await run(`CREATE TABLE IF NOT EXISTS advent_private_leagues (
+    id SERIAL PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    owner_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL
+  )`);
+  await run(
+    "CREATE INDEX IF NOT EXISTS idx_advent_private_leagues_owner ON advent_private_leagues(owner_user_id, created_at)",
+  );
+  await run(`CREATE TABLE IF NOT EXISTS advent_private_league_members (
+    league_id INTEGER NOT NULL REFERENCES advent_private_leagues(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    joined_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (league_id, user_id)
+  )`);
+  await run(
+    "CREATE INDEX IF NOT EXISTS idx_advent_private_league_members_user ON advent_private_league_members(user_id, joined_at)",
+  );
+  await run(`INSERT INTO advent_private_league_members (league_id, user_id, joined_at)
+    SELECT id, owner_user_id, created_at FROM advent_private_leagues WHERE 1 = 1
+    ON CONFLICT DO NOTHING`);
 }
 
 function migrateAdventAnswerReportsSqlite(db) {

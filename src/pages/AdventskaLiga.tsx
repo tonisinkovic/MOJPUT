@@ -23,6 +23,7 @@ import {
   AdventRulesSection,
   AdventPrizeDrawSection,
   AdventReferralCatchUpCta,
+  AdventPrivateLeagueSection,
 } from "@/components/advent-landing";
 import { adventFetchMe, adventOptInStartReminder, isApiError } from "@/lib/adventLeagueApi";
 import { buildAdventCalendarDays, getSeasonPhase, getZagrebDayKey, type AdventCalendarDay } from "@/lib/adventLeagueLanding";
@@ -200,6 +201,7 @@ const AdventskaLiga = () => {
                   {user ? (
                     <AdventPrizeDrawSection loggedIn initialEntered={prizeDrawEntered} />
                   ) : null}
+                  <AdventPrivateLeagueSection loggedIn={Boolean(user)} />
                   {phase === "before" ? (
                     <p className="advent-glass-gold rounded-xl px-4 py-3 text-sm font-semibold" style={{ color: "hsl(var(--advent-gold))" }}>
                       Kalendar je otvoren cijeli prosinac. Kviz pitanja kreću 5. prosinca.

@@ -1,4 +1,5 @@
-import { apiGet, apiPost, type ApiResponse } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost, type ApiResponse } from "@/lib/api";
+import type { AdventLeaderboardEntry } from "@/lib/adventLeagueLeaderboard";
 
 export const ADVENT_QUESTIONS_PER_DAY = 10;
 
@@ -212,6 +213,69 @@ export async function adventFetchPrizeDrawMe() {
 
 export async function adventEnterPrizeDraw() {
   return apiPost<{ entered: boolean; already?: boolean; joinedAt?: string }>("/api/advent/draw/enter", {});
+}
+
+export type AdventPrivateLeague = {
+  id: number;
+  name: string;
+  code: string;
+  createdAt: string;
+  isOwner?: boolean;
+  memberCount?: number;
+};
+
+export type AdventPrivateLeagueMember = {
+  memberId: number;
+  username: string;
+  joinedAt: string;
+  isOwner: boolean;
+  isYou: boolean;
+};
+
+export type AdventPrivateLeagueScope = "season" | "day";
+
+export type AdventPrivateLeagueDetail = {
+  league: AdventPrivateLeague;
+  members: AdventPrivateLeagueMember[];
+  leaderboard: {
+    scope: AdventPrivateLeagueScope;
+    dayKey: string | null;
+    dayAvailable: boolean;
+    entries: AdventLeaderboardEntry[];
+    self: AdventLeaderboardEntry | null;
+  };
+  updatedAt: string;
+};
+
+export async function adventFetchMyLeagues() {
+  return apiGet<{ leagues: AdventPrivateLeague[] }>("/api/advent/leagues/mine");
+}
+
+export async function adventCreateLeague(name: string) {
+  return apiPost<{ league: AdventPrivateLeague }>("/api/advent/leagues", { name });
+}
+
+export async function adventJoinLeague(code: string) {
+  return apiPost<{ league: AdventPrivateLeague; alreadyMember: boolean }>("/api/advent/leagues/join", { code });
+}
+
+export async function adventFetchLeagueDetail(leagueId: number, scope: AdventPrivateLeagueScope = "season") {
+  return apiGet<AdventPrivateLeagueDetail>(`/api/advent/leagues/${leagueId}?scope=${scope}`);
+}
+
+export async function adventRenameLeague(leagueId: number, name: string) {
+  return apiPatch<{ league: { id: number; name: string } }>(`/api/advent/leagues/${leagueId}`, { name });
+}
+
+export async function adventRemoveLeagueMember(leagueId: number, memberId: number) {
+  return apiDelete<{ removed: boolean; username: string }>(`/api/advent/leagues/${leagueId}/members/${memberId}`);
+}
+
+export async function adventLeaveLeague(leagueId: number) {
+  return apiPost<{ left: boolean; deleted: boolean; newOwner: string | null }>(
+    `/api/advent/leagues/${leagueId}/leave`,
+    {},
+  );
 }
 
 export function isApiError<T>(res: ApiResponse<T>): res is { success: false; message: string; code?: string } {
