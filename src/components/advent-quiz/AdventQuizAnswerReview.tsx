@@ -49,7 +49,7 @@ export function AdventQuizAnswerReview({ answers }: AdventQuizAnswerReviewProps)
             return (
               <article key={`${answer.questionIndex}-${index}`} className="rounded-xl border border-[hsl(var(--advent-frost)/0.12)] p-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-[hsl(var(--advent-frost)/0.45)]">
-                  Pitanje {answer.questionIndex + 1}
+                  Pitanje {index + 1}
                 </p>
                 <p className="mt-1 text-sm font-semibold leading-relaxed text-[hsl(var(--advent-ivory))]">
                   {answer.questionText || "Pitanje"}

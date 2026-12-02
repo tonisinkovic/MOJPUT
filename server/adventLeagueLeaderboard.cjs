@@ -12,6 +12,7 @@ function clampPaging(limit, offset) {
 function publicEntry(row, viewerUserId) {
   return {
     rank: row.rank,
+    userId: row.userId,
     username: row.username,
     totalScore: row.totalScore,
     daysPlayed: row.daysPlayed ?? undefined,
@@ -19,38 +20,71 @@ function publicEntry(row, viewerUserId) {
   };
 }
 
-async function getAdventSeasonLeaderboard(db, limit, offset) {
+const PLAYER_FILTER = `COALESCE(u.email, '') NOT LIKE 'advent-guest-%@localhost.test'`;
+const SEASON_FROM = "0000-01-01";
+const SEASON_TO = "9999-12-31";
+const WEEKS = require("../src/data/advent-league/weeks.json");
+
+function rangeStandingsSql() {
+  return `
+  SELECT
+    u.id AS id,
+    u.username,
+    COALESCE(SUM(CASE WHEN a.completed = 1 THEN a.total_score ELSE 0 END), 0) AS total_score,
+    COALESCE(SUM(CASE WHEN a.completed = 1 THEN 1 ELSE 0 END), 0) AS days_played,
+    MAX(CASE WHEN a.completed = 1 THEN a.submitted_at END) AS last_submit
+  FROM users u
+  LEFT JOIN advent_day_attempts a
+    ON a.user_id = u.id AND a.day_key >= ? AND a.day_key <= ?
+  WHERE ${PLAYER_FILTER}
+  GROUP BY u.id, u.username
+  `;
+}
+
+function standingShape(row) {
+  if (!row) return null;
+  const totalScore = Number(row.total_score) || 0;
+  const aheadScore = row.ahead_username ? Number(row.ahead_score) || 0 : null;
+  return {
+    rank: Number(row.rank),
+    username: row.username,
+    totalScore,
+    daysPlayed: Number(row.days_played) || 0,
+    ahead: row.ahead_username
+      ? {
+          username: row.ahead_username,
+          totalScore: aheadScore,
+          gap: Math.max(0, aheadScore - totalScore),
+        }
+      : null,
+  };
+}
+
+async function getAdventRangeLeaderboard(db, fromKey, toKey, limit, offset) {
   const { limit: lim, offset: off } = clampPaging(limit, offset);
 
   const rows = await db
     .prepare(
       `
-    SELECT
-      u.id as user_id,
-      u.username,
-      SUM(a.total_score) as total_score,
-      COUNT(*) as days_played,
-      MAX(a.submitted_at) as last_submit
-    FROM advent_day_attempts a
-    INNER JOIN users u ON u.id = a.user_id
-    WHERE a.completed = 1
-    GROUP BY u.id, u.username
-    ORDER BY total_score DESC, days_played DESC, last_submit ASC, u.id ASC
+    SELECT id AS user_id, username, total_score, days_played, last_submit
+    FROM (
+      ${rangeStandingsSql()}
+    ) standings
+    ORDER BY total_score DESC, days_played DESC,
+      CASE WHEN last_submit IS NULL THEN 1 ELSE 0 END,
+      last_submit ASC,
+      id ASC
     LIMIT ? OFFSET ?
   `,
     )
-    .all(lim, off);
+    .all(fromKey, toKey, lim, off);
 
   const countRow = await db
     .prepare(
       `
-    SELECT COUNT(*) as c FROM (
-      SELECT u.id
-      FROM advent_day_attempts a
-      INNER JOIN users u ON u.id = a.user_id
-      WHERE a.completed = 1
-      GROUP BY u.id
-    )
+    SELECT COUNT(*) AS c
+    FROM users u
+    WHERE ${PLAYER_FILTER}
   `,
     )
     .get();
@@ -69,6 +103,21 @@ async function getAdventSeasonLeaderboard(db, limit, offset) {
     limit: lim,
     offset: off,
   };
+}
+
+async function getAdventSeasonLeaderboard(db, limit, offset) {
+  return getAdventRangeLeaderboard(db, SEASON_FROM, SEASON_TO, limit, offset);
+}
+
+function adventWeekById(weekId) {
+  return WEEKS.find((week) => week.id === Number(weekId)) || null;
+}
+
+async function getAdventWeekLeaderboard(db, weekId, limit, offset) {
+  const week = adventWeekById(weekId);
+  if (!week) return null;
+  const page = await getAdventRangeLeaderboard(db, week.from, week.to, limit, offset);
+  return { ...page, week };
 }
 
 async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
@@ -118,54 +167,52 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
   };
 }
 
-async function getAdventSeasonStandingForUser(db, userId) {
+async function getAdventRangeStandingForUser(db, userId, fromKey, toKey) {
   const row = await db
     .prepare(
       `
     WITH standings AS (
-      SELECT
-        u.id,
-        u.username,
-        SUM(a.total_score) AS total_score,
-        COUNT(*) AS days_played,
-        MAX(a.submitted_at) AS last_submit
-      FROM advent_day_attempts a
-      INNER JOIN users u ON u.id = a.user_id
-      WHERE a.completed = 1
-      GROUP BY u.id, u.username
+      ${rangeStandingsSql()}
     ),
     ranked AS (
       SELECT
-        s1.id,
-        s1.username,
-        s1.total_score,
-        s1.days_played,
-        (
-          SELECT COUNT(*) + 1
-          FROM standings s2
-          WHERE
-            (s2.total_score > s1.total_score)
-            OR (s2.total_score = s1.total_score AND s2.days_played > s1.days_played)
-            OR (s2.total_score = s1.total_score AND s2.days_played = s1.days_played AND s2.last_submit < s1.last_submit)
-            OR (s2.total_score = s1.total_score AND s2.days_played = s1.days_played AND s2.last_submit = s1.last_submit AND s2.id < s1.id)
+        id,
+        username,
+        total_score,
+        days_played,
+        ROW_NUMBER() OVER (
+          ORDER BY total_score DESC, days_played DESC,
+            CASE WHEN last_submit IS NULL THEN 1 ELSE 0 END,
+            last_submit ASC,
+            id ASC
         ) AS rank
-      FROM standings s1
+      FROM standings
     )
-    SELECT rank, username, total_score, days_played
-    FROM ranked
-    WHERE id = ?
+    SELECT
+      r.rank,
+      r.username,
+      r.total_score,
+      r.days_played,
+      prev.username AS ahead_username,
+      prev.total_score AS ahead_score
+    FROM ranked r
+    LEFT JOIN ranked prev ON prev.rank = r.rank - 1
+    WHERE r.id = ?
   `,
     )
-    .get(userId);
+    .get(fromKey, toKey, userId);
 
-  if (!row) return null;
+  return standingShape(row);
+}
 
-  return {
-    rank: Number(row.rank),
-    username: row.username,
-    totalScore: Number(row.total_score) || 0,
-    daysPlayed: Number(row.days_played) || 0,
-  };
+async function getAdventSeasonStandingForUser(db, userId) {
+  return getAdventRangeStandingForUser(db, userId, SEASON_FROM, SEASON_TO);
+}
+
+async function getAdventWeekStandingForUser(db, userId, weekId) {
+  const week = adventWeekById(weekId);
+  if (!week) return null;
+  return getAdventRangeStandingForUser(db, userId, week.from, week.to);
 }
 
 async function getAdventDailyStandingForUser(db, userId, dayKey) {
@@ -225,7 +272,11 @@ module.exports = {
   clampPaging,
   publicEntry,
   getAdventSeasonLeaderboard,
+  getAdventWeekLeaderboard,
   getAdventDailyLeaderboard,
   getAdventSeasonStandingForUser,
+  getAdventWeekStandingForUser,
   getAdventDailyStandingForUser,
+  adventWeekById,
+  WEEKS,
 };

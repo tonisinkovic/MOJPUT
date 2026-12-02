@@ -7,6 +7,7 @@ import { AdventSnowfall } from "@/components/advent/AdventSnowfall";
 import { AdventLeaderboard } from "@/components/advent-landing/AdventLeaderboard";
 import { getSeasonPhase, getZagrebDayKey } from "@/lib/adventLeagueLanding";
 import { isLocalhostBrowser } from "@/lib/adventLocalTest";
+import { isDayKeyQuizDay } from "@/lib/adventSeasonConfig";
 import season from "@/data/advent-league/season.json";
 
 const AdventLeaderboardPage = () => {
@@ -14,7 +15,7 @@ const AdventLeaderboardPage = () => {
   const todayKey = useMemo(() => getZagrebDayKey(), []);
   const phase = useMemo(() => getSeasonPhase(todayKey), [todayKey]);
   const localTest = isLocalhostBrowser();
-  const dayKeyForDaily = localTest ? season.startDate : phase === "active" ? todayKey : undefined;
+  const dayKeyForDaily = localTest ? season.startDate : phase === "active" && isDayKeyQuizDay(todayKey) ? todayKey : undefined;
   const celebrate = new URLSearchParams(location.search).get("slavlje") === "1";
 
   return (
@@ -33,6 +34,7 @@ const AdventLeaderboardPage = () => {
             <AdventLeaderboard
               variant="full"
               todayKey={dayKeyForDaily}
+              clockDayKey={todayKey}
               defaultScope="season"
               celebrate={celebrate}
             />

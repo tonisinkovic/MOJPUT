@@ -6,7 +6,7 @@ const perks = [
   {
     icon: Map,
     title: "Otkrij put",
-    text: "Svaki dan kratko pitanje vezano uz škole, fakultete i MojPut alate.",
+    text: "Svaki dan pitanja o školi, općoj kulturi, glazbi i drugim temama.",
   },
   {
     icon: GraduationCap,

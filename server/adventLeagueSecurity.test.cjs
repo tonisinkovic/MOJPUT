@@ -259,7 +259,7 @@ describe("adventLeagueSecurity", () => {
       {
         attemptId,
         dayKey,
-        questionIndex: 1,
+        questionIndex: start.json.data.questions[1].index,
         selectedAnswer: "a",
         questionStartedAt: new Date().toISOString(),
       },

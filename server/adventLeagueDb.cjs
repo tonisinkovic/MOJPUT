@@ -82,18 +82,18 @@ async function getOrCreateDayAttempt(db, userId, dayKey) {
   }
 }
 
-/** Server-side sidro za mjerenje trajanja odgovora (pitanje 0 = početak pokušaja, inače prethodni answered_at). */
-async function getQuestionTimingAnchorMs(db, attemptId, questionIndex) {
+/** Sidro trajanja: prvo pitanje u igračevom redu kreće od početka pokušaja, svako sljedeće od prethodnog odgovora. */
+async function getQuestionTimingAnchorMs(db, attemptId, previousQuestionIndex) {
   const attempt = await qGet(db, "SELECT started_at FROM advent_day_attempts WHERE id = ?", attemptId);
   if (!attempt?.started_at) return NaN;
   const attemptMs = Date.parse(attempt.started_at);
-  if (!Number.isInteger(questionIndex) || questionIndex < 0) return NaN;
-  if (questionIndex === 0) return attemptMs;
+  if (!Number.isFinite(attemptMs)) return NaN;
+  if (previousQuestionIndex == null) return attemptMs;
   const prev = await qGet(
     db,
     "SELECT answered_at FROM advent_question_answers WHERE attempt_id = ? AND question_index = ?",
     attemptId,
-    questionIndex - 1,
+    previousQuestionIndex,
   );
   if (!prev?.answered_at) return NaN;
   const prevMs = Date.parse(prev.answered_at);
@@ -237,7 +237,7 @@ async function getDayAttemptDetails(db, attemptId) {
         id, question_index, selected_answer, is_correct, score, duration_ms, answered_at
       FROM advent_question_answers
       WHERE attempt_id = ?
-      ORDER BY question_index ASC
+      ORDER BY answered_at ASC, id ASC
     `,
     attemptId,
   );

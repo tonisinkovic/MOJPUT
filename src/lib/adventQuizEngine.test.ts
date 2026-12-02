@@ -6,6 +6,7 @@ import {
 import {
   allQuestionsAnswered,
   firstUnansweredIndex,
+  firstUnansweredPlayPosition,
   mergeAnsweredFromServer,
   questionByIndex,
 } from "@/lib/adventQuizEngine";
@@ -31,6 +32,15 @@ describe("adventQuizEngine", () => {
     const map = mergeAnsweredFromServer(rows);
     expect(allQuestionsAnswered(map)).toBe(true);
     expect(firstUnansweredIndex(map)).toBe(ADVENT_QUESTIONS_PER_DAY);
+  });
+
+  it("nastavlja kviz od prvog neodgovorenog mjesta u igračevom redu", () => {
+    const questions = [{ index: 4 }, { index: 1 }, { index: 0 }];
+    const answered = mergeAnsweredFromServer([
+      { questionIndex: 4, selectedAnswer: "a", correct: true, score: 100, durationMs: 1000 },
+    ] satisfies AdventAnsweredQuestion[]);
+    expect(firstUnansweredPlayPosition(questions, answered)).toBe(1);
+    expect(firstUnansweredPlayPosition(questions, {})).toBe(0);
   });
 
   it("questionByIndex finds by index field", () => {

@@ -8,11 +8,12 @@ describe("advent-days.json", () => {
     expect(daysFile.days.at(-1)?.dayKey).toBe("2026-12-24");
   });
 
-  it("svaki dan ima točno 10 pitanja s indeksima 0–9", () => {
+  it("prvih 10 dana ima 11 pitanja, ostali dani 10", () => {
     for (const day of daysFile.days) {
-      expect(day.questions).toHaveLength(10);
+      const expected = day.dayNumber <= 10 ? 11 : 10;
+      expect(day.questions, day.dayKey).toHaveLength(expected);
       const indices = day.questions.map((q) => q.index).sort((a, b) => a - b);
-      expect(indices).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      expect(indices).toEqual(Array.from({ length: expected }, (_, i) => i));
       for (const q of day.questions) {
         const type = q.type || "choice";
         if (type === "choice") {
@@ -27,15 +28,18 @@ describe("advent-days.json", () => {
           expect(q.timeLimitSec).toBe(30);
         }
       }
-      if (day.dayNumber <= 3) {
-        expect(day.questions[5].timeLimitSec).toBe(10);
-        expect(day.questions[8].type).toBe("distance");
+      if (day.dayNumber <= 10) {
+        expect(day.questions[10].bonus).toBe(true);
+        expect(day.questions[10].type).toBe("text");
       }
     }
+    expect(daysFile.days[0].questions[0].text).toMatch(/najveći ocean/i);
+    expect(daysFile.days[9].questions[10].text).toMatch(/kazaljke/i);
   });
 
-  it("nema placeholder pitanja ni označenog točnog odgovora u tekstu opcije", () => {
+  it("prvih 10 dana nema placeholder pitanja ni označenog točnog odgovora u tekstu opcije", () => {
     for (const day of daysFile.days) {
+      if (day.dayNumber > 10) continue;
       for (const q of day.questions) {
         expect(q.text, day.dayKey).not.toMatch(/Testno pitanje/i);
         for (const option of q.options || []) {

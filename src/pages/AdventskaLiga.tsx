@@ -9,7 +9,6 @@ import { AdventTwinklingStars } from "@/components/advent/AdventTwinklingStars";
 import { AdventFloatingOrnaments } from "@/components/advent/AdventFloatingOrnaments";
 import { AdventChristmasLights } from "@/components/advent/AdventChristmasLights";
 import { AdventChristmasTree } from "@/components/advent/AdventChristmasTree";
-import { AdventPwaInstallHint } from "@/components/advent/AdventPwaInstallHint";
 import { authMe, userFromAuthMe, type AuthUser } from "@/lib/auth";
 import {
   AdventDayGrid,
@@ -25,10 +24,12 @@ import {
   AdventReferralCatchUpCta,
   AdventPrivateLeagueSection,
 } from "@/components/advent-landing";
+import { AdventDayStats } from "@/components/advent-landing/AdventDayStats";
+import { apiGet } from "@/lib/api";
 import { adventFetchMe, adventOptInStartReminder, isApiError } from "@/lib/adventLeagueApi";
 import { buildAdventCalendarDays, getSeasonPhase, getZagrebDayKey, type AdventCalendarDay } from "@/lib/adventLeagueLanding";
 import { isLocalhostBrowser } from "@/lib/adventLocalTest";
-import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
+import { isDayKeyQuizDay, listQuizDayKeys } from "@/lib/adventSeasonConfig";
 import season from "@/data/advent-league/season.json";
 import { trackAdventCtaClick, trackAdventLandingView } from "@/lib/adventLeagueAnalytics";
 import { runAdventReferralCapture } from "@/lib/adventLeagueReferral";
@@ -44,6 +45,8 @@ const AdventskaLiga = () => {
   const [reminderOn, setReminderOn] = useState(false);
   const [reminding, setReminding] = useState(false);
   const [remindError, setRemindError] = useState("");
+  const [statsDay, setStatsDay] = useState<AdventCalendarDay | null>(null);
+  const [playingNow, setPlayingNow] = useState<number | null>(null);
 
   const localPreview = isLocalhostBrowser();
   const localOpenDays = useMemo(() => listQuizDayKeys().slice(0, 2), []);
@@ -52,7 +55,8 @@ const AdventskaLiga = () => {
     [localPreview],
   );
   const phase = useMemo(() => getSeasonPhase(todayKey), [todayKey]);
-  const leaderboardDayKey = phase === "active" ? todayKey : undefined;
+  const leaderboardDayKey = phase === "active" && isDayKeyQuizDay(todayKey) ? todayKey : undefined;
+  const quizTodayOpen = isDayKeyQuizDay(todayKey);
   const calendarDays = useMemo(() => {
     const days = buildAdventCalendarDays(scoresByDay, todayKey, { joinDayKey, catchUpDayKey });
     if (!localPreview) return days;
@@ -118,6 +122,26 @@ const AdventskaLiga = () => {
     setReminderOn(true);
   }, []);
 
+  useEffect(() => {
+    if (!quizTodayOpen) {
+      setPlayingNow(null);
+      return;
+    }
+    let alive = true;
+    const loadLive = () => {
+      void apiGet<{ active: boolean; count: number }>("/api/advent/live").then((res) => {
+        if (!alive || !res.success || !res.data?.active) return;
+        setPlayingNow(res.data.count);
+      });
+    };
+    loadLive();
+    const timer = window.setInterval(loadLive, 30_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [quizTodayOpen]);
+
   const goToTodayQuiz = useCallback(() => {
     trackAdventCtaClick("play_today");
     navigate("/adventska-liga/kviz");
@@ -170,7 +194,6 @@ const AdventskaLiga = () => {
           <div className="advent-orb-frost hidden lg:block" style={{ width: 280, height: 280, bottom: "12%", right: "8%", opacity: 0.08 }} aria-hidden />
 
           <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-10 pt-20 sm:px-5 sm:pb-16 sm:pt-24">
-            <AdventPwaInstallHint />
             <div className="flex flex-col gap-8 lg:gap-10">
               <AdventLandingHero
                 loggedIn={Boolean(user)}
@@ -190,6 +213,7 @@ const AdventskaLiga = () => {
                     reminderOn={reminderOn}
                     reminding={reminding}
                     onRemind={() => void remindBeforeStart()}
+                    playingNow={quizTodayOpen ? playingNow : null}
                   />
                   {remindError ? (
                     <p className="text-sm font-semibold text-[hsl(0,70%,72%)]">{remindError}</p>
@@ -197,7 +221,19 @@ const AdventskaLiga = () => {
                   {catchUpDayKey && catchUpDayNumber ? (
                     <AdventReferralCatchUpCta catchUpDayKey={catchUpDayKey} dayNumber={catchUpDayNumber} />
                   ) : null}
-                  <AdventDayGrid days={calendarDays} todayKey={todayKey} onDaySelect={onDaySelect} />
+                  <AdventDayGrid
+                    days={calendarDays}
+                    todayKey={todayKey}
+                    onDaySelect={onDaySelect}
+                    onClosedDaySelect={setStatsDay}
+                  />
+                  {statsDay ? (
+                    <AdventDayStats
+                      dayKey={statsDay.dayKey}
+                      dayNumber={statsDay.dayNumber}
+                      onClose={() => setStatsDay(null)}
+                    />
+                  ) : null}
                   {user ? (
                     <AdventPrizeDrawSection loggedIn initialEntered={prizeDrawEntered} />
                   ) : null}
@@ -218,7 +254,7 @@ const AdventskaLiga = () => {
                 </div>
 
                 <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-                  <AdventLeaderboard variant="compact" todayKey={leaderboardDayKey} />
+                  <AdventLeaderboard variant="compact" todayKey={leaderboardDayKey} clockDayKey={todayKey} />
                   <AdventRegisterMotivation />
                 </aside>
               </div>

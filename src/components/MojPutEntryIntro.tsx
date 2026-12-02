@@ -662,27 +662,11 @@ function GiveawayCard() {
         Novo — Adventska Liga
       </span>
 
-      {/* Title */}
-      <span
-        className="mt-2 block text-[1.45rem] font-extrabold leading-[1.08] tracking-[-0.04em] sm:text-[1.6rem] lg:mt-4 lg:text-[2.15rem]"
-        style={{
-          fontFamily: "'Mountains of Christmas', cursive",
-          color: "white",
-          textShadow: "0 2px 16px hsl(38 92% 58% / 0.6), 0 4px 24px hsl(350 70% 52% / 0.3)",
-        }}
-      >
-        🎄 20 dana
+      {/* Title — same serif treatment as the league hero */}
+      <span className="advent-entry-title mt-2 block text-[1.55rem] sm:text-[1.7rem] lg:mt-4 lg:text-[2.35rem]">
+        20 dana <em className="advent-hero-accent">znanja</em>
         <br />
-        <span
-          style={{
-            background: "linear-gradient(135deg, hsl(38 92% 68%), hsl(38 70% 80%))",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          znanja i zabave!
-        </span>
+        i zabave
       </span>
 
       {/* Description */}

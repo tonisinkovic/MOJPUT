@@ -1,0 +1,6 @@
+line 1: total 1.90s speech 0.17..0.99s
+line 2: total 5.90s speech 0.16..5.00s
+line 3: total 4.32s speech 0.17..3.42s
+line 4: total 6.36s speech 0.16..5.44s
+line 5: total 8.09s speech 0.17..7.20s
+line 6: total 4.85s speech 0.17..3.96s

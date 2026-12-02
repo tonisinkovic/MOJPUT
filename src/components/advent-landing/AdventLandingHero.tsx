@@ -31,28 +31,29 @@ export function AdventLandingHero({ loggedIn, username, playHref }: AdventLandin
           animate="visible"
           className="relative flex w-full flex-col items-center"
         >
-          <motion.p
-            variants={adventStaggerItem}
-            className="advent-heading text-sm uppercase tracking-[0.12em] advent-text-gold"
-          >
-            🎄 MojPut · Adventska kviz liga 🎁
+          <motion.p variants={adventStaggerItem} className="advent-kicker">
+            <span className="advent-kicker-mark" aria-hidden="true">
+              🎄
+            </span>
+            <span>MojPut · Adventska kviz liga</span>
+            <span className="advent-kicker-mark" aria-hidden="true">
+              🎁
+            </span>
           </motion.p>
 
           <motion.h1
             variants={adventStaggerItem}
-            className="advent-heading mx-auto mt-2 max-w-2xl text-4xl tracking-tight advent-text-ivory sm:text-5xl lg:text-6xl lg:leading-[1.08]"
+            className="advent-heading advent-hero-title mx-auto mt-3.5 max-w-3xl text-[2.35rem] advent-text-ivory sm:text-5xl lg:text-6xl"
           >
-            20 dana{" "}
-            <span className="advent-text-gold">znanja</span>{" "}
-            i izazova
+            20 dana <em className="advent-hero-accent">znanja</em> i izazova
           </motion.h1>
 
           <motion.p
             variants={adventStaggerItem}
             className="mx-auto mt-4 max-w-xl text-sm font-semibold leading-relaxed advent-text-muted sm:text-base"
           >
-            Svaki kviz dan 10 pitanja o školovanju, studijima i karijeri — skupljaj bodove, penji se na ljestvici i
-            otkrivaj MojPut na zabavan način.
+            Svaki kviz dan 10 pitanja o školi, općoj kulturi, glazbi i drugim temama — skupljaj bodove i penji se na
+            ljestvici.
           </motion.p>
 
           {loggedIn && username ? (

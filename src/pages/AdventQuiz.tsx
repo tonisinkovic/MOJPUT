@@ -28,8 +28,7 @@ import {
   type AdventCompletePayload,
 } from "@/lib/adventLeagueApi";
 import {
-  allQuestionsAnswered,
-  firstUnansweredIndex,
+  firstUnansweredPlayPosition,
   mergeAnsweredFromServer,
   questionByIndex,
   type AnsweredMap,
@@ -66,6 +65,7 @@ const AdventQuiz = () => {
   const [questions, setQuestions] = useState<AdventClientQuestion[]>([]);
   const [answeredMap, setAnsweredMap] = useState<AnsweredMap>({});
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [playPosition, setPlayPosition] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [answerText, setAnswerText] = useState("");
   const [lastFeedback, setLastFeedback] = useState<AdventAnswerResult | null>(null);
@@ -83,7 +83,7 @@ const AdventQuiz = () => {
     void runAdventReferralCapture(location.search, location.pathname);
   }, [location.pathname, location.search]);
 
-  const answeredCount = useMemo(() => Object.keys(answeredMap).length, [answeredMap]);
+  const totalQuestions = questions.length > 0 ? questions.length : ADVENT_QUESTIONS_PER_DAY;
   const currentQuestion = useMemo(
     () => (questions.length ? questionByIndex(questions, currentIndex) : null),
     [questions, currentIndex],
@@ -106,13 +106,14 @@ const AdventQuiz = () => {
   }, []);
 
   const beginQuestion = useCallback(
-    async (index: number, ids?: { attemptId: number; dayKey: string; fromUser?: boolean }) => {
+    async (index: number, ids?: { attemptId: number; dayKey: string; fromUser?: boolean; playPosition?: number }) => {
       if (feedbackLock.current && !ids?.fromUser) return;
       if (ids?.fromUser) feedbackLock.current = false;
       const attempt = ids?.attemptId ?? attemptId;
       const day = ids?.dayKey ?? dayKey;
       if (!attempt || !day) {
         setCurrentIndex(index);
+        if (ids?.playPosition != null) setPlayPosition(ids.playPosition);
         setSelectedId(null);
         setAnswerText("");
         setLastFeedback(null);
@@ -128,6 +129,7 @@ const AdventQuiz = () => {
         return;
       }
       setCurrentIndex(index);
+      if (ids?.playPosition != null) setPlayPosition(ids.playPosition);
       setSelectedId(null);
       setAnswerText("");
       setLastFeedback(null);
@@ -246,7 +248,7 @@ const AdventQuiz = () => {
       const merged = mergeAnsweredFromServer(data.answered);
       setAnsweredMap(merged);
 
-      if (data.completed || allQuestionsAnswered(merged)) {
+      if (data.completed || firstUnansweredPlayPosition(data.questions, merged) >= data.questions.length) {
         setPhase("completing");
         const complete = await adventCompleteDay({ attemptId: data.attemptId, dayKey: data.dayKey });
         if (complete.success && complete.data) {
@@ -259,13 +261,17 @@ const AdventQuiz = () => {
         return;
       }
 
-      const next = firstUnansweredIndex(merged);
+      const next = firstUnansweredPlayPosition(data.questions, merged);
       if (!quizStartedTracked.current) {
         quizStartedTracked.current = true;
         trackAdventQuizStarted(data.dayKey, data.dayNumber);
       }
       if (gen !== loadGen.current || feedbackLock.current) return;
-      void beginQuestionRef.current(next, { attemptId: data.attemptId, dayKey: data.dayKey });
+      void beginQuestionRef.current(data.questions[next].index, {
+        attemptId: data.attemptId,
+        dayKey: data.dayKey,
+        playPosition: next,
+      });
     } catch {
       setErrorMessage("Greška mreže. Pokušaj ponovo.");
       setPhase("error");
@@ -359,13 +365,13 @@ const AdventQuiz = () => {
   };
 
   const onFeedbackNext = () => {
-    const answered = lastFeedback?.progress.answered ?? answeredCount;
-    if (answered >= ADVENT_QUESTIONS_PER_DAY) {
+    const nextPosition = playPosition + 1;
+    if (nextPosition >= totalQuestions || !questions[nextPosition]) {
       feedbackLock.current = false;
       void finishQuiz();
       return;
     }
-    void beginQuestion(currentIndex + 1, { fromUser: true });
+    void beginQuestion(questions[nextPosition].index, { fromUser: true, playPosition: nextPosition });
   };
 
   return (
@@ -402,7 +408,7 @@ const AdventQuiz = () => {
             {(phase === "playing" || phase === "confirm" || phase === "submitting" || phase === "feedback") &&
             currentQuestion ? (
               <div className="space-y-5">
-                <AdventQuizProgress current={currentIndex} total={ADVENT_QUESTIONS_PER_DAY} />
+                <AdventQuizProgress current={playPosition} total={totalQuestions} />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <AdventQuizTimer
                     seconds={seconds}
@@ -424,6 +430,7 @@ const AdventQuiz = () => {
                       <AdventQuizQuestionCard
                         question={currentQuestion}
                         dayNumber={dayNumber}
+                        displayNumber={playPosition + 1}
                         selectedId={selectedId}
                         answerText={answerText}
                         disabled={phase !== "playing"}
@@ -455,7 +462,7 @@ const AdventQuiz = () => {
                         explanation={lastFeedback.correct ? lastFeedback.explanation || lastFeedback.detail : null}
                         suggestion={lastFeedback.suggestion}
                         correctAnswerLabel={lastFeedback.correctAnswerLabel}
-                        isLast={lastFeedback.progress.answered >= ADVENT_QUESTIONS_PER_DAY}
+                        isLast={lastFeedback.progress.answered >= totalQuestions}
                         onNext={onFeedbackNext}
                       />
                     ) : null}

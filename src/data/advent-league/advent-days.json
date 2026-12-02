@@ -7,176 +7,163 @@
         {
           "index": 0,
           "type": "text",
-          "text": "Koja država ima najveći broj stanovnika na svijetu?",
-          "category": "Opće znanje",
+          "text": "Koji je najveći ocean na Zemlji?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Indija",
-            "India"
+            "Tihi ocean",
+            "Pacifik",
+            "Pacifički ocean",
+            "Pacific",
+            "Tihi"
           ],
-          "explanation": "Najviše stanovnika ima Indija."
+          "explanation": "Najveći ocean je Tihi ocean (Pacifik)."
         },
         {
           "index": 1,
-          "type": "choice",
-          "text": "Koja se biljka tradicionalno objesi iznad vrata za Božić, ispod koje se ljudi ljube?",
-          "category": "Božić / Advent",
+          "type": "text",
+          "text": "Koji je glavni grad Australije?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
-          "options": [
-            {
-              "id": "a",
-              "text": "Božikovina"
-            },
-            {
-              "id": "b",
-              "text": "Imela"
-            },
-            {
-              "id": "c",
-              "text": "Božićna zvijezda"
-            },
-            {
-              "id": "d",
-              "text": "Lavanda"
-            }
+          "options": [],
+          "acceptedAnswers": [
+            "Canberra",
+            "Kanbera"
           ],
-          "correctAnswer": "b",
-          "explanation": "To je imela."
+          "explanation": "Glavni grad Australije je Canberra."
         },
         {
           "index": 2,
-          "type": "choice",
-          "text": "Otac ima 4 sina. Svaki sin ima jednu sestru. Koliko ukupno djece ima otac?",
-          "category": "Logika",
+          "type": "text",
+          "text": "Tko je napisao „Malog princa”?",
+          "category": "Književnost",
           "timeLimitSec": 30,
-          "options": [
-            {
-              "id": "a",
-              "text": "5"
-            },
-            {
-              "id": "b",
-              "text": "8"
-            },
-            {
-              "id": "c",
-              "text": "9"
-            },
-            {
-              "id": "d",
-              "text": "4"
-            }
+          "options": [],
+          "acceptedAnswers": [
+            "Antoine de Saint-Exupéry",
+            "Antoine de Saint-Exupery",
+            "Antoine de Saint Exupery",
+            "Saint-Exupéry",
+            "Saint-Exupery",
+            "Saint Exupery",
+            "Exupéry",
+            "Exupery"
           ],
-          "correctAnswer": "a",
-          "explanation": "Četiri sina i jedna zajednička sestra — ukupno petero djece."
+          "explanation": "Malog princa napisao je Antoine de Saint-Exupéry."
         },
         {
           "index": 3,
           "type": "text",
-          "text": "Navedite jednu državu koja graniči s Hrvatskom.",
-          "category": "Opće znanje",
+          "text": "Koji je kemijski simbol za zlato?",
+          "category": "Kemija",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Slovenija",
-            "Slovenia",
-            "Mađarska",
-            "Madarska",
-            "Madjarska",
-            "Hungary",
-            "Srbija",
-            "Serbia",
-            "Bosna i Hercegovina",
-            "Bosna",
-            "BiH",
-            "Bosnia",
-            "Bosnia and Herzegovina",
-            "Crna Gora",
-            "Montenegro"
+            "Au",
+            "Aurum"
           ],
-          "explanation": "Hrvatska graniči sa Slovenijom, Mađarskom, Srbijom, Bosnom i Hercegovinom i Crnom Gorom."
+          "explanation": "Kemijski simbol za zlato je Au."
         },
         {
           "index": 4,
           "type": "text",
-          "text": "Tko je napisao roman „Zločin i kazna”?",
-          "category": "Škola – književnost",
+          "text": "U kojem je bendu pjevao Freddie Mercury?",
+          "category": "Glazba",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Fjodor Dostojevski",
-            "Fjodor Mihajlovič Dostojevski",
-            "Dostojevski",
-            "Fyodor Dostoevsky",
-            "F M Dostojevski"
+            "Queen"
           ],
-          "explanation": "Roman je napisao Fjodor Dostojevski."
+          "explanation": "Freddie Mercury pjevao je u bendu Queen."
         },
         {
           "index": 5,
           "type": "text",
-          "text": "Koje je boje snijeg?",
-          "category": "Najlakše pitanje",
-          "timeLimitSec": 10,
+          "text": "Koliko je 15 % od 200?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Bijela",
-            "Bela",
-            "Bijelo",
-            "Bijeli"
+            "30",
+            "trideset"
           ],
-          "explanation": "Snijeg je bijel."
+          "explanation": "15 % od 200 je 30."
         },
         {
           "index": 6,
           "type": "text",
-          "text": "Nastavi niz: 2, 6, 12, 20, 30, __?",
-          "category": "Logika",
+          "text": "Koji broj nedostaje u nizu: 2, 6, 12, 20, 30, __?",
+          "category": "Matematika",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "42"
+            "42",
+            "četrdeset dva",
+            "cetrdeset dva"
           ],
           "explanation": "Razlike rastu za 2: +4, +6, +8, +10, +12. Sljedeći broj je 42."
         },
         {
           "index": 7,
           "type": "text",
-          "text": "Kako se zove razdoblje od četiri nedjelje prije Božića?",
-          "category": "Božić",
-          "timeLimitSec": 30,
-          "options": [],
-          "acceptedAnswers": [
-            "Advent",
-            "Došašće",
-            "Dosasce"
-          ],
-          "explanation": "To razdoblje zove se advent ili došašće."
-        },
-        {
-          "index": 8,
-          "type": "distance",
-          "text": "Kolika je zračna udaljenost između Zagreba i Splita? Odgovor upiši u kilometrima.",
+          "text": "Koliko ukupno polja ima standardna šahovska ploča?",
           "category": "Opće znanje",
           "timeLimitSec": 30,
           "options": [],
-          "distanceKm": 258,
-          "explanation": "Zračna udaljenost Zagreba i Splita je približno 258 km."
+          "acceptedAnswers": [
+            "64",
+            "šezdeset četiri",
+            "sezdeset cetiri"
+          ],
+          "explanation": "Šahovska ploča ima 64 polja."
+        },
+        {
+          "index": 8,
+          "type": "text",
+          "text": "Koji plin biljke upijaju tijekom fotosinteze?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ugljikov dioksid",
+            "CO2",
+            "CO₂",
+            "ugljični dioksid",
+            "ugljicni dioksid"
+          ],
+          "explanation": "Biljke tijekom fotosinteze upijaju ugljikov dioksid (CO₂)."
         },
         {
           "index": 9,
           "type": "text",
-          "text": "Kako se zove književna vrsta kojoj pripada djelo „Judita” Marka Marulića?",
-          "category": "Škola – književnost",
+          "text": "Koji je glavni grad Portugala?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Ep",
-            "Epopeja",
-            "Epska pjesma"
+            "Lisabon",
+            "Lisbon",
+            "Lisboa"
           ],
-          "explanation": "„Judita” je ep."
+          "explanation": "Glavni grad Portugala je Lisabon."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koliko mjeseci u godini ima barem 28 dana?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "12",
+            "dvanaest",
+            "svi",
+            "svih 12",
+            "svi mjeseci"
+          ],
+          "explanation": "Svih 12 mjeseci ima barem 28 dana.",
+          "bonus": true
         }
       ],
       "title": "Adventski kviz — dan 1",
@@ -189,171 +176,178 @@
         {
           "index": 0,
           "type": "text",
-          "text": "Koji je kemijski simbol za zlato?",
-          "category": "Opće znanje",
+          "text": "Koju državu često nazivaju „Zemljom izlazećeg sunca”?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Au",
-            "Aurum"
+            "Japan"
           ],
-          "explanation": "Kemijski simbol za zlato je Au."
+          "explanation": "Zemlja izlazećeg sunca je Japan."
         },
         {
           "index": 1,
-          "type": "choice",
-          "text": "Koliko svijeća tradicionalno ima adventski vijenac?",
-          "category": "Božić / Advent",
-          "timeLimitSec": 30,
-          "options": [
-            {
-              "id": "a",
-              "text": "2"
-            },
-            {
-              "id": "b",
-              "text": "3"
-            },
-            {
-              "id": "c",
-              "text": "4"
-            },
-            {
-              "id": "d",
-              "text": "5"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Adventski vijenac ima četiri svijeće."
-        },
-        {
-          "index": 2,
-          "type": "choice",
-          "text": "U utrci prestigneš osobu koja je na drugom mjestu. Na kojem si sada mjestu?",
-          "category": "Logika",
-          "timeLimitSec": 30,
-          "options": [
-            {
-              "id": "a",
-              "text": "Prvom"
-            },
-            {
-              "id": "b",
-              "text": "Drugom"
-            },
-            {
-              "id": "c",
-              "text": "Trećem"
-            },
-            {
-              "id": "d",
-              "text": "Četvrtom"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Prestigneš osobu na drugom mjestu i zauzmeš njezino, drugo mjesto."
-        },
-        {
-          "index": 3,
           "type": "text",
-          "text": "Navedite jedan planet Sunčeva sustava, osim Zemlje.",
-          "category": "Opće znanje",
+          "text": "Koja rijeka protječe kroz Zagreb?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Merkur",
-            "Mercury",
-            "Venera",
-            "Venus",
-            "Mars",
-            "Jupiter",
-            "Saturn",
-            "Uran",
-            "Uranus",
-            "Neptun",
-            "Neptune"
+            "Sava"
           ],
-          "explanation": "Planeti osim Zemlje su Merkur, Venera, Mars, Jupiter, Saturn, Uran i Neptun."
+          "explanation": "Kroz Zagreb protječe Sava."
+        },
+        {
+          "index": 2,
+          "type": "text",
+          "text": "Kako se zove balet Čajkovskog u kojem se pojavljuje Orašar?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Orašar",
+            "Orasar",
+            "The Nutcracker",
+            "Nutcracker"
+          ],
+          "explanation": "Balet se zove Orašar."
+        },
+        {
+          "index": 3,
+          "type": "choice",
+          "text": "Koji je najveći organ ljudskog tijela?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [
+            {
+              "id": "a",
+              "text": "Jetra"
+            },
+            {
+              "id": "b",
+              "text": "Koža"
+            },
+            {
+              "id": "c",
+              "text": "Pluća"
+            },
+            {
+              "id": "d",
+              "text": "Mozak"
+            }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Najveći organ ljudskog tijela je koža."
         },
         {
           "index": 4,
           "type": "text",
-          "text": "Tko je napisao tragediju „Hamlet”?",
-          "category": "Škola – književnost",
+          "text": "Kako se zovu dvije pjevačice grupe ABBA?",
+          "category": "Glazba",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "William Shakespeare",
-            "Shakespeare",
-            "Vilim Šekspir",
-            "Sekspir",
-            "Šekspir"
+            "Agnetha Fältskog i Anni-Frid Lyngstad",
+            "Agnetha Faltskog i Anni-Frid Lyngstad",
+            "Agnetha Faltskog i Anni Frid Lyngstad",
+            "Agnetha Fältskog i Frida Lyngstad",
+            "Agnetha Faltskog i Frida",
+            "Agnetha i Anni-Frid",
+            "Agnetha i Frida",
+            "Faltskog i Lyngstad"
           ],
-          "explanation": "Hamleta je napisao William Shakespeare."
+          "explanation": "Dvije pjevačice ABBA-e su Agnetha Fältskog i Anni-Frid Lyngstad."
         },
         {
           "index": 5,
           "type": "text",
-          "text": "Koliko dana ima jedan tjedan?",
-          "category": "Najlakše pitanje",
-          "timeLimitSec": 10,
+          "text": "Koliko je 12 na kvadrat?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "7",
-            "Sedam"
+            "144",
+            "sto četrdeset četiri",
+            "sto cetrdeset cetiri"
           ],
-          "explanation": "Tjedan ima 7 dana."
+          "explanation": "12 na kvadrat je 144."
         },
         {
           "index": 6,
           "type": "text",
-          "text": "Tri mačke ulove tri miša za tri minute. Koliko bi mačaka trebalo da ulove 100 miševa za 100 minuta, ako sve rade jednakom brzinom?",
-          "category": "Logika",
+          "text": "Koji broj slijedi u nizu: 1, 1, 2, 3, 5, 8, __?",
+          "category": "Matematika",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "3",
-            "Tri",
-            "3 mačke",
-            "Tri mačke"
+            "13",
+            "trinaest"
           ],
-          "explanation": "Tri mačke uhvate jednog miša u minuti, pa za 100 minuta uhvate 100 miševa. Treba ih i dalje 3."
+          "explanation": "To je Fibonaccijev niz. Sljedeći broj je 13."
         },
         {
           "index": 7,
           "type": "text",
-          "text": "Kako se zove mjesto u kojem se, prema kršćanskoj tradiciji, rodio Isus?",
-          "category": "Božić",
+          "text": "Koliko kostiju ima odrasla osoba (uobičajeno)?",
+          "category": "Biologija",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Betlehem",
-            "Bethlehem",
-            "Betleem"
+            "206",
+            "dvjesto šest",
+            "dvjesto sest"
           ],
-          "explanation": "Prema tradiciji, Isus je rođen u Betlehemu."
+          "explanation": "Odrasla osoba obično ima 206 kostiju."
         },
         {
           "index": 8,
-          "type": "distance",
-          "text": "Kolika je zračna udaljenost između Zagreba i Rijeke? Odgovor upiši u kilometrima.",
-          "category": "Opće znanje",
+          "type": "text",
+          "text": "Koliko metara ima jedan kilometar?",
+          "category": "Matematika",
           "timeLimitSec": 30,
           "options": [],
-          "distanceKm": 132,
-          "explanation": "Zračna udaljenost Zagreba i Rijeke je približno 132 km."
+          "acceptedAnswers": [
+            "1000",
+            "1.000",
+            "1 000",
+            "1000 metara",
+            "1.000 metara",
+            "tisucu",
+            "tisuću",
+            "jedna tisuca",
+            "jedna tisuća"
+          ],
+          "explanation": "Jedan kilometar ima 1000 metara."
         },
         {
           "index": 9,
           "type": "text",
-          "text": "Kako se zove književni rod kojem pripadaju romani, pripovijetke i novele?",
-          "category": "Škola – književnost",
+          "text": "Tko je naslikao Mona Lisu?",
+          "category": "Opće znanje",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Epika"
+            "Leonardo da Vinci",
+            "Da Vinci",
+            "Leonardo"
           ],
-          "explanation": "Romani, pripovijetke i novele pripadaju epici."
+          "explanation": "Mona Lisu naslikao je Leonardo da Vinci."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koji je jedini sisavac sposoban za aktivan let?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Šišmiš",
+            "Sismis",
+            "šišmiši",
+            "sismisi"
+          ],
+          "explanation": "Jedini sisavac koji aktivno leti je šišmiš.",
+          "bonus": true
         }
       ],
       "title": "Adventski kviz — dan 2",
@@ -366,212 +360,163 @@
         {
           "index": 0,
           "type": "text",
-          "text": "Koja je najmanja država na svijetu prema površini?",
-          "category": "Opće znanje",
+          "text": "Koja je najveća država na svijetu prema površini?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Vatikan",
-            "Vatikanska Država",
-            "Vatikanski Grad",
-            "Vatican"
+            "Rusija",
+            "Russia",
+            "Ruska Federacija"
           ],
-          "explanation": "Najmanja država po površini je Vatikan."
+          "explanation": "Najveća država po površini je Rusija."
         },
         {
           "index": 1,
-          "type": "choice",
-          "text": "Koje se tradicionalno božićno piće često priprema od mlijeka, jaja i začina?",
-          "category": "Božić / Advent",
+          "type": "text",
+          "text": "Koji je službeni jezik Brazila?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
-          "options": [
-            {
-              "id": "a",
-              "text": "Limunada"
-            },
-            {
-              "id": "b",
-              "text": "Eggnog"
-            },
-            {
-              "id": "c",
-              "text": "Sangria"
-            },
-            {
-              "id": "d",
-              "text": "Mojito"
-            }
+          "options": [],
+          "acceptedAnswers": [
+            "Portugalski",
+            "portugalski jezik"
           ],
-          "correctAnswer": "b",
-          "explanation": "To piće je eggnog."
+          "explanation": "Službeni jezik Brazila je portugalski."
         },
         {
           "index": 2,
-          "type": "choice",
-          "text": "Ako je jučer bilo dva dana prije četvrtka, koji je dan danas?",
-          "category": "Logika",
+          "type": "text",
+          "text": "Koje more razdvaja Europu i Afriku?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
-          "options": [
-            {
-              "id": "a",
-              "text": "Ponedjeljak"
-            },
-            {
-              "id": "b",
-              "text": "Utorak"
-            },
-            {
-              "id": "c",
-              "text": "Srijeda"
-            },
-            {
-              "id": "d",
-              "text": "Četvrtak"
-            }
+          "options": [],
+          "acceptedAnswers": [
+            "Sredozemno more",
+            "Sredozemlje",
+            "Mediteran",
+            "Mediteransko more"
           ],
-          "correctAnswer": "c",
-          "explanation": "Dva dana prije četvrtka je utorak. Ako je jučer bio utorak, danas je srijeda."
+          "explanation": "Europu i Afriku razdvaja Sredozemno more."
         },
         {
           "index": 3,
           "type": "text",
-          "text": "Navedite jednu državu čiji naziv počinje slovom S.",
+          "text": "Koji je planet najbliži Suncu?",
           "category": "Opće znanje",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Srbija",
-            "Serbia",
-            "Slovenija",
-            "Slovenia",
-            "Slovačka",
-            "Slovakia",
-            "Španjolska",
-            "Spanija",
-            "Spain",
-            "Švedska",
-            "Sweden",
-            "Švicarska",
-            "Switzerland",
-            "Šri Lanka",
-            "Sri Lanka",
-            "Senegal",
-            "Singapur",
-            "Singapore",
-            "Saudijska Arabija",
-            "Saudi Arabia",
-            "Sirija",
-            "Syria",
-            "Sudan",
-            "Surinam",
-            "Suriname",
-            "Sejšeli",
-            "Seychelles",
-            "Sijera Leone",
-            "Sierra Leone",
-            "Salvador",
-            "El Salvador",
-            "Samoa",
-            "San Marino",
-            "Somalija",
-            "Somalia",
-            "Solomonski Otoci",
-            "Solomon Islands",
-            "Sveta Lucija",
-            "Saint Lucia",
-            "Sveti Kristofor i Nevis",
-            "Saint Kitts and Nevis",
-            "Sveti Vincent i Grenadini",
-            "Saint Vincent",
-            "Sveti Toma i Prinsipe",
-            "Sao Tome",
-            "Sjedinjene Američke Države",
-            "Sjedinjene Države",
-            "SAD",
-            "USA",
-            "Sjeverna Koreja",
-            "North Korea",
-            "Sjeverna Makedonija",
-            "North Macedonia",
-            "Srednjoafrička Republika",
-            "Svazi"
+            "Merkur",
+            "Mercury"
           ],
-          "explanation": "Prihvaćaju se države čiji naziv počinje slovom S ili Š, na primjer Srbija, Slovenija ili Španjolska."
+          "explanation": "Suncu je najbliži Merkur."
         },
         {
           "index": 4,
           "type": "text",
-          "text": "Tko je autor „Ilijade”?",
-          "category": "Škola – književnost",
+          "text": "Tko izvodi album „21” i pjesmu „Rolling in the Deep”?",
+          "category": "Glazba",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Homer",
-            "Homera"
+            "Adele"
           ],
-          "explanation": "Ilijadu je napisao Homer."
+          "explanation": "Album „21” i pjesmu „Rolling in the Deep” izvodi Adele."
         },
         {
           "index": 5,
           "type": "text",
-          "text": "Koliko mjeseci ima jedna godina?",
-          "category": "Najlakše pitanje",
-          "timeLimitSec": 10,
+          "text": "Kako se zove proces kojim biljke uz pomoć svjetlosti stvaraju hranu?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "12",
-            "Dvanaest"
+            "Fotosinteza"
           ],
-          "explanation": "Godina ima 12 mjeseci."
+          "explanation": "Taj proces zove se fotosinteza."
         },
         {
           "index": 6,
           "type": "text",
-          "text": "Majka je četiri puta starija od svoje kćeri. Zajedno imaju 50 godina. Koliko godina ima kći?",
+          "text": "Ako u utrci prestigneš osobu na drugom mjestu, na kojem si mjestu?",
           "category": "Logika",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "10",
-            "Deset"
+            "Na drugom mjestu",
+            "Na drugom",
+            "Drugo mjesto",
+            "Drugo",
+            "2",
+            "2. mjesto",
+            "Drugom mjestu"
           ],
-          "explanation": "Ako kći ima 10 godina, majka ima 40. Zbroj je 50."
+          "explanation": "Prestigneš osobu na drugom mjestu i zauzmeš njezino, drugo mjesto."
         },
         {
           "index": 7,
           "type": "text",
-          "text": "Kako se zove poznati sob Djeda Božićnjaka koji ima crveni nos?",
-          "category": "Božić",
+          "text": "Koliko sekundi ima jedan dan?",
+          "category": "Matematika",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Rudolph",
-            "Rudolf"
+            "86400",
+            "86.400",
+            "86 400",
+            "86400 sekundi",
+            "86.400 sekundi",
+            "osamdeset sest tisuca cetiristo",
+            "osamdeset šest tisuća četiristo"
           ],
-          "explanation": "Sob s crvenim nosom zove se Rudolph ili Rudolf."
+          "explanation": "Dan ima 86 400 sekundi."
         },
         {
           "index": 8,
-          "type": "distance",
-          "text": "Kolika je zračna udaljenost između Zagreba i Dubrovnika? Odgovor upiši u kilometrima.",
-          "category": "Opće znanje",
+          "type": "text",
+          "text": "Na kojoj temperaturi se voda ledi pri standardnom atmosferskom tlaku?",
+          "category": "Kemija",
           "timeLimitSec": 30,
           "options": [],
-          "distanceKm": 390,
-          "explanation": "Zračna udaljenost Zagreba i Dubrovnika je približno 390 km."
+          "acceptedAnswers": [
+            "0 °C",
+            "0",
+            "0 c",
+            "0 celzija",
+            "0 stupnjeva",
+            "nula",
+            "nula stupnjeva"
+          ],
+          "explanation": "Voda se ledi na 0 °C."
         },
         {
           "index": 9,
           "type": "text",
-          "text": "Kako se zove stilska figura u kojoj se neživim stvarima ili životinjama daju ljudske osobine?",
-          "category": "Škola – književnost",
+          "text": "Koja je najveća pustinja na Zemlji prema površini?",
+          "category": "Zemljopis",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Personifikacija",
-            "Poosobljenje"
+            "Antarktička pustinja",
+            "Antarktika",
+            "Antarktik",
+            "Antarkticka pustinja"
           ],
-          "explanation": "Ta stilska figura je personifikacija."
+          "explanation": "Najveća pustinja po površini je Antarktička pustinja."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koji se kontinent nalazi na sve četiri Zemljine polutke?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Afrika"
+          ],
+          "explanation": "Na sve četiri polutke nalazi se Afrika.",
+          "bonus": true
         }
       ],
       "title": "Adventski kviz — dan 3",
@@ -583,243 +528,156 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 8, pitanje 1: Testno pitanje za advent kviz (q71)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q71"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q71"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q71"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q71 (tocno)"
-            }
+          "type": "text",
+          "text": "Koliko stranica ima pravilni šesterokut?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "6",
+            "šest",
+            "sest"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 71 na dan 8."
+          "explanation": "Pravilni šesterokut ima 6 stranica."
         },
         {
           "index": 1,
-          "text": "Dan 8, pitanje 2: Testno pitanje za advent kviz (q72)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q72 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q72"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q72"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q72"
-            }
+          "type": "text",
+          "text": "Koji je najtvrđi prirodni mineral na Mohsovoj ljestvici?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Dijamant"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 72 na dan 8."
+          "explanation": "Najtvrđi prirodni mineral na Mohsovoj ljestvici je dijamant."
         },
         {
           "index": 2,
-          "text": "Dan 8, pitanje 3: Testno pitanje za advent kviz (q73)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q73"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q73 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q73"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q73"
-            }
+          "type": "text",
+          "text": "Kako se naziva strah od zatvorenih prostora?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Klaustrofobija"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 73 na dan 8."
+          "explanation": "Strah od zatvorenih prostora naziva se klaustrofobija."
         },
         {
           "index": 3,
-          "text": "Dan 8, pitanje 4: Testno pitanje za advent kviz (q74)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q74"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q74"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q74 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q74"
-            }
+          "type": "text",
+          "text": "Tko je napisao roman „Zločin i kazna”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Fjodor Mihajlovič Dostojevski",
+            "Fjodor Mihajlovic Dostojevski",
+            "Fjodor Dostojevski",
+            "Dostojevski",
+            "Fyodor Dostoevsky",
+            "F M Dostojevski"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 74 na dan 8."
+          "explanation": "Roman je napisao Fjodor Mihajlovič Dostojevski."
         },
         {
           "index": 4,
-          "text": "Dan 8, pitanje 5: Testno pitanje za advent kviz (q75)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q75"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q75"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q75"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q75 (tocno)"
-            }
+          "type": "text",
+          "text": "Tko izvodi pjesmu „Shape of You”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ed Sheeran",
+            "Edward Sheeran"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 75 na dan 8."
+          "explanation": "Pjesmu „Shape of You” izvodi Ed Sheeran."
         },
         {
           "index": 5,
-          "text": "Dan 8, pitanje 6: Testno pitanje za advent kviz (q76)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q76 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q76"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q76"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q76"
-            }
+          "type": "text",
+          "text": "Koja je mjerna jedinica za električni otpor?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Om",
+            "Ohm",
+            "omi"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 76 na dan 8."
+          "explanation": "Mjerna jedinica za električni otpor je om (Ω)."
         },
         {
           "index": 6,
-          "text": "Dan 8, pitanje 7: Testno pitanje za advent kviz (q77)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q77"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q77 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q77"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q77"
-            }
+          "type": "text",
+          "text": "Otac ima četiri kćeri, a svaka kći ima jednog brata. Koliko ukupno djece ima otac?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "5",
+            "pet"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 77 na dan 8."
+          "explanation": "Četiri kćeri i jedan zajednički brat — ukupno petero djece."
         },
         {
           "index": 7,
-          "text": "Dan 8, pitanje 8: Testno pitanje za advent kviz (q78)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q78"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q78"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q78 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q78"
-            }
+          "type": "text",
+          "text": "Koliko tipki ima standardni klavir?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "88",
+            "osamdeset osam"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 78 na dan 8."
+          "explanation": "Standardni klavir ima 88 tipki."
         },
         {
           "index": 8,
-          "text": "Dan 8, pitanje 9: Testno pitanje za advent kviz (q79)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q79"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q79"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q79"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q79 (tocno)"
-            }
+          "type": "text",
+          "text": "Koliko stranica ima trokut?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "3",
+            "tri"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 79 na dan 8."
+          "explanation": "Trokut ima 3 stranice."
         },
         {
           "index": 9,
-          "text": "Dan 8, pitanje 10: Testno pitanje za advent kviz (q80)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q80 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q80"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q80"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q80"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Kanade?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ottawa"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 80 na dan 8."
+          "explanation": "Glavni grad Kanade je Ottawa."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Tri kutije označene su „Jabuke”, „Naranče” i „Miješano”. Sve su oznake pogrešne. Smiješ izvući samo jedan plod iz jedne kutije. Iz koje kutije trebaš izvući plod da bi mogao ispravno označiti sve tri kutije?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Iz kutije označene Miješano",
+            "Miješano",
+            "Kutija Miješano",
+            "Kutija označena Miješano",
+            "Iz kutije miješano",
+            "Mijesano",
+            "Mjesano",
+            "Mješano"
+          ],
+          "explanation": "Iz kutije označene „Miješano”. Budući da je oznaka pogrešna, u njoj su samo jabuke ili samo naranče; taj plod otkriva sadržaj, a preostale se kutije određuju logički.",
+          "bonus": true
         }
       ]
     },
@@ -829,243 +687,156 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 9, pitanje 1: Testno pitanje za advent kviz (q81)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q81"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q81 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q81"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q81"
-            }
+          "type": "text",
+          "text": "Koja je službena valuta Švicarske?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Švicarski franak",
+            "Svicarski franak",
+            "CHF",
+            "franak"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 81 na dan 9."
+          "explanation": "Službena valuta Švicarske je švicarski franak."
         },
         {
           "index": 1,
-          "text": "Dan 9, pitanje 2: Testno pitanje za advent kviz (q82)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q82"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q82"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q82 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q82"
-            }
+          "type": "text",
+          "text": "U kojem se hrvatskom gradu nalaze Morske orgulje?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Zadar"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 82 na dan 9."
+          "explanation": "Morske orgulje nalaze se u Zadru."
         },
         {
           "index": 2,
-          "text": "Dan 9, pitanje 3: Testno pitanje za advent kviz (q83)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q83"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q83"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q83"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q83 (tocno)"
-            }
+          "type": "text",
+          "text": "Kako se zove glavni lik romana „Don Quijote”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Don Quijote",
+            "Don Kihot",
+            "Don Quixote",
+            "Quijote",
+            "Kihot"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 83 na dan 9."
+          "explanation": "Glavni lik zove se Don Quijote."
         },
         {
           "index": 3,
-          "text": "Dan 9, pitanje 4: Testno pitanje za advent kviz (q84)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q84 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q84"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q84"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q84"
-            }
+          "type": "text",
+          "text": "Koji je kemijski simbol za natrij?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Na",
+            "natrij"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 84 na dan 9."
+          "explanation": "Kemijski simbol za natrij je Na."
         },
         {
           "index": 4,
-          "text": "Dan 9, pitanje 5: Testno pitanje za advent kviz (q85)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q85"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q85 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q85"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q85"
-            }
+          "type": "text",
+          "text": "Koji bend izvodi pjesmu „Bohemian Rhapsody”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Queen"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 85 na dan 9."
+          "explanation": "Pjesmu „Bohemian Rhapsody” izvodi Queen."
         },
         {
           "index": 5,
-          "text": "Dan 9, pitanje 6: Testno pitanje za advent kviz (q86)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q86"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q86"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q86 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q86"
-            }
+          "type": "text",
+          "text": "Koliko je 7 × 8 − 12?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "44",
+            "četrdeset četiri",
+            "cetrdeset cetiri"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 86 na dan 9."
+          "explanation": "7 × 8 − 12 = 44."
         },
         {
           "index": 6,
-          "text": "Dan 9, pitanje 7: Testno pitanje za advent kviz (q87)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q87"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q87"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q87"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q87 (tocno)"
-            }
+          "type": "text",
+          "text": "Pet strojeva napravi pet proizvoda za pet minuta. Koliko treba 100 strojeva da naprave 100 proizvoda?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "5 minuta",
+            "5 min",
+            "pet minuta",
+            "5",
+            "pet"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 87 na dan 9."
+          "explanation": "100 strojeva napravi 100 proizvoda za 5 minuta."
         },
         {
           "index": 7,
-          "text": "Dan 9, pitanje 8: Testno pitanje za advent kviz (q88)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q88 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q88"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q88"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q88"
-            }
+          "type": "text",
+          "text": "Koliko slova ima hrvatska abeceda?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "30",
+            "trideset"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 88 na dan 9."
+          "explanation": "Hrvatska abeceda ima 30 slova."
         },
         {
           "index": 8,
-          "text": "Dan 9, pitanje 9: Testno pitanje za advent kviz (q89)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q89"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q89 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q89"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q89"
-            }
+          "type": "text",
+          "text": "Tko je bio prvi čovjek koji je hodao Mjesecom?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Neil Armstrong",
+            "Armstrong",
+            "Nil Armstrong"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 89 na dan 9."
+          "explanation": "Prvi čovjek na Mjesecu bio je Neil Armstrong."
         },
         {
           "index": 9,
-          "text": "Dan 9, pitanje 10: Testno pitanje za advent kviz (q90)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q90"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q90"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q90 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q90"
-            }
+          "type": "text",
+          "text": "Koja je kemijska formula vode?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "H₂O",
+            "H2O",
+            "voda"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 90 na dan 9."
+          "explanation": "Kemijska formula vode je H₂O."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: U kojem su gradu održane prve moderne Olimpijske igre 1896. godine?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Atena",
+            "Athens"
+          ],
+          "explanation": "Prve moderne Olimpijske igre 1896. održane su u Ateni.",
+          "bonus": true
         }
       ]
     },
@@ -1075,243 +846,151 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 10, pitanje 1: Testno pitanje za advent kviz (q91)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q91"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q91"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q91"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q91 (tocno)"
-            }
+          "type": "text",
+          "text": "Koji je najveći planet Sunčeva sustava?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Jupiter"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 91 na dan 10."
+          "explanation": "Najveći planet Sunčeva sustava je Jupiter."
         },
         {
           "index": 1,
-          "text": "Dan 10, pitanje 2: Testno pitanje za advent kviz (q92)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q92 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q92"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q92"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q92"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Norveške?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Oslo"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 92 na dan 10."
+          "explanation": "Glavni grad Norveške je Oslo."
         },
         {
           "index": 2,
-          "text": "Dan 10, pitanje 3: Testno pitanje za advent kviz (q93)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q93"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q93 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q93"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q93"
-            }
+          "type": "text",
+          "text": "Tko je napisao „Romea i Juliju”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "William Shakespeare",
+            "Shakespeare",
+            "Šekspir",
+            "Sekspir",
+            "Vilim Šekspir"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 93 na dan 10."
+          "explanation": "Romea i Juliju napisao je William Shakespeare."
         },
         {
           "index": 3,
-          "text": "Dan 10, pitanje 4: Testno pitanje za advent kviz (q94)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q94"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q94"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q94 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q94"
-            }
+          "type": "text",
+          "text": "Koji je simbol za željezo u periodnom sustavu?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Fe",
+            "željezo",
+            "zelezo"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 94 na dan 10."
+          "explanation": "Simbol za željezo je Fe."
         },
         {
           "index": 4,
-          "text": "Dan 10, pitanje 5: Testno pitanje za advent kviz (q95)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q95"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q95"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q95"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q95 (tocno)"
-            }
+          "type": "text",
+          "text": "Koja je pjevačica poznata po hitu „Bad Romance”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Lady Gaga",
+            "Gaga"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 95 na dan 10."
+          "explanation": "Hit „Bad Romance” pjeva Lady Gaga."
         },
         {
           "index": 5,
-          "text": "Dan 10, pitanje 6: Testno pitanje za advent kviz (q96)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q96 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q96"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q96"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q96"
-            }
+          "type": "text",
+          "text": "Koliko je 9 × 7?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "63",
+            "šezdeset tri",
+            "sezdeset tri"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 96 na dan 10."
+          "explanation": "9 × 7 = 63."
         },
         {
           "index": 6,
-          "text": "Dan 10, pitanje 7: Testno pitanje za advent kviz (q97)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q97"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q97 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q97"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q97"
-            }
+          "type": "text",
+          "text": "Ako je danas srijeda, koji će dan biti za 10 dana?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Subota"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 97 na dan 10."
+          "explanation": "Deset dana nakon srijede je subota."
         },
         {
           "index": 7,
-          "text": "Dan 10, pitanje 8: Testno pitanje za advent kviz (q98)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q98"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q98"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q98 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q98"
-            }
+          "type": "text",
+          "text": "Koliko minuta ima 3 sata i 25 minuta?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "205",
+            "dvjesto pet"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 98 na dan 10."
+          "explanation": "3 sata i 25 minuta imaju 205 minuta."
         },
         {
           "index": 8,
-          "text": "Dan 10, pitanje 9: Testno pitanje za advent kviz (q99)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q99"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q99"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q99"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q99 (tocno)"
-            }
+          "type": "text",
+          "text": "Koja životinja je poznata kao najveći kopneni sisavac?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Afrički slon",
+            "slon",
+            "African elephant"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 99 na dan 10."
+          "explanation": "Najveći kopneni sisavac je afrički slon."
         },
         {
           "index": 9,
-          "text": "Dan 10, pitanje 10: Testno pitanje za advent kviz (q100)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q100 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q100"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q100"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q100"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Slovenije?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ljubljana"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 100 na dan 10."
+          "explanation": "Glavni grad Slovenije je Ljubljana."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koliko je ukupno igrača jedne nogometne momčadi na terenu na početku utakmice?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "11",
+            "jedanaest",
+            "11 igrača",
+            "jedanaest igrača"
+          ],
+          "explanation": "Na terenu je 11 igrača.",
+          "bonus": true
         }
       ]
     },
@@ -1321,243 +1000,151 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 11, pitanje 1: Testno pitanje za advent kviz (q101)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q101"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q101 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q101"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q101"
-            }
+          "type": "text",
+          "text": "Koji je ocean između Afrike, Azije i Australije?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Indijski ocean"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 101 na dan 11."
+          "explanation": "To je Indijski ocean."
         },
         {
           "index": 1,
-          "text": "Dan 11, pitanje 2: Testno pitanje za advent kviz (q102)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q102"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q102"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q102 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q102"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Grčke?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Atena",
+            "Athens"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 102 na dan 11."
+          "explanation": "Glavni grad Grčke je Atena."
         },
         {
           "index": 2,
-          "text": "Dan 11, pitanje 3: Testno pitanje za advent kviz (q103)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q103"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q103"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q103"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q103 (tocno)"
-            }
+          "type": "text",
+          "text": "Tko je autor serijala knjiga o Harryju Potteru?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "J. K. Rowling",
+            "JK Rowling",
+            "J.K. Rowling",
+            "J K Rowling",
+            "Joanne Rowling",
+            "Rowling"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 103 na dan 11."
+          "explanation": "Serijal o Harryju Potteru napisala je J. K. Rowling."
         },
         {
           "index": 3,
-          "text": "Dan 11, pitanje 4: Testno pitanje za advent kviz (q104)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q104 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q104"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q104"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q104"
-            }
+          "type": "text",
+          "text": "Koji je kemijski simbol za kisik?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "O",
+            "kisik"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 104 na dan 11."
+          "explanation": "Kemijski simbol za kisik je O."
         },
         {
           "index": 4,
-          "text": "Dan 11, pitanje 5: Testno pitanje za advent kviz (q105)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q105"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q105 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q105"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q105"
-            }
+          "type": "text",
+          "text": "Koji je bend objavio pjesmu „Viva la Vida”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Coldplay"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 105 na dan 11."
+          "explanation": "Pjesmu „Viva la Vida” objavio je Coldplay."
         },
         {
           "index": 5,
-          "text": "Dan 11, pitanje 6: Testno pitanje za advent kviz (q106)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q106"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q106"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q106 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q106"
-            }
+          "type": "text",
+          "text": "Koliko je 144 podijeljeno s 12?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "12",
+            "dvanaest"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 106 na dan 11."
+          "explanation": "144 podijeljeno s 12 je 12."
         },
         {
           "index": 6,
-          "text": "Dan 11, pitanje 7: Testno pitanje za advent kviz (q107)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q107"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q107"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q107"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q107 (tocno)"
-            }
+          "type": "text",
+          "text": "Nastavi niz: 3, 6, 12, 24, __?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "48",
+            "četrdeset osam",
+            "cetrdeset osam"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 107 na dan 11."
+          "explanation": "Svaki broj je dvostruko veći od prethodnog. Sljedeći je 48."
         },
         {
           "index": 7,
-          "text": "Dan 11, pitanje 8: Testno pitanje za advent kviz (q108)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q108 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q108"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q108"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q108"
-            }
+          "type": "text",
+          "text": "Koliko bridova ima kocka?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "12",
+            "dvanaest"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 108 na dan 11."
+          "explanation": "Kocka ima 12 bridova."
         },
         {
           "index": 8,
-          "text": "Dan 11, pitanje 9: Testno pitanje za advent kviz (q109)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q109"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q109 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q109"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q109"
-            }
+          "type": "text",
+          "text": "Koja je najbrža kopnena životinja?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Gepard",
+            "cheetah"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 109 na dan 11."
+          "explanation": "Najbrža kopnena životinja je gepard."
         },
         {
           "index": 9,
-          "text": "Dan 11, pitanje 10: Testno pitanje za advent kviz (q110)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q110"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q110"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q110 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q110"
-            }
+          "type": "text",
+          "text": "Koji hrvatski grad se nalazi na ušću Neretve?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ploče",
+            "Ploce"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 110 na dan 11."
+          "explanation": "Na ušću Neretve su Ploče."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koliko je ukupno kvadrata na šahovskoj ploči ako brojimo sve veličine kvadrata, od 1×1 do 8×8?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "204",
+            "dvjesto četiri",
+            "dvjesto cetiri"
+          ],
+          "explanation": "Zbroj 1² + 2² + … + 8² je 204.",
+          "bonus": true
         }
       ]
     },
@@ -1567,243 +1154,154 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 12, pitanje 1: Testno pitanje za advent kviz (q111)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q111"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q111"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q111"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q111 (tocno)"
-            }
+          "type": "text",
+          "text": "Koja je najmanja država na svijetu prema površini?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Vatikan",
+            "Vatikanska Država",
+            "Vatikanski Grad",
+            "Vatican",
+            "Vatican City"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 111 na dan 12."
+          "explanation": "Najmanja država po površini je Vatikan."
         },
         {
           "index": 1,
-          "text": "Dan 12, pitanje 2: Testno pitanje za advent kviz (q112)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q112 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q112"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q112"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q112"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Irske?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Dublin"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 112 na dan 12."
+          "explanation": "Glavni grad Irske je Dublin."
         },
         {
           "index": 2,
-          "text": "Dan 12, pitanje 3: Testno pitanje za advent kviz (q113)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q113"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q113 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q113"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q113"
-            }
+          "type": "text",
+          "text": "Tko je napisao „Proces”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Franz Kafka",
+            "Kafka",
+            "Franc Kafka"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 113 na dan 12."
+          "explanation": "Proces je napisao Franz Kafka."
         },
         {
           "index": 3,
-          "text": "Dan 12, pitanje 4: Testno pitanje za advent kviz (q114)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q114"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q114"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q114 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q114"
-            }
+          "type": "text",
+          "text": "Koji je kemijski simbol za srebro?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ag",
+            "srebro"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 114 na dan 12."
+          "explanation": "Kemijski simbol za srebro je Ag."
         },
         {
           "index": 4,
-          "text": "Dan 12, pitanje 5: Testno pitanje za advent kviz (q115)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q115"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q115"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q115"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q115 (tocno)"
-            }
+          "type": "text",
+          "text": "Tko izvodi pjesmu „Hips Don't Lie”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Shakira"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 115 na dan 12."
+          "explanation": "Pjesmu „Hips Don't Lie” izvodi Shakira."
         },
         {
           "index": 5,
-          "text": "Dan 12, pitanje 6: Testno pitanje za advent kviz (q116)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q116 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q116"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q116"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q116"
-            }
+          "type": "text",
+          "text": "Koliko je 25 % od 360?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "90",
+            "devedeset"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 116 na dan 12."
+          "explanation": "25 % od 360 je 90."
         },
         {
           "index": 6,
-          "text": "Dan 12, pitanje 7: Testno pitanje za advent kviz (q117)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q117"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q117 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q117"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q117"
-            }
+          "type": "text",
+          "text": "Ako su svi ZOR-ovi MIP-ovi, a nijedan MIP nije LUN, može li neki ZOR biti LUN?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ne",
+            "Ne može",
+            "Ne moze",
+            "Ne može biti"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 117 na dan 12."
+          "explanation": "Ne. Ako su svi ZOR-ovi MIP-ovi, a nijedan MIP nije LUN, nijedan ZOR ne može biti LUN."
         },
         {
           "index": 7,
-          "text": "Dan 12, pitanje 8: Testno pitanje za advent kviz (q118)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q118"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q118"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q118 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q118"
-            }
+          "type": "text",
+          "text": "Koliko dana ima prijestupna godina?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "366",
+            "tristo šezdeset šest",
+            "tristo sezdeset sest"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 118 na dan 12."
+          "explanation": "Prijestupna godina ima 366 dana."
         },
         {
           "index": 8,
-          "text": "Dan 12, pitanje 9: Testno pitanje za advent kviz (q119)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q119"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q119"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q119"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q119 (tocno)"
-            }
+          "type": "text",
+          "text": "Koji je instrument imao Louis Armstrong kao svoj najpoznatiji instrument?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Truba",
+            "trumpet"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 119 na dan 12."
+          "explanation": "Louis Armstrong najpoznatiji je po trubi."
         },
         {
           "index": 9,
-          "text": "Dan 12, pitanje 10: Testno pitanje za advent kviz (q120)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q120 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q120"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q120"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q120"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Mađarske?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Budimpešta",
+            "Budimpesta",
+            "Budapest"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 120 na dan 12."
+          "explanation": "Glavni grad Mađarske je Budimpešta."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koliko srca ima hobotnica?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "3",
+            "tri",
+            "tri srca"
+          ],
+          "explanation": "Hobotnica ima 3 srca.",
+          "bonus": true
         }
       ]
     },
@@ -1813,243 +1311,155 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 13, pitanje 1: Testno pitanje za advent kviz (q121)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q121"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q121 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q121"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q121"
-            }
+          "type": "text",
+          "text": "Koja je najduža rijeka u Europi?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Volga"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 121 na dan 13."
+          "explanation": "Najduža rijeka u Europi je Volga."
         },
         {
           "index": 1,
-          "text": "Dan 13, pitanje 2: Testno pitanje za advent kviz (q122)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q122"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q122"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q122 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q122"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Islanda?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Reykjavík",
+            "Reykjavik",
+            "Rejkjavik",
+            "Rejkjavík"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 122 na dan 13."
+          "explanation": "Glavni grad Islanda je Reykjavík."
         },
         {
           "index": 2,
-          "text": "Dan 13, pitanje 3: Testno pitanje za advent kviz (q123)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q123"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q123"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q123"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q123 (tocno)"
-            }
+          "type": "text",
+          "text": "Tko je napisao roman „1984.”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "George Orwell",
+            "Orwell"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 123 na dan 13."
+          "explanation": "Roman „1984.” napisao je George Orwell."
         },
         {
           "index": 3,
-          "text": "Dan 13, pitanje 4: Testno pitanje za advent kviz (q124)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q124 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q124"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q124"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q124"
-            }
+          "type": "text",
+          "text": "Koji je kemijski simbol za kalcij?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ca",
+            "kalcij"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 124 na dan 13."
+          "explanation": "Kemijski simbol za kalcij je Ca."
         },
         {
           "index": 4,
-          "text": "Dan 13, pitanje 5: Testno pitanje za advent kviz (q125)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q125"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q125 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q125"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q125"
-            }
+          "type": "text",
+          "text": "Koja je pjevačica objavila album „Lemonade”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Beyoncé",
+            "Beyonce"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 125 na dan 13."
+          "explanation": "Album „Lemonade” objavila je Beyoncé."
         },
         {
           "index": 5,
-          "text": "Dan 13, pitanje 6: Testno pitanje za advent kviz (q126)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q126"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q126"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q126 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q126"
-            }
+          "type": "text",
+          "text": "Koliko je √169?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "13",
+            "trinaest"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 126 na dan 13."
+          "explanation": "√169 = 13."
         },
         {
           "index": 6,
-          "text": "Dan 13, pitanje 7: Testno pitanje za advent kviz (q127)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q127"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q127"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q127"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q127 (tocno)"
-            }
+          "type": "text",
+          "text": "Tri mačke ulove tri miša za tri minute. Koliko bi 100 mačaka ulovilo 100 miševa, istim tempom?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "3 minute",
+            "3 minuta",
+            "tri minute",
+            "tri minuta",
+            "3",
+            "tri"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 127 na dan 13."
+          "explanation": "Istim tempom 100 mačaka ulovi 100 miševa za 3 minute."
         },
         {
           "index": 7,
-          "text": "Dan 13, pitanje 8: Testno pitanje za advent kviz (q128)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q128 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q128"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q128"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q128"
-            }
+          "type": "text",
+          "text": "Koliko stupnjeva ima pravi kut?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "90",
+            "devedeset",
+            "90 stupnjeva",
+            "devedeset stupnjeva"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 128 na dan 13."
+          "explanation": "Pravi kut ima 90 stupnjeva."
         },
         {
           "index": 8,
-          "text": "Dan 13, pitanje 9: Testno pitanje za advent kviz (q129)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q129"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q129 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q129"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q129"
-            }
+          "type": "text",
+          "text": "Koja je najveća životinja koja danas živi na Zemlji?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Plavi kit"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 129 na dan 13."
+          "explanation": "Najveća živuća životinja je plavi kit."
         },
         {
           "index": 9,
-          "text": "Dan 13, pitanje 10: Testno pitanje za advent kviz (q130)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q130"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q130"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q130 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q130"
-            }
+          "type": "text",
+          "text": "Koji je hrvatski otok poznat po plaži Zlatni rat?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Brač",
+            "Brac",
+            "otok Brač"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 130 na dan 13."
+          "explanation": "Plaža Zlatni rat nalazi se na Braču."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koliko je ukupno polja na ploči za igru go standardne veličine 19×19?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "361",
+            "tristo šezdeset jedan",
+            "tristo sezdeset jedan"
+          ],
+          "explanation": "Ploča 19×19 ima 361 polje.",
+          "bonus": true
         }
       ]
     },
@@ -2059,243 +1469,159 @@
       "questions": [
         {
           "index": 0,
-          "text": "Dan 14, pitanje 1: Testno pitanje za advent kviz (q131)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q131"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q131"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q131"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q131 (tocno)"
-            }
+          "type": "text",
+          "text": "Koji je planet poznat kao Crveni planet?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Mars"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 131 na dan 14."
+          "explanation": "Crveni planet je Mars."
         },
         {
           "index": 1,
-          "text": "Dan 14, pitanje 2: Testno pitanje za advent kviz (q132)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q132 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q132"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q132"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q132"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Španjolske?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Madrid"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 132 na dan 14."
+          "explanation": "Glavni grad Španjolske je Madrid."
         },
         {
           "index": 2,
-          "text": "Dan 14, pitanje 3: Testno pitanje za advent kviz (q133)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q133"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q133 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q133"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q133"
-            }
+          "type": "text",
+          "text": "Tko je autor „Malog princa”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Antoine de Saint-Exupéry",
+            "Antoine de Saint-Exupery",
+            "Antoine de Saint Exupery",
+            "Saint-Exupéry",
+            "Saint-Exupery",
+            "Saint Exupery",
+            "Exupéry",
+            "Exupery"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 133 na dan 14."
+          "explanation": "Malog princa napisao je Antoine de Saint-Exupéry."
         },
         {
           "index": 3,
-          "text": "Dan 14, pitanje 4: Testno pitanje za advent kviz (q134)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q134"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q134"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q134 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q134"
-            }
+          "type": "text",
+          "text": "Koji je kemijski simbol za ugljik?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "C",
+            "ugljik"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 134 na dan 14."
+          "explanation": "Kemijski simbol za ugljik je C."
         },
         {
           "index": 4,
-          "text": "Dan 14, pitanje 5: Testno pitanje za advent kviz (q135)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q135"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q135"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q135"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q135 (tocno)"
-            }
+          "type": "text",
+          "text": "Koji je glazbenik poznat kao „Kralj rock and rolla”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Elvis Presley",
+            "Elvis"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 135 na dan 14."
+          "explanation": "Kralj rock and rolla je Elvis Presley."
         },
         {
           "index": 5,
-          "text": "Dan 14, pitanje 6: Testno pitanje za advent kviz (q136)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q136 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q136"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q136"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q136"
-            }
+          "type": "text",
+          "text": "Koliko je 18 × 6?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "108",
+            "sto osam"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 136 na dan 14."
+          "explanation": "18 × 6 = 108."
         },
         {
           "index": 6,
-          "text": "Dan 14, pitanje 7: Testno pitanje za advent kviz (q137)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q137"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q137 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q137"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q137"
-            }
+          "type": "text",
+          "text": "Nastavi niz: 1, 4, 9, 16, 25, __?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "36",
+            "trideset šest",
+            "trideset sest"
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 137 na dan 14."
+          "explanation": "To su kvadrati: 1, 4, 9, 16, 25, 36."
         },
         {
           "index": 7,
-          "text": "Dan 14, pitanje 8: Testno pitanje za advent kviz (q138)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q138"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q138"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q138 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q138"
-            }
+          "type": "text",
+          "text": "Koliko igrača jedne odbojkaške momčadi istodobno igra na terenu?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "6",
+            "šest",
+            "sest",
+            "6 igrača"
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 138 na dan 14."
+          "explanation": "Na odbojkaškom terenu igra 6 igrača."
         },
         {
           "index": 8,
-          "text": "Dan 14, pitanje 9: Testno pitanje za advent kviz (q139)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q139"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q139"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q139"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q139 (tocno)"
-            }
+          "type": "text",
+          "text": "Koliko centimetara ima jedan metar?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "100",
+            "sto",
+            "100 centimetara",
+            "sto centimetara"
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 139 na dan 14."
+          "explanation": "Jedan metar ima 100 centimetara."
         },
         {
           "index": 9,
-          "text": "Dan 14, pitanje 10: Testno pitanje za advent kviz (q140)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q140 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q140"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q140"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q140"
-            }
+          "type": "text",
+          "text": "Koji je glavni grad Češke?",
+          "category": "Zemljopis",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Prag",
+            "Praha",
+            "Prague"
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 140 na dan 14."
+          "explanation": "Glavni grad Češke je Prag."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Bonus: Koliko se puta kazaljke na satu poklope tijekom 12 sati?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "11",
+            "jedanaest",
+            "11 puta",
+            "jedanaest puta"
+          ],
+          "explanation": "Kazaljke se tijekom 12 sati poklope 11 puta.",
+          "bonus": true
         }
       ]
     },

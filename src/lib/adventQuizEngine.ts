@@ -20,6 +20,14 @@ export function firstUnansweredIndex(answered: AnsweredMap, total = ADVENT_QUEST
   return total;
 }
 
+export function firstUnansweredPlayPosition(
+  questions: { index: number }[],
+  answered: AnsweredMap,
+): number {
+  const position = questions.findIndex((question) => !answered[question.index]);
+  return position === -1 ? questions.length : position;
+}
+
 export function mergeAnsweredFromServer(rows: AdventAnsweredQuestion[]): AnsweredMap {
   const map: AnsweredMap = {};
   for (const row of rows) {

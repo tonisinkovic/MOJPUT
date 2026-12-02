@@ -178,7 +178,13 @@ function buildAdventUserCalendar(seasonDayKeys, attemptByDayKey, todayKey, joinD
 
 function buildAdventBadges(input) {
   const { daysPlayed, bestStreak, seasonRank, attempts } = input;
-  const hasPerfectDay = attempts.some((a) => a.completed && Number(a.questions_correct) === 10);
+  const hasPerfectDay = attempts.some((a) => {
+    if (!a.completed) return false;
+    const correct = Number(a.questions_correct);
+    const answered = Number(a.questions_answered);
+    if (!Number.isFinite(answered) || answered <= 0) return correct === 10;
+    return correct >= 10 && correct === answered;
+  });
   const hasHighScoreDay = attempts.some((a) => a.completed && Number(a.total_score) >= 950);
 
   const earnedById = {

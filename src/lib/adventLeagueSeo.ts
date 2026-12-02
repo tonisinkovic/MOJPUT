@@ -6,7 +6,7 @@ const SITE = "https://mojput.com";
 export const ADVENT_OG_IMAGE_PATH = "/og-advent-liga.png";
 export const ADVENT_OG_IMAGE_ABSOLUTE = `${SITE}${ADVENT_OG_IMAGE_PATH}`;
 
-export type AdventSeoPageKey = "landing" | "quiz" | "leaderboard" | "pravila";
+export type AdventSeoPageKey = "landing" | "quiz" | "leaderboard" | "pravila" | "finale";
 
 type AdventSeoConfig = {
   title: string;
@@ -81,6 +81,12 @@ export const ADVENT_SEO: Record<AdventSeoPageKey, AdventSeoConfig> = {
     canonical: `${SITE}/adventska-liga/pravila`,
     image: ADVENT_OG_IMAGE_ABSOLUTE,
   },
+  finale: {
+    title: "Konačna ljestvica – Adventska kviz liga | MojPut",
+    description: "Konačni poredak adventske lige od 26. prosinca, s bedžom za cijelu sezonu i preuzimanjem rezultata.",
+    canonical: `${SITE}/adventska-liga/zavrsetak`,
+    image: ADVENT_OG_IMAGE_ABSOLUTE,
+  },
 };
 
 export function getAdventSeoProps(page: AdventSeoPageKey): AdventSeoConfig {
@@ -93,4 +99,5 @@ export const ADVENT_SITEMAP_ROUTES = [
   { path: "/adventska-liga/kviz", priority: 0.75, changefreq: "daily" as const },
   { path: "/adventska-liga/ljestvica", priority: 0.7, changefreq: "daily" as const },
   { path: "/adventska-liga/pravila", priority: 0.55, changefreq: "weekly" as const },
+  { path: "/adventska-liga/zavrsetak", priority: 0.6, changefreq: "weekly" as const },
 ];

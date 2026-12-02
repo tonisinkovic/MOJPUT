@@ -2494,8 +2494,8 @@ body:has(.sr-page) .mp-menu [role="option"] {
 /* ================================================================== */
 
 .advent-page {
-  /* ---- Festive Display Font ---- */
-  --advent-font-display: 'Mountains of Christmas', 'Plus Jakarta Sans', cursive;
+  /* ---- Display font: warm serif, readable at headline sizes ---- */
+  --advent-font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   
   /* ---- Palette — warmer, more festive ---- */
   --advent-midnight: 340 35% 12%;        /* warm deep burgundy instead of cold navy */
@@ -2577,9 +2577,84 @@ body:has(.sr-page) .mp-menu [role="option"] {
 
 .advent-heading {
   font-family: var(--advent-font-display);
+  font-optical-sizing: auto;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  text-rendering: optimizeLegibility;
+  text-shadow: 0 1px 0 hsl(340 40% 6% / 0.35);
+}
+
+.advent-heading.advent-text-gold,
+.advent-heading .advent-text-gold {
+  text-shadow: none;
+}
+
+/* Small label above the hero title — sans, so it stays sharp when tiny */
+.advent-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  text-shadow: 0 2px 12px hsl(var(--advent-gold) / 0.3);
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(40 72% 76%);
+  text-shadow: none;
+}
+
+.advent-kicker-mark {
+  letter-spacing: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+h1.advent-hero-title {
+  font-weight: 580;
+  letter-spacing: -0.028em;
+  line-height: 1.38;
+  text-wrap: balance;
+  text-shadow: 0 2px 16px hsl(340 45% 4% / 0.25);
+}
+
+.advent-hero-accent {
+  font-style: italic;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  padding-right: 0.04em;
+  background: linear-gradient(
+    112deg,
+    hsl(39 96% 66%) 0%,
+    hsl(44 92% 78%) 48%,
+    hsl(32 78% 62%) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+/* Entry-card headline — same face as the league hero, sized for the card */
+.advent-entry-title {
+  font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-optical-sizing: auto;
+  font-weight: 580;
+  letter-spacing: -0.028em;
+  line-height: 1.22;
+  text-rendering: optimizeLegibility;
+  color: hsl(36 40% 97%);
+  text-shadow: 0 2px 16px hsl(340 45% 4% / 0.28);
+}
+
+@media (min-width: 640px) {
+  .advent-kicker {
+    gap: 0.55rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+  }
 }
 
 /* ---- Button utilities ---- */

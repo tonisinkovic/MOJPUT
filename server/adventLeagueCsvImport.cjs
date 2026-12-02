@@ -249,8 +249,8 @@ function previewCsvImport(csvText) {
     const idxRaw = rec.question_index;
     if (idxRaw !== "" && idxRaw != null) {
       questionIndex = Number(idxRaw);
-      if (!Number.isFinite(questionIndex) || questionIndex < 0 || questionIndex >= 10) {
-        rowErrors.push("question_index mora biti 0–9.");
+      if (!Number.isFinite(questionIndex) || questionIndex < 0 || questionIndex >= 11) {
+        rowErrors.push("question_index mora biti 0–10.");
       }
     } else if (dayKey) {
       const base = nextIndexByDay.get(dayKey) ?? existingDays.get(dayKey)?.questions?.length ?? 0;

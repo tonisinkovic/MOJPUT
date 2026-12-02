@@ -196,6 +196,10 @@ function assertNoDestructiveUsersSql(sql, source) {
   );
 }
 
+function sqliteHasTable(db, name) {
+  return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name));
+}
+
 function migrateSqlite(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -399,6 +403,7 @@ function migrateSqlite(db) {
   migrateAdventAnswerReportsSqlite(db);
   migrateAdventStartRemindersSqlite(db);
   migrateAdventPrivateLeaguesSqlite(db);
+  migrateAdventNameReportsSqlite(db);
 
   const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
   if (!userCols.includes("user_type")) {
@@ -451,9 +456,7 @@ function migrateSqlite(db) {
     db.exec("ALTER TABLE forum_conversations ADD COLUMN category TEXT NOT NULL DEFAULT 'opce'");
   }
 
-  try {
-    db.prepare("SELECT 1 FROM user_saved_faculties LIMIT 1").get();
-  } catch {
+  if (!sqliteHasTable(db, "user_saved_faculties")) {
     db.exec(`
       CREATE TABLE user_saved_faculties (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -486,9 +489,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  try {
-    db.prepare("SELECT 1 FROM chatbot_daily_usage LIMIT 1").get();
-  } catch {
+  if (!sqliteHasTable(db, "chatbot_daily_usage")) {
     db.exec(`
       CREATE TABLE chatbot_daily_usage (
         user_id INTEGER NOT NULL,
@@ -500,9 +501,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  try {
-    db.prepare("SELECT 1 FROM junior_classes LIMIT 1").get();
-  } catch {
+  if (!sqliteHasTable(db, "junior_classes")) {
     db.exec(`
       CREATE TABLE junior_classes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -526,9 +525,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  try {
-    db.prepare("SELECT 1 FROM junior_user_state LIMIT 1").get();
-  } catch {
+  if (!sqliteHasTable(db, "junior_user_state")) {
     db.exec(`
       CREATE TABLE junior_user_state (
         user_id INTEGER PRIMARY KEY,
@@ -866,6 +863,7 @@ async function migratePg(pool) {
   await migrateAdventAnswerReportsPg(run);
   await migrateAdventStartRemindersPg(run);
   await migrateAdventPrivateLeaguesPg(run);
+  await migrateAdventNameReportsPg(run);
 
   let migrated;
   try {
@@ -1117,6 +1115,36 @@ async function seedForum(db) {
     "Savjeti i trikovi za maturu",
     anyUser.id,
   );
+}
+
+function migrateAdventNameReportsSqlite(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS advent_name_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      reporter_user_id INTEGER NOT NULL,
+      reported_user_id INTEGER NOT NULL,
+      username_snapshot TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'open',
+      created_at TEXT NOT NULL,
+      resolved_at TEXT,
+      FOREIGN KEY (reporter_user_id) REFERENCES users(id),
+      FOREIGN KEY (reported_user_id) REFERENCES users(id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_advent_name_reports_status ON advent_name_reports(status, created_at);
+  `);
+}
+
+async function migrateAdventNameReportsPg(run) {
+  await run(`CREATE TABLE IF NOT EXISTS advent_name_reports (
+    id SERIAL PRIMARY KEY,
+    reporter_user_id INTEGER NOT NULL REFERENCES users(id),
+    reported_user_id INTEGER NOT NULL REFERENCES users(id),
+    username_snapshot TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TIMESTAMPTZ
+  )`);
+  await run("CREATE INDEX IF NOT EXISTS idx_advent_name_reports_status ON advent_name_reports(status, created_at)");
 }
 
 function migrateAdventReferralSqlite(db) {

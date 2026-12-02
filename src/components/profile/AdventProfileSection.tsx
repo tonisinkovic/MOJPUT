@@ -206,7 +206,7 @@ function CalendarGrid({ days, todayKey }: { days: AdventProfileCalendarDay[]; to
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Calendar className="h-5 w-5 text-primary" />
-          Advent kalendar
+          Adventski kalendar
         </CardTitle>
         <CardDescription className="mt-1">
           Tvoj napredak kroz 20 dana kviza

@@ -24,6 +24,7 @@ type AdventDayGridProps = {
   days: AdventCalendarDay[];
   todayKey: string;
   onDaySelect?: (day: AdventCalendarDay) => void;
+  onClosedDaySelect?: (day: AdventCalendarDay) => void;
 };
 
 const LEGEND = [
@@ -35,13 +36,13 @@ const LEGEND = [
   { key: "after", label: "27.+", icon: Lock },
 ] as const;
 
-export function AdventDayGrid({ days, todayKey, onDaySelect }: AdventDayGridProps) {
+export function AdventDayGrid({ days, todayKey, onDaySelect, onClosedDaySelect }: AdventDayGridProps) {
   return (
     <section id="advent-calendar" className="scroll-mt-24" aria-labelledby="advent-calendar-heading">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 id="advent-calendar-heading" className="advent-heading advent-text-gold text-2xl sm:text-3xl">
-            🎅 Advent kalendar 🎄
+            🎅 Adventski kalendar 🎄
           </h2>
           <p className="advent-text-muted mt-1 text-sm font-medium">
             Kviz 5.–24. (Badnjak). 25. Božić. 26. konačna ljestvica. 1.–4. i 27.–31. nisu dani kviza.
@@ -125,7 +126,7 @@ export function AdventDayGrid({ days, todayKey, onDaySelect }: AdventDayGridProp
               return (
                 <Link
                   key={day.dayKey}
-                  to="/adventska-liga/ljestvica"
+                  to="/adventska-liga/zavrsetak"
                   className={cn(base, "advent-door-final-list", isToday && "advent-door-today")}
                   aria-label="26. prosinca — objava konačne ljestvice"
                 >
@@ -147,7 +148,9 @@ export function AdventDayGrid({ days, todayKey, onDaySelect }: AdventDayGridProp
           const status = day.status as keyof typeof quizStatusMeta;
           const meta = quizStatusMeta[status] ?? quizStatusMeta.locked;
           const Icon = meta.icon;
-          const interactive = day.status === "available" || day.status === "catch_up";
+          const canPlay = day.status === "available" || day.status === "catch_up";
+          const canSeeStats = (day.status === "played" || day.status === "missed") && day.dayKey < todayKey;
+          const interactive = canPlay || canSeeStats;
           const badnjak = kind === "badnjak";
 
           return (
@@ -155,7 +158,10 @@ export function AdventDayGrid({ days, todayKey, onDaySelect }: AdventDayGridProp
               key={day.dayKey}
               type="button"
               disabled={!interactive}
-              onClick={() => interactive && onDaySelect?.(day)}
+              onClick={() => {
+                if (canPlay) onDaySelect?.(day);
+                else if (canSeeStats) onClosedDaySelect?.(day);
+              }}
               className={cn(
                 base,
                 "advent-door",

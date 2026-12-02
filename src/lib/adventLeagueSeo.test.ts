@@ -10,7 +10,7 @@ import {
 
 describe("adventLeagueSeo", () => {
   it("svaka stranica ima title, description, canonical i OG sliku", () => {
-    for (const key of ["landing", "quiz", "leaderboard", "pravila"] as const) {
+    for (const key of ["landing", "quiz", "leaderboard", "pravila", "finale"] as const) {
       const cfg = getAdventSeoProps(key);
       expect(cfg.title.length).toBeGreaterThan(10);
       expect(cfg.title.length).toBeLessThanOrEqual(70);
