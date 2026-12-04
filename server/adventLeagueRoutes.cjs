@@ -6,9 +6,7 @@ const {
   resolveTodayDayKey,
   getDayPackage,
   getSanitizedDayQuestions,
-  questionPlayOrder,
   getFullQuestion,
-  dayQuestionCount,
   ADVENT_QUESTIONS_PER_DAY,
 } = require("./adventLeagueData.cjs");
 const {
@@ -63,17 +61,13 @@ function mapAnswerRow(a) {
 
 const {
   getAdventSeasonLeaderboard,
-  getAdventWeekLeaderboard,
   getAdventDailyLeaderboard,
   getAdventSeasonStandingForUser,
-  getAdventWeekStandingForUser,
   getAdventDailyStandingForUser,
   publicEntry,
   DEFAULT_LIMIT,
   MAX_LIMIT,
 } = require("./adventLeagueLeaderboard.cjs");
-const { reportDisplayName, listOpenNameReports, resetReportedName, dismissNameReport } = require("./adventNameReports.cjs");
-const { countLivePlayers, getClosedDayStats, buildPersonalResultLines } = require("./adventLeagueExtras.cjs");
 
 const { buildAdventUserProfile } = require("./adventLeagueProfile.cjs");
 const {
@@ -319,31 +313,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         });
       }
 
-      if (scope === "week") {
-        const weekId = Number(req.query.week);
-        const page = await getAdventWeekLeaderboard(db, weekId, limit, offset);
-        if (!page) return apiFail(res, 400, "Tjedan nije valjan.");
-        let self = null;
-        if (viewerId) {
-          const standing = await getAdventWeekStandingForUser(db, viewerId, weekId);
-          if (standing) self = { ...standing, isYou: true };
-        }
-        return res.json({
-          success: true,
-          data: {
-            scope: "week",
-            week: page.week,
-            entries: page.entries.map((e) => publicEntry(e, viewerId)),
-            total: page.total,
-            limit: page.limit,
-            offset: page.offset,
-            self,
-          },
-        });
-      }
-
       if (scope !== "season") {
-        return apiFail(res, 400, "scope mora biti 'season', 'week' ili 'day'.");
+        return apiFail(res, 400, "scope mora biti 'season' ili 'day'.");
       }
 
       const page = await getAdventSeasonLeaderboard(db, limit, offset);
@@ -370,91 +341,6 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
     }
   });
 
-  app.get("/api/advent/live", async (req, res) => {
-    try {
-      const todayKey = resolveTodayDayKey(getChatDayKey);
-      const dayKey = String(req.query.dayKey || todayKey).trim();
-      if (dayKey !== todayKey) return res.json({ success: true, data: { active: false, count: 0, dayKey } });
-      const data = await countLivePlayers(db, dayKey);
-      return res.json({ success: true, data });
-    } catch (err) {
-      console.error("[advent/live]", err);
-      return apiFail(res, 500, "Ne mogu učitati tko igra.");
-    }
-  });
-
-  app.get("/api/advent/day-stats", async (req, res) => {
-    try {
-      const dayKey = String(req.query.dayKey || "").trim();
-      const todayKey = resolveTodayDayKey(getChatDayKey);
-      const stats = await getClosedDayStats(db, dayKey, todayKey);
-      if (!stats.ok) return apiFail(res, stats.status, stats.message);
-      return res.json({
-        success: true,
-        data: { dayKey: stats.dayKey, dayNumber: stats.dayNumber, questions: stats.questions },
-      });
-    } catch (err) {
-      console.error("[advent/day-stats]", err);
-      return apiFail(res, 500, "Ne mogu učitati statistiku dana.");
-    }
-  });
-
-  app.post("/api/advent/name-report", authMiddleware, async (req, res) => {
-    try {
-      const result = await reportDisplayName(db, req.user.id, req.body?.userId);
-      if (!result.ok) return apiFail(res, result.status, result.message);
-      return res.json({ success: true, data: { already: result.already } });
-    } catch (err) {
-      console.error("[advent/name-report]", err);
-      return apiFail(res, 500, "Prijava imena nije spremljena.");
-    }
-  });
-
-  app.get("/api/advent/my-results.pdf", authMiddleware, async (req, res) => {
-    try {
-      const lines = await buildPersonalResultLines(db, req.user.id);
-      const pdf = buildResultsPdf(lines);
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", 'attachment; filename="mojput-advent-rezultati.pdf"');
-      return res.send(pdf);
-    } catch (err) {
-      console.error("[advent/my-results]", err);
-      return apiFail(res, 500, "PDF nije spreman.");
-    }
-  });
-
-  app.get("/api/admin/advent/name-reports", adminMiddleware, async (_req, res) => {
-    try {
-      const reports = await listOpenNameReports(db);
-      return res.json({ success: true, data: reports });
-    } catch (err) {
-      console.error("[advent/admin/name-reports]", err);
-      return apiFail(res, 500, "Ne mogu učitati prijave imena.");
-    }
-  });
-
-  app.post("/api/admin/advent/name-reports/:id/reset", adminMiddleware, async (req, res) => {
-    try {
-      const result = await resetReportedName(db, Number(req.params.id));
-      if (!result.ok) return apiFail(res, result.status, result.message);
-      return res.json({ success: true, data: { username: result.username } });
-    } catch (err) {
-      console.error("[advent/admin/name-reset]", err);
-      return apiFail(res, 500, "Ime nije resetirano.");
-    }
-  });
-
-  app.post("/api/admin/advent/name-reports/:id/dismiss", adminMiddleware, async (req, res) => {
-    try {
-      const result = await dismissNameReport(db, Number(req.params.id));
-      if (!result.ok) return apiFail(res, result.status, result.message);
-      return res.json({ success: true });
-    } catch (err) {
-      console.error("[advent/admin/name-dismiss]", err);
-      return apiFail(res, 500, "Prijava nije odbačena.");
-    }
-  });
-
   app.post("/api/advent/start", quizPlayer, async (req, res) => {
     try {
       const dayKey = String(req.body?.dayKey || "").trim();
@@ -477,7 +363,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         );
       }
       const day = getDayPackage(dayKey);
-      if (!day || !Array.isArray(day.questions) || day.questions.length < 1) {
+      if (!day || !Array.isArray(day.questions) || day.questions.length !== ADVENT_QUESTIONS_PER_DAY) {
         return apiFail(res, 500, "Pitanja za ovaj dan nisu dostupna.");
       }
 
@@ -520,10 +406,10 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           attemptId,
           dayKey,
           dayNumber: day.dayNumber,
-          questions: getSanitizedDayQuestions(dayKey, req.user.id),
+          questions: getSanitizedDayQuestions(dayKey),
           answered,
           completed: false,
-          totalQuestions: day.questions.length,
+          totalQuestions: ADVENT_QUESTIONS_PER_DAY,
           serverNow: new Date().toISOString(),
         },
       });
@@ -545,15 +431,14 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       }
       const openDay = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
       if (!openDay) return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
-      if (questionIndex < 0 || questionIndex >= dayQuestionCount(dayKey)) {
+      if (questionIndex < 0 || questionIndex >= ADVENT_QUESTIONS_PER_DAY) {
         return apiFail(res, 400, "Nevaljan indeks pitanja.");
       }
       const attempt = await getAttemptForUser(db, attemptId, req.user.id);
       if (!attempt) return apiFail(res, 403, "Pokušaj nije pronađen.");
       if (attempt.day_key !== dayKey) return apiFail(res, 400, "Dan ne odgovara pokušaju.");
       if (attempt.completed) return apiFail(res, 409, "Kviz je već završen.", "ALREADY_COMPLETED");
-      const openOrder = questionPlayOrder(req.user.id, dayKey);
-      if (questionIndex !== openOrder[attempt.questions_answered]) {
+      if (questionIndex !== attempt.questions_answered) {
         return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
       }
       const question = getFullQuestion(dayKey, questionIndex);
@@ -604,7 +489,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!localFirst && dayKey === todayKey && !devTodayOverrideActive() && !isQuizDayUnlockedNow(dayKey)) {
         return apiFail(res, 403, "Današnji kviz još nije otvoren.", "DAY_NOT_OPEN");
       }
-      if (questionIndex < 0 || questionIndex >= dayQuestionCount(dayKey)) {
+      if (questionIndex < 0 || questionIndex >= ADVENT_QUESTIONS_PER_DAY) {
         return apiFail(res, 400, "Nevaljan indeks pitanja.");
       }
 
@@ -614,9 +499,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (attempt.completed) {
         return apiFail(res, 409, "Kviz je već završen.", "ALREADY_COMPLETED");
       }
-      const answerOrder = questionPlayOrder(req.user.id, dayKey);
-      const answerPosition = attempt.questions_answered;
-      if (questionIndex !== answerOrder[answerPosition]) {
+      if (questionIndex !== attempt.questions_answered) {
         return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
       }
 
@@ -624,8 +507,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
 
       const openedMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
-      const previousIndex = answerPosition > 0 ? answerOrder[answerPosition - 1] : null;
-      const fallbackMs = await getQuestionTimingAnchorMs(db, attemptId, previousIndex);
+      const fallbackMs = await getQuestionTimingAnchorMs(db, attemptId, questionIndex);
       const serverAnchorMs = Number.isFinite(openedMs) ? openedMs : fallbackMs;
       const submittedMs = Date.now();
       if (!Number.isFinite(serverAnchorMs)) {
@@ -696,7 +578,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           timedOut: Boolean(graded.timedOut),
           progress: {
             answered: progress.answered,
-            total: dayQuestionCount(dayKey),
+            total: ADVENT_QUESTIONS_PER_DAY,
             correctCount: progress.correct,
             totalScore: progress.totalScore,
           },
@@ -731,12 +613,11 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (attempt.completed) {
         return apiFail(res, 409, "Kviz je već završen.", "ALREADY_COMPLETED");
       }
-      const totalQuestions = dayQuestionCount(dayKey);
-      if (attempt.questions_answered < totalQuestions) {
+      if (attempt.questions_answered < ADVENT_QUESTIONS_PER_DAY) {
         return apiFail(
           res,
           400,
-          `Odgovori na svih ${totalQuestions} pitanja prije završetka.`,
+          `Odgovori na svih ${ADVENT_QUESTIONS_PER_DAY} pitanja prije završetka.`,
           "INCOMPLETE",
         );
       }
@@ -1040,8 +921,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const dayKey = String(req.params.dayKey || "").trim();
       const index = Number(req.params.index);
       const body = req.body || {};
-      if (!Number.isFinite(index) || index < 0 || index >= 11) {
-        return apiFail(res, 400, "index mora biti 0-10.");
+      if (!Number.isFinite(index) || index < 0 || index >= 10) {
+        return apiFail(res, 400, "index mora biti 0-9.");
       }
       const questionData = {
         index,
@@ -1068,8 +949,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
     try {
       const dayKey = String(req.params.dayKey || "").trim();
       const index = Number(req.params.index);
-      if (!Number.isFinite(index) || index < 0 || index >= 11) {
-        return apiFail(res, 400, "index mora biti 0-10.");
+      if (!Number.isFinite(index) || index < 0 || index >= 10) {
+        return apiFail(res, 400, "index mora biti 0-9.");
       }
       deleteQuestion(dayKey, index);
       return res.json({ success: true });

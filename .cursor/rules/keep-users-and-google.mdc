@@ -1,0 +1,12 @@
+---
+description: Google prijava ostaje uključena, a korisnici i nagradna igra se ne brišu
+alwaysApply: true
+---
+
+# Korisnici i Google prijava
+
+- Google prijava i registracija ostaju uključene. Ne uklanjaj `GOOGLE_CLIENT_ID` iz `.env`, ne vraćaj prazan `clientId` i ne skrivaj gumb kad API ne odgovori. Javni Web client ID smije ostati kao ugrađeni fallback.
+- Ne briši, ne prazni i ne zamjenjuj `users` ni tablice `advent_prize_draw_entries` i `advent_prize_draw_winners`. To su računi koji sudjeluju u nagradnoj igri.
+- Ne pokreći `npm run clear:auth` i ne postavljaj `MOJPUT_ALLOW_DESTRUCTIVE_USER_SQL`.
+- Ne briši i ne prepisuj `data/mojput.db`. Gašenje ili ponovno pokretanje servera ne briše račune; ne „popravljaj” bazu brisanjem tablica.
+- Produkcijski računi su u Postgresu na Renderu (`MOJPUT_DATABASE_URL`). Lokalni SQLite nije ta baza i ne smije je zamijeniti.

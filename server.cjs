@@ -32,6 +32,13 @@ const { addDays, startOfDay } = require("date-fns");
 const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-change-me";
 const TOKEN_COOKIE = "mojput_token";
+/** Javni Web client (nije tajna). Ostaje uključen i kad GOOGLE_CLIENT_ID nestane iz okoline. */
+const GOOGLE_CLIENT_ID_FALLBACK = "1011175154993-kusntf0jalavbpvsqmbcmvgi9j421q5t.apps.googleusercontent.com";
+
+function resolveGoogleClientId() {
+  const fromEnv = String(process.env.GOOGLE_CLIENT_ID || "").trim();
+  return fromEnv || GOOGLE_CLIENT_ID_FALLBACK;
+}
 
 /** Javni URL ovog API-ja iz HTTP zahtjeva (debug / drugi endpointi — ne za link u mailu). */
 function getApiPublicBase(req) {
@@ -1888,20 +1895,12 @@ async function main() {
   });
 
   app.get("/api/auth/google/config", (_req, res) => {
-    const clientId = String(process.env.GOOGLE_CLIENT_ID || "").trim();
-    return res.json({ success: true, clientId: clientId || null });
+    return res.json({ success: true, clientId: resolveGoogleClientId() });
   });
 
   app.post("/api/auth/google", async (req, res) => {
     try {
-      const clientId = String(process.env.GOOGLE_CLIENT_ID || "").trim();
-      if (!clientId) {
-        return res.status(503).json({
-          success: false,
-          message: "Prijava putem Googlea još nije uključena na serveru.",
-          code: "GOOGLE_NOT_CONFIGURED",
-        });
-      }
+      const clientId = resolveGoogleClientId();
       const credential = String(req.body?.credential || "").trim();
       if (!credential || credential.length > 8192) {
         return res.status(400).json({ success: false, message: "Google potvrda nije valjana." });
@@ -3002,6 +3001,7 @@ async function main() {
   /** Slušaj tek kad su sve rute registrirane (inače rani zahtjevi na /api/* mogu dobiti 404). */
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`[server] API sluša port ${PORT} — spreman (/api/health, /api/chat/quota, …)`);
+    console.log("[server] Google prijava je uključena.");
     const { sendDueAdventReminders } = require("./server/adventStartReminder.cjs");
     const { getChatDayKey } = require("./server/appDb.cjs");
     const remind = async () => {

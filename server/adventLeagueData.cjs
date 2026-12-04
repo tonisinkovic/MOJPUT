@@ -4,9 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { questionTypeOf } = require("./adventLeagueGrading.cjs");
 const { resolveTimeLimitSec } = require("./adventLeagueScoring.cjs");
-const { adventQuestionOrder } = require("./adventQuestionOrder.cjs");
 
-const ADVENT_QUESTIONS_PER_DAY = 10;
 const DATA_DIR = path.join(__dirname, "..", "src", "data", "advent-league");
 const SEASON_PATH = path.join(DATA_DIR, "season.json");
 const DAYS_PATH = path.join(DATA_DIR, "advent-days.json");
@@ -82,21 +80,10 @@ function mapQuestionClientShape(q) {
   };
 }
 
-function questionPlayOrder(userId, dayKey) {
-  const day = getDayPackage(dayKey);
-  const indices = (day?.questions || []).map((question) => Number(question.index));
-  return adventQuestionOrder(userId, dayKey, indices);
-}
-
-function getSanitizedDayQuestions(dayKey, userId) {
+function getSanitizedDayQuestions(dayKey) {
   const day = getDayPackage(dayKey);
   if (!day) return null;
-  const mapped = day.questions.map(mapQuestionClientShape);
-  if (userId == null) return mapped;
-  const byIndex = new Map(mapped.map((question) => [question.index, question]));
-  return questionPlayOrder(userId, dayKey)
-    .map((index) => byIndex.get(index))
-    .filter(Boolean);
+  return day.questions.map(mapQuestionClientShape);
 }
 
 function getFullQuestion(dayKey, questionIndex) {
@@ -105,15 +92,9 @@ function getFullQuestion(dayKey, questionIndex) {
   return day.questions.find((q) => q.index === questionIndex) || null;
 }
 
-function dayQuestionCount(dayKey) {
-  const day = getDayPackage(dayKey);
-  const n = Array.isArray(day?.questions) ? day.questions.length : 0;
-  return n > 0 ? n : ADVENT_QUESTIONS_PER_DAY;
-}
-
 module.exports = {
   DATA_DIR,
-  ADVENT_QUESTIONS_PER_DAY,
+  ADVENT_QUESTIONS_PER_DAY: 10,
   loadAdventSeason,
   loadAdventDaysByKey,
   reloadAdventLeagueData,
@@ -126,7 +107,6 @@ module.exports = {
   resolveTodayDayKey,
   getDayPackage,
   getSanitizedDayQuestions,
-  questionPlayOrder,
   getFullQuestion,
   mapQuestionClientShape,
 };

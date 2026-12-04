@@ -82,12 +82,19 @@ export async function authLogin(params: {
   return res;
 }
 
-/** Javni Google OAuth client ID. Prazno dok GOOGLE_CLIENT_ID nije u API .env. */
-export async function authGoogleClientId(): Promise<string | null> {
-  const res = await apiGet<{ clientId?: string | null }>("/api/auth/google/config");
-  if (!res.success) return null;
-  const id = (res as { clientId?: string | null }).clientId;
-  return typeof id === "string" && id.trim() ? id.trim() : null;
+/** Javni Web client. Gumb ostaje vidljiv i kad API privremeno ne vrati GOOGLE_CLIENT_ID. */
+export const GOOGLE_CLIENT_ID_FALLBACK =
+  "1011175154993-kusntf0jalavbpvsqmbcmvgi9j421q5t.apps.googleusercontent.com";
+
+export async function authGoogleClientId(): Promise<string> {
+  try {
+    const res = await apiGet<{ clientId?: string | null }>("/api/auth/google/config");
+    const id = (res as { clientId?: string | null }).clientId;
+    if (res.success && typeof id === "string" && id.trim()) return id.trim();
+  } catch {
+    /* API trenutno ne odgovara — javni client ID i dalje pokazuje gumb. */
+  }
+  return GOOGLE_CLIENT_ID_FALLBACK;
 }
 
 export async function authGoogle(

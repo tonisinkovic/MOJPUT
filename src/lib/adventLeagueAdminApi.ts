@@ -225,27 +225,6 @@ export type AdventAnswerReport = {
   awardScore: number;
 };
 
-export type AdventNameReport = {
-  id: number;
-  reportedUserId: number;
-  usernameSnapshot: string;
-  currentUsername: string;
-  reporterUsername: string;
-  createdAt: string;
-};
-
-export async function adminFetchNameReports() {
-  return apiGet<AdventNameReport[]>("/api/admin/advent/name-reports");
-}
-
-export async function adminResetReportedName(id: number) {
-  return apiPost<{ username: string }>(`/api/admin/advent/name-reports/${id}/reset`, {});
-}
-
-export async function adminDismissNameReport(id: number) {
-  return apiPost<unknown>(`/api/admin/advent/name-reports/${id}/dismiss`, {});
-}
-
 export async function adminFetchReports() {
   return apiGet<AdventAnswerReport[]>("/api/admin/advent/reports");
 }

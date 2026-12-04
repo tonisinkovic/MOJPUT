@@ -176,8 +176,7 @@ describe("adventLeagueRoutes", () => {
     const res = await requestJson(server, "POST", "/api/advent/start", { dayKey }, token);
     assert.equal(res.status, 200);
     assert.equal(res.json.success, true);
-    assert.equal(res.json.data.questions.length, 11);
-    assert.equal(res.json.data.totalQuestions, 11);
+    assert.equal(res.json.data.questions.length, 10);
     assert.ok(!res.json.data.questions[0].correctAnswer);
     assert.equal(res.json.data.questions[0].acceptedAnswers, undefined);
   });
@@ -187,10 +186,9 @@ describe("adventLeagueRoutes", () => {
     const attemptId = start.json.data.attemptId;
     const questions = start.json.data.questions;
 
-    for (let i = 0; i < questions.length; i++) {
+    for (let i = 0; i < 10; i++) {
       await new Promise((r) => setTimeout(r, 550));
       const questionStartedAt = new Date().toISOString();
-      const selectedAnswer = questions[i].options?.[0]?.id || "odgovor";
       const ansRes = await requestJson(
         server,
         "POST",
@@ -198,8 +196,8 @@ describe("adventLeagueRoutes", () => {
         {
           attemptId,
           dayKey,
-          questionIndex: questions[i].index,
-          selectedAnswer,
+          questionIndex: i,
+          selectedAnswer: questions[i].options[0].id,
           questionStartedAt,
         },
         token,
@@ -209,7 +207,7 @@ describe("adventLeagueRoutes", () => {
 
     const complete = await requestJson(server, "POST", "/api/advent/complete", { attemptId, dayKey }, token);
     assert.equal(complete.status, 200);
-    assert.equal(complete.json.data.questionsAnswered, questions.length);
+    assert.equal(complete.json.data.questionsAnswered, 10);
 
     const dup = await requestJson(
       server,

@@ -156,23 +156,15 @@ describe("advent quiz flow — tri dana", () => {
       process.env.ADVENT_DEV_TODAY_KEY = dayKey;
       const start = await requestJson(server, "POST", "/api/advent/start", { dayKey }, token);
       assert.equal(start.status, 200, start.json?.message);
-      assert.equal(start.json.data.questions.length, 11);
-      assert.equal(start.json.data.totalQuestions, 11);
+      assert.equal(start.json.data.questions.length, 10);
       for (const question of start.json.data.questions) {
         assert.equal(question.correctAnswer, undefined);
         assert.equal(question.acceptedAnswers, undefined);
         assert.equal(question.distanceKm, undefined);
       }
       const attemptId = start.json.data.attemptId;
-      const played = start.json.data.questions;
       const full = require("./adventLeagueData.cjs").getDayPackage(dayKey);
-      const byIndex = new Map(full.questions.map((question) => [question.index, question]));
-      assert.deepEqual(
-        played.map((question) => question.index).sort((a, b) => a - b),
-        full.questions.map((question) => question.index).sort((a, b) => a - b),
-      );
-      for (const shown of played) {
-        const question = byIndex.get(shown.index);
+      for (const question of full.questions) {
         const openedAt = new Date(Date.now() - 2000).toISOString();
         ctx.raw
           .prepare("INSERT INTO advent_question_opens (attempt_id, question_index, opened_at) VALUES (?, ?, ?)")
@@ -210,7 +202,7 @@ describe("advent quiz flow — tri dana", () => {
       }
       const done = await requestJson(server, "POST", "/api/advent/complete", { attemptId, dayKey }, token);
       assert.equal(done.status, 200, done.json?.message);
-      assert.equal(done.json.data.totalScore, 1100);
+      assert.equal(done.json.data.totalScore, 1000);
       const replay = await requestJson(server, "POST", "/api/advent/start", { dayKey }, token);
       assert.equal(replay.status, 409);
     }

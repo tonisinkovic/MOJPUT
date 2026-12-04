@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AlertCircle, ChevronRight, Loader2, Medal, Trophy } from "lucide-react";
@@ -11,11 +11,7 @@ import {
   type AdventLeaderboardPayload,
   type AdventLeaderboardScope,
 } from "@/lib/adventLeagueLeaderboard";
-import { apiPost } from "@/lib/api";
 import { isApiError } from "@/lib/adventLeagueApi";
-import { notifyAuthChanged } from "@/lib/auth";
-import { updateProfile } from "@/lib/profileApi";
-import { ADVENT_WEEKS, currentAdventWeekId } from "@/lib/adventWeeks";
 import { trackAdventCtaClick, trackAdventLeaderboardView } from "@/lib/adventLeagueAnalytics";
 
 const COMPACT_LIMIT = 8;
@@ -31,8 +27,6 @@ function rankBadgeClass(rank: number) {
 type AdventLeaderboardProps = {
   variant?: "compact" | "full";
   todayKey?: string;
-  /** Kalendarski dan u Zagrebu, za odabir tjedna. */
-  clockDayKey?: string;
   defaultScope?: AdventLeaderboardScope;
   className?: string;
   celebrate?: boolean;
@@ -73,22 +67,15 @@ function AnimatedScore({ value, delay }: { value: number; delay: number }) {
 export function AdventLeaderboard({
   variant = "full",
   todayKey,
-  clockDayKey = "",
   defaultScope = "season",
   className,
   celebrate = false,
 }: AdventLeaderboardProps) {
   const [scope, setScope] = useState<AdventLeaderboardScope>(defaultScope);
-  const [weekId, setWeekId] = useState(() => currentAdventWeekId(clockDayKey || "2026-12-05"));
-  const [reportingId, setReportingId] = useState<number | null>(null);
-  const [reportNote, setReportNote] = useState<string | null>(null);
   const [data, setData] = useState<AdventLeaderboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [nickname, setNickname] = useState("");
-  const [savingName, setSavingName] = useState(false);
-  const [nameMessage, setNameMessage] = useState<string | null>(null);
   const lastViewTracked = useRef<string | null>(null);
 
   const pageLimit = variant === "compact" ? COMPACT_LIMIT : PAGE_STEP;
@@ -108,7 +95,6 @@ export function AdventLeaderboard({
       const res = await adventFetchLeaderboard({
         scope,
         dayKey: scope === "day" ? todayKey : undefined,
-        week: scope === "week" ? weekId : undefined,
         limit: pageLimit,
         offset,
       });
@@ -140,62 +126,14 @@ export function AdventLeaderboard({
         }
       }
     },
-    [pageLimit, scope, todayKey, variant, weekId],
+    [pageLimit, scope, todayKey, variant],
   );
 
   useEffect(() => {
     void load(0, false);
   }, [load]);
 
-  useEffect(() => {
-    if (data?.self?.username) setNickname(data.self.username);
-  }, [data?.self?.username]);
-
-  const saveNickname = async (event: FormEvent) => {
-    event.preventDefault();
-    const next = nickname.trim().replace(/\s+/g, " ");
-    if (next.length < 2 || next.length > 40) {
-      setNameMessage("Ime treba imati od 2 do 40 znakova.");
-      return;
-    }
-    setSavingName(true);
-    setNameMessage(null);
-    const res = await updateProfile({ username: next });
-    setSavingName(false);
-    if (!res.success) {
-      setNameMessage(res.message);
-      return;
-    }
-    notifyAuthChanged();
-    setNameMessage("Ime je spremljeno. Vidi se na ljestvici.");
-    void load(0, false);
-  };
-
-  const reportName = async (userId: number) => {
-    if (reportingId !== userId) {
-      setReportingId(userId);
-      setReportNote(null);
-      return;
-    }
-    const res = await apiPost<{ already?: boolean }>("/api/advent/name-report", { userId });
-    setReportingId(null);
-    if (!res.success) {
-      setReportNote(res.message);
-      return;
-    }
-    setReportNote(res.data?.already ? "Tu prijavu smo već primili." : "Prijava je poslana adminu.");
-  };
-
-  const title = scope === "season" ? "Ukupna ljestvica" : scope === "week" ? "Tjedna ljestvica" : "Dnevna ljestvica";
-  const ahead = data?.self?.ahead;
-  const aheadText =
-    scope === "day"
-      ? null
-      : !ahead || data?.self?.rank === 1
-        ? "Vodiš ovu ljestvicu."
-        : ahead.gap === 0
-          ? `${ahead.username} je odmah iznad tebe, s istim brojem bodova.`
-          : `${ahead.username} je iznad tebe za ${ahead.gap} bodova.`;
+  const title = scope === "season" ? "Ukupna ljestvica" : "Dnevna ljestvica";
 
   return (
     <section id="advent-leaderboard" className={cn("scroll-mt-24", className)} aria-labelledby="advent-lb-heading">
@@ -223,18 +161,6 @@ export function AdventLeaderboard({
                 type="button"
                 className={cn(
                   "rounded-md px-3 py-1.5 transition",
-                  scope === "week"
-                    ? "bg-[hsl(var(--advent-gold))] text-[hsl(var(--advent-midnight))]"
-                    : "text-[hsl(var(--advent-frost)/0.5)]",
-                )}
-                onClick={() => setScope("week")}
-              >
-                Tjedan
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  "rounded-md px-3 py-1.5 transition",
                   scope === "day"
                     ? "bg-[hsl(var(--advent-gold))] text-[hsl(var(--advent-midnight))]"
                     : "text-[hsl(var(--advent-frost)/0.5)]",
@@ -249,35 +175,6 @@ export function AdventLeaderboard({
           {scope === "day" && todayKey ? (
             <p className="mt-1 text-xs font-semibold text-[hsl(var(--advent-frost)/0.5)]">Dan: {todayKey}</p>
           ) : null}
-          {scope === "week" ? (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {ADVENT_WEEKS.map((week) => {
-                const locked = Boolean(clockDayKey) && clockDayKey < week.from;
-                return (
-                  <button
-                    key={week.id}
-                    type="button"
-                    disabled={locked}
-                    className={cn(
-                      "rounded-full px-3 py-1 text-[11px] font-extrabold",
-                      weekId === week.id
-                        ? "bg-[hsl(var(--advent-gold))] text-[hsl(var(--advent-midnight))]"
-                        : "advent-glass text-[hsl(var(--advent-frost)/0.7)]",
-                      locked && "opacity-40",
-                    )}
-                    onClick={() => setWeekId(week.id)}
-                  >
-                    {week.label}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-          {(scope === "season" || scope === "week") && data ? (
-            <p className="mt-1 text-xs font-semibold text-[hsl(var(--advent-frost)/0.5)]">
-              {scope === "season" ? "Prijavljenih u ligi" : "Na tjednoj ljestvici"}: {data.total}
-            </p>
-          ) : null}
         </div>
 
         <div className="p-4 sm:p-5">
@@ -290,37 +187,10 @@ export function AdventLeaderboard({
                   #{data.self.rank}
                   <span className="text-sm font-bold text-[hsl(var(--advent-frost)/0.5)]"> · {data.self.totalScore} bodova</span>
                 </dd>
-                {scope !== "day" && data.self.daysPlayed != null ? (
+                {scope === "season" && data.self.daysPlayed != null ? (
                   <dd className="text-xs font-semibold text-[hsl(var(--advent-frost)/0.5)]">{data.self.daysPlayed} odigranih dana</dd>
                 ) : null}
               </dl>
-              {aheadText ? (
-                <p className="mt-2 text-sm font-semibold text-[hsl(var(--advent-ivory))]">{aheadText}</p>
-              ) : null}
-              <form onSubmit={(event) => void saveNickname(event)} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <label className="min-w-0 flex-1">
-                  <span className="mb-1 block text-[10px] font-extrabold uppercase tracking-wide text-[hsl(var(--advent-gold))]">
-                    Tvoje ime na ljestvici
-                  </span>
-                  <input
-                    value={nickname}
-                    onChange={(event) => setNickname(event.target.value)}
-                    maxLength={40}
-                    autoComplete="nickname"
-                    className="w-full rounded-lg border border-[hsl(var(--advent-gold)/0.35)] bg-[hsl(var(--advent-midnight)/0.35)] px-3 py-2 text-sm font-bold text-[hsl(var(--advent-ivory))] outline-none focus:border-[hsl(var(--advent-gold))]"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  disabled={savingName}
-                  className="rounded-lg bg-[hsl(var(--advent-gold))] px-4 py-2 text-sm font-extrabold text-[hsl(var(--advent-midnight))] disabled:opacity-60 sm:mt-5"
-                >
-                  {savingName ? "Spremam…" : "Spremi ime"}
-                </button>
-              </form>
-              {nameMessage ? (
-                <p className="mt-2 text-xs font-semibold text-[hsl(var(--advent-frost)/0.7)]">{nameMessage}</p>
-              ) : null}
             </div>
           ) : null}
 
@@ -349,16 +219,13 @@ export function AdventLeaderboard({
 
           {!loading && !error && data && data.entries.length === 0 ? (
             <p className="advent-glass-frost rounded-xl py-8 text-center text-sm font-medium text-[hsl(var(--advent-frost)/0.5)]">
-              {scope === "season" ? "Još nema prijavljenih računa." : "Još nema završenih kvizova za ovaj dan."}
+              Još nema završenih kvizova za prikaz. Budi prvi/a na ljestvici!
             </p>
           ) : null}
 
           {!loading && !error && data && data.entries.length > 0 ? (
             <>
               <AdventConfetti trigger={celebrate} />
-              {reportNote ? (
-                <p className="mb-2 text-xs font-semibold text-[hsl(var(--advent-frost)/0.7)]">{reportNote}</p>
-              ) : null}
               <ol className="space-y-2" aria-label="Ljestvica">
                 {data.entries.map((row, index) => {
                   const delay = Math.min(index, 14) * 0.07;
@@ -399,21 +266,10 @@ export function AdventLeaderboard({
                       >
                         {row.rank <= 3 ? <Medal className="h-4 w-4" aria-hidden /> : row.rank}
                       </motion.span>
-                      <span className="min-w-0">
-                        <span className="advent-text-ivory block truncate text-sm font-bold">
-                          {row.username}
-                          {row.isYou ? (
-                            <span className="ml-1.5 text-[10px] font-extrabold uppercase text-[hsl(var(--advent-gold))]">(ti)</span>
-                          ) : null}
-                        </span>
-                        {data.self && !row.isYou && row.userId ? (
-                          <button
-                            type="button"
-                            className="text-[10px] font-bold uppercase text-[hsl(var(--advent-frost)/0.45)] underline-offset-2 hover:text-[hsl(var(--advent-gold))] hover:underline"
-                            onClick={() => void reportName(row.userId as number)}
-                          >
-                            {reportingId === row.userId ? "Potvrdi" : "Prijavi ime"}
-                          </button>
+                      <span className="advent-text-ivory truncate text-sm font-bold">
+                        {row.username}
+                        {row.isYou ? (
+                          <span className="ml-1.5 text-[10px] font-extrabold uppercase text-[hsl(var(--advent-gold))]">(ti)</span>
                         ) : null}
                       </span>
                     </div>
@@ -421,7 +277,7 @@ export function AdventLeaderboard({
                       <p className="advent-text-ivory font-mono text-sm font-extrabold tabular-nums">
                         <AnimatedScore value={row.totalScore} delay={delay + 0.12} />
                       </p>
-                      {scope !== "day" && row.daysPlayed != null ? (
+                      {scope === "season" && row.daysPlayed != null ? (
                         <p className="text-[10px] font-semibold text-[hsl(var(--advent-frost)/0.5)]">{row.daysPlayed} dana</p>
                       ) : null}
                     </div>

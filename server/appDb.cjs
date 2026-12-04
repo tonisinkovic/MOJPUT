@@ -181,23 +181,28 @@ function normalizeSqlForGuard(sql) {
     .toUpperCase();
 }
 
+const PROTECTED_ACCOUNT_TABLES = ["USERS", "ADVENT_PRIZE_DRAW_ENTRIES", "ADVENT_PRIZE_DRAW_WINNERS"];
+
 function assertNoDestructiveUsersSql(sql, source) {
   if (allowsDestructiveUserSql()) return;
   const normalized = normalizeSqlForGuard(sql);
   if (!normalized) return;
-  const destructiveUsersSql =
-    /\bDELETE\s+FROM\s+USERS\b/.test(normalized) ||
-    /\bTRUNCATE(?:\s+TABLE)?\s+USERS\b/.test(normalized) ||
-    /\bDROP\s+TABLE(?:\s+IF\s+EXISTS)?\s+USERS\b/.test(normalized);
+  const destructiveUsersSql = PROTECTED_ACCOUNT_TABLES.some(
+    (table) =>
+      new RegExp(`\\bDELETE\\s+FROM\\s+${table}\\b`).test(normalized) ||
+      new RegExp(`\\bTRUNCATE(?:\\s+TABLE)?\\s+${table}\\b`).test(normalized) ||
+      new RegExp(`\\bDROP\\s+TABLE(?:\\s+IF\\s+EXISTS)?\\s+${table}\\b`).test(normalized),
+  );
   if (!destructiveUsersSql) return;
   throw new Error(
-    `[db-guard] Blokiran destruktivan SQL nad users (${source}). ` +
+    `[db-guard] Blokiran destruktivan SQL nad korisnicima ili nagradnom igrom (${source}). ` +
       "Ako je namjerno, privremeno postavi MOJPUT_ALLOW_DESTRUCTIVE_USER_SQL=1.",
   );
 }
 
-function sqliteHasTable(db, name) {
-  return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name));
+function sqliteTableExists(db, name) {
+  const row = db.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = ?").get(name);
+  return Boolean(row);
 }
 
 function migrateSqlite(db) {
@@ -403,7 +408,6 @@ function migrateSqlite(db) {
   migrateAdventAnswerReportsSqlite(db);
   migrateAdventStartRemindersSqlite(db);
   migrateAdventPrivateLeaguesSqlite(db);
-  migrateAdventNameReportsSqlite(db);
 
   const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
   if (!userCols.includes("user_type")) {
@@ -456,7 +460,7 @@ function migrateSqlite(db) {
     db.exec("ALTER TABLE forum_conversations ADD COLUMN category TEXT NOT NULL DEFAULT 'opce'");
   }
 
-  if (!sqliteHasTable(db, "user_saved_faculties")) {
+  if (!sqliteTableExists(db, "user_saved_faculties")) {
     db.exec(`
       CREATE TABLE user_saved_faculties (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -472,9 +476,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  try {
-    db.prepare("SELECT 1 FROM parent_conversation_notes LIMIT 1").get();
-  } catch {
+  if (!sqliteTableExists(db, "parent_conversation_notes")) {
     db.exec(`
       CREATE TABLE parent_conversation_notes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -489,7 +491,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  if (!sqliteHasTable(db, "chatbot_daily_usage")) {
+  if (!sqliteTableExists(db, "chatbot_daily_usage")) {
     db.exec(`
       CREATE TABLE chatbot_daily_usage (
         user_id INTEGER NOT NULL,
@@ -501,7 +503,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  if (!sqliteHasTable(db, "junior_classes")) {
+  if (!sqliteTableExists(db, "junior_classes")) {
     db.exec(`
       CREATE TABLE junior_classes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -525,7 +527,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  if (!sqliteHasTable(db, "junior_user_state")) {
+  if (!sqliteTableExists(db, "junior_user_state")) {
     db.exec(`
       CREATE TABLE junior_user_state (
         user_id INTEGER PRIMARY KEY,
@@ -863,7 +865,6 @@ async function migratePg(pool) {
   await migrateAdventAnswerReportsPg(run);
   await migrateAdventStartRemindersPg(run);
   await migrateAdventPrivateLeaguesPg(run);
-  await migrateAdventNameReportsPg(run);
 
   let migrated;
   try {
@@ -1115,36 +1116,6 @@ async function seedForum(db) {
     "Savjeti i trikovi za maturu",
     anyUser.id,
   );
-}
-
-function migrateAdventNameReportsSqlite(db) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS advent_name_reports (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      reporter_user_id INTEGER NOT NULL,
-      reported_user_id INTEGER NOT NULL,
-      username_snapshot TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'open',
-      created_at TEXT NOT NULL,
-      resolved_at TEXT,
-      FOREIGN KEY (reporter_user_id) REFERENCES users(id),
-      FOREIGN KEY (reported_user_id) REFERENCES users(id)
-    );
-    CREATE INDEX IF NOT EXISTS idx_advent_name_reports_status ON advent_name_reports(status, created_at);
-  `);
-}
-
-async function migrateAdventNameReportsPg(run) {
-  await run(`CREATE TABLE IF NOT EXISTS advent_name_reports (
-    id SERIAL PRIMARY KEY,
-    reporter_user_id INTEGER NOT NULL REFERENCES users(id),
-    reported_user_id INTEGER NOT NULL REFERENCES users(id),
-    username_snapshot TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'open',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    resolved_at TIMESTAMPTZ
-  )`);
-  await run("CREATE INDEX IF NOT EXISTS idx_advent_name_reports_status ON advent_name_reports(status, created_at)");
 }
 
 function migrateAdventReferralSqlite(db) {

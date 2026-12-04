@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { authGoogleClientId } from "@/lib/auth";
+import { GOOGLE_CLIENT_ID_FALLBACK, authGoogleClientId } from "@/lib/auth";
 
 type GoogleCredentialResponse = { credential?: string };
 
@@ -59,7 +59,7 @@ type Props = {
   onError: (message: string) => void;
 };
 
-/** Službeni gumb „Nastavi s Googleom”. Sakriven dok API ne vrati GOOGLE_CLIENT_ID. */
+/** Službeni gumb „Nastavi s Googleom”. Ostaje uključen i kad API ne vrati client ID. */
 export default function GoogleSignInButton({
   disabled,
   busy,
@@ -74,22 +74,20 @@ export default function GoogleSignInButton({
   onCredentialRef.current = onCredential;
   onErrorRef.current = onError;
   const [clientId, setClientId] = useState<string | null>(null);
-  const [phase, setPhase] = useState<"loading" | "ready" | "off" | "error">("loading");
+  const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
     let alive = true;
     authGoogleClientId()
       .then((id) => {
         if (!alive) return;
-        if (!id) {
-          setPhase("off");
-          return;
-        }
-        setClientId(id);
+        setClientId(id || GOOGLE_CLIENT_ID_FALLBACK);
         setPhase("ready");
       })
       .catch(() => {
-        if (alive) setPhase("off");
+        if (!alive) return;
+        setClientId(GOOGLE_CLIENT_ID_FALLBACK);
+        setPhase("ready");
       });
     return () => {
       alive = false;
@@ -155,11 +153,16 @@ export default function GoogleSignInButton({
     };
   }, [autoSelect, clientId, phase, text]);
 
-  if (phase === "off") return null;
   if (phase === "loading") {
     return <div className="mb-4 h-11 w-full animate-pulse rounded-full bg-muted/70" aria-hidden />;
   }
-  if (phase === "error") return null;
+  if (phase === "error") {
+    return (
+      <p className="mb-4 text-center text-[12.5px] font-medium text-muted-foreground">
+        Google prijava se nije učitala. Osvježi stranicu.
+      </p>
+    );
+  }
 
   return (
     <div className="mb-4 space-y-4">

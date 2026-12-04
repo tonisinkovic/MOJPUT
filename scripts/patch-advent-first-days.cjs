@@ -1,8 +1,5 @@
 "use strict";
 
-console.error("Zastarjelo: prvih 10 dana postavlja scripts/apply-advent-pdf-first-10-days.cjs.");
-process.exit(1);
-
 const fs = require("fs");
 const path = require("path");
 

@@ -24,7 +24,7 @@ function createDb() {
   const db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
   db.exec(`
-    CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL, email TEXT);
+    CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL);
     CREATE TABLE advent_private_leagues (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       code TEXT NOT NULL UNIQUE,

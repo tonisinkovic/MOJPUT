@@ -5,7 +5,6 @@ import type { AdventClientQuestion } from "@/lib/adventLeagueApi";
 type AdventQuizQuestionCardProps = {
   question: AdventClientQuestion;
   dayNumber: number;
-  displayNumber?: number;
   selectedId: string | null;
   answerText: string;
   disabled?: boolean;
@@ -19,7 +18,6 @@ const LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 export function AdventQuizQuestionCard({
   question,
   dayNumber,
-  displayNumber,
   selectedId,
   answerText,
   disabled,
@@ -33,7 +31,7 @@ export function AdventQuizQuestionCard({
   return (
     <div className="advent-glass rounded-2xl p-5 sm:p-7">
       <span className="advent-glass-gold inline-block rounded-full px-3 py-1 text-xs font-bold text-[hsl(var(--advent-gold))]">
-        Dan {dayNumber} · Pitanje {displayNumber ?? question.index + 1}
+        Dan {dayNumber} · Pitanje {question.index + 1}
         {question.category ? ` · ${question.category}` : ""}
       </span>
       <h2

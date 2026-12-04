@@ -68,7 +68,7 @@ function questionTypeOf(q) {
 
 function validateQuestion(q) {
   if (!q || typeof q !== "object") return "Pitanje mora biti objekt.";
-  if (typeof q.index !== "number" || q.index < 0 || q.index >= 11) return "Index mora biti 0-10.";
+  if (typeof q.index !== "number" || q.index < 0 || q.index >= 10) return "Index mora biti 0-9.";
   if (!q.text || typeof q.text !== "string" || q.text.trim().length < 5) return "Tekst pitanja je obavezan (min 5 znakova).";
   const type = questionTypeOf(q);
   const limit = q.timeLimitSec == null || q.timeLimitSec === "" ? (q.index === 5 ? 10 : 30) : Number(q.timeLimitSec);

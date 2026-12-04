@@ -17,7 +17,6 @@ import { AdventBulkImport } from "@/components/admin/AdventBulkImport";
 import { AdventPrizesAdmin } from "@/components/admin/AdventPrizesAdmin";
 import { AdventPrizeDrawAdmin } from "@/components/admin/AdventPrizeDrawAdmin";
 import { AdventQuizOpsAdmin } from "@/components/admin/AdventQuizOpsAdmin";
-import { AdventNameReportsAdmin } from "@/components/admin/AdventNameReportsAdmin";
 import {
   adminFetchSeason,
   adminUpdateSeason,
@@ -218,7 +217,7 @@ function DaysListView({
                       {day.active ? "Aktivan" : "Neaktivan"}
                     </Badge>
                     <Badge variant="outline" className="rounded-lg">
-                      {day.questionCount} pitanja
+                      {day.questionCount}/10 pitanja
                     </Badge>
                   </div>
                 </div>
@@ -899,7 +898,6 @@ export default function AdventAdminPanel() {
           <div className="space-y-6">
             <SeasonEditor season={season} onSave={setSeason} />
             <AdventQuizOpsAdmin />
-            <AdventNameReportsAdmin />
             <StatsView stats={stats} />
             <AdventBulkImport onImported={load} />
             <AdventPrizesAdmin />

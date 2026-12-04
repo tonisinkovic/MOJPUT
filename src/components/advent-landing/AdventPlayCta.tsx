@@ -17,8 +17,6 @@ type AdventPlayCtaProps = {
   reminderOn?: boolean;
   reminding?: boolean;
   onRemind?: () => void;
-  /** Broj ljudi s otvorenim kvizom u zadnjih 15 minuta. Samo dok je današnji dan kviza otvoren. */
-  playingNow?: number | null;
 };
 
 export function AdventPlayCta({
@@ -29,7 +27,6 @@ export function AdventPlayCta({
   reminderOn = false,
   reminding = false,
   onRemind,
-  playingNow = null,
 }: AdventPlayCtaProps) {
   const phase = localPreview ? "active" : getSeasonPhase();
   const canPlay = loggedIn || localPreview;
@@ -89,12 +86,6 @@ export function AdventPlayCta({
           </>
         )}
       </div>
-
-      {typeof playingNow === "number" ? (
-        <p className="mt-3 text-sm font-extrabold text-[hsl(var(--advent-gold))]">
-          Upravo igra: {playingNow}
-        </p>
-      ) : null}
 
       {showStartReminder && loggedIn ? (
         <div className="mt-4">

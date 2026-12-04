@@ -4,7 +4,6 @@ import { Trophy } from "lucide-react";
 import type { AdventCompletePayload } from "@/lib/adventLeagueApi";
 import { AdventQuizAnswerReview } from "@/components/advent-quiz/AdventQuizAnswerReview";
 import { AdventQuizShareCard } from "@/components/advent-quiz/AdventQuizShareCard";
-import { AdventStoryCard } from "@/components/advent-quiz/AdventStoryCard";
 import { AdventConfetti } from "@/components/advent/AdventConfetti";
 
 type AdventQuizDayResultsProps = {
@@ -110,13 +109,13 @@ export function AdventQuizDayResults({ results }: AdventQuizDayResultsProps) {
         </div>
 
         <ul className="mt-6 space-y-1.5" aria-label="Sažetak odgovora">
-          {(results.answers || []).map((answer, index) => (
+          {(results.answers || []).map((answer) => (
             <li
               key={answer.questionIndex}
               className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm font-semibold text-[hsl(var(--advent-ivory))]"
             >
               <span>
-                {index + 1}. {answer.correct ? "Točno" : answer.score > 0 ? "Blizu" : "Netočno"}
+                {answer.questionIndex + 1}. {answer.correct ? "Točno" : answer.score > 0 ? "Blizu" : "Netočno"}
               </span>
               <span className="tabular-nums text-[hsl(var(--advent-gold))]">{answer.score} b</span>
             </li>
@@ -130,8 +129,7 @@ export function AdventQuizDayResults({ results }: AdventQuizDayResultsProps) {
         <div className="advent-gold-line my-6" />
 
         <div>
-          <AdventStoryCard dayNumber={results.dayNumber ?? 0} totalScore={results.totalScore} />
-        <AdventQuizShareCard results={results} />
+          <AdventQuizShareCard results={results} />
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
