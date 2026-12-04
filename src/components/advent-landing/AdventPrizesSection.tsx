@@ -17,8 +17,8 @@ function PrizeImage({ prize }: { prize: AdventPrizePublic }) {
     return (
       <img
         src={prize.imageUrl}
-        alt=""
-        className="mb-3 h-28 w-full rounded-xl object-cover"
+        alt={prize.name}
+        className="mb-3 aspect-video w-full rounded-xl object-cover"
         loading="lazy"
       />
     );
@@ -154,7 +154,10 @@ export function AdventPrizesSection() {
 
           {dailyPrizes.length > 0 ? (
             <div>
-              <h3 className="advent-text-ivory mb-3 text-sm font-extrabold uppercase tracking-wider">Dnevne nagrade</h3>
+              <h3 className="advent-text-ivory mb-1 text-sm font-extrabold uppercase tracking-wider">Tjedne nagrade</h3>
+              <p className="advent-text-muted mb-3 text-sm font-medium">
+                Svaki tjedan otvaramo nešto novo. Što je unutra, još ne govorimo.
+              </p>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {dailyPrizes.map((p) => (
                   <PrizeCard key={p.id} prize={p} />

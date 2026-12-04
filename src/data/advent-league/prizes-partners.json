@@ -1,46 +1,37 @@
 {
-  "partners": [
-    {
-      "id": "demo-placeholder",
-      "name": "Partner — demo prikaz",
-      "description": "Ovo je neutralni placeholder dok se ne objave stvarni partneri kampanje.",
-      "logoUrl": null,
-      "websiteUrl": null,
-      "isDemo": true
-    }
-  ],
+  "partners": [],
   "prizes": [
     {
-      "id": "demo-main-1",
-      "name": "Glavna nagrada — demo",
-      "description": "Placeholder za najveću sezonsku nagradu. Stvarni naziv i uvjeti bit će objavljeni pri startu kampanje.",
-      "imageUrl": null,
+      "id": "hnr-signed-jersey",
+      "name": "Potpisani dres Hrvatske nogometne reprezentacije",
+      "description": "Novi dres reprezentacije za 2026., potpisan od svih reprezentativaca. Šahovnica preko ramena i rukava rastapa se u bijelu sredinu, s potpisima cijele momčadi — glavna nagrada sezone.",
+      "imageUrl": "/advent/hnr-signed-jersey-2026b.jpg",
       "category": "sezona",
       "tier": "main",
-      "partnerId": "demo-placeholder",
-      "isDemo": true,
+      "partnerId": null,
+      "isDemo": false,
       "sortOrder": 1
     },
     {
-      "id": "demo-main-2",
-      "name": "Nagrada za top 3 — demo",
-      "description": "Demo opis nagrade za prva tri mjesta na ljestvici.",
+      "id": "top3-teaser",
+      "name": "Top 3 ne odlazi praznih ruku",
+      "description": "Pobjedničko postolje ima nagradu. Koja je — ostaje tajna do kraja sezone.",
       "imageUrl": null,
       "category": "ljestvica",
       "tier": "main",
-      "partnerId": "demo-placeholder",
-      "isDemo": true,
+      "partnerId": null,
+      "isDemo": false,
       "sortOrder": 2
     },
     {
-      "id": "demo-daily-1",
-      "name": "Dnevno iznenađenje — demo",
-      "description": "Primjer dnevne nagrade za aktivne igrače. Prikazuje se samo ako postoje dnevne nagrade.",
+      "id": "weekly-teaser",
+      "name": "Svaki tjedan se nešto otvara",
+      "description": "Ne najavljujemo unaprijed. Tko igra taj tjedan, ima razloga doći vidjeti što je ispalo.",
       "imageUrl": null,
-      "category": "dnevno",
+      "category": "tjedno",
       "tier": "daily",
-      "partnerId": "demo-placeholder",
-      "isDemo": true,
+      "partnerId": null,
+      "isDemo": false,
       "sortOrder": 1
     }
   ]
