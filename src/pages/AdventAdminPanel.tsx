@@ -217,7 +217,7 @@ function DaysListView({
                       {day.active ? "Aktivan" : "Neaktivan"}
                     </Badge>
                     <Badge variant="outline" className="rounded-lg">
-                      {day.questionCount}/10 pitanja
+                      {day.questionCount} pitanja
                     </Badge>
                   </div>
                 </div>
@@ -456,10 +456,10 @@ function DayEditor({
       {day && (
         <Card className="shadow-md">
           <CardHeader>
-            <CardTitle>Pitanja ({day.questions.length}/10)</CardTitle>
+            <CardTitle>Pitanja ({day.questions.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {Array.from({ length: 10 }, (_, i) => i).map((index) => {
+            {day.questions.map((item) => item.index).map((index) => {
               const q = day.questions.find((qq) => qq.index === index);
               const isEditing = editingQuestion === index;
 

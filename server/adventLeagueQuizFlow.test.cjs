@@ -156,7 +156,7 @@ describe("advent quiz flow — tri dana", () => {
       process.env.ADVENT_DEV_TODAY_KEY = dayKey;
       const start = await requestJson(server, "POST", "/api/advent/start", { dayKey }, token);
       assert.equal(start.status, 200, start.json?.message);
-      assert.equal(start.json.data.questions.length, 10);
+      assert.equal(start.json.data.questions.length, 11);
       for (const question of start.json.data.questions) {
         assert.equal(question.correctAnswer, undefined);
         assert.equal(question.acceptedAnswers, undefined);
@@ -202,7 +202,7 @@ describe("advent quiz flow — tri dana", () => {
       }
       const done = await requestJson(server, "POST", "/api/advent/complete", { attemptId, dayKey }, token);
       assert.equal(done.status, 200, done.json?.message);
-      assert.equal(done.json.data.totalScore, 1000);
+      assert.equal(done.json.data.totalScore, full.questions.length * 100);
       const replay = await requestJson(server, "POST", "/api/advent/start", { dayKey }, token);
       assert.equal(replay.status, 409);
     }

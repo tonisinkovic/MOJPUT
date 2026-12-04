@@ -38,7 +38,12 @@ describe("adventLeagueGrading", () => {
   });
 
   it("skraćenicu priznaje, a slovnu grešku nudi kao prijedlog", () => {
-    const author = days[0].questions[4];
+    const author = {
+      type: "text",
+      timeLimitSec: 30,
+      acceptedAnswers: ["Fjodor Dostojevski", "Dostojevski"],
+      explanation: "Roman je napisao Fjodor Dostojevski.",
+    };
     const accepted = gradeAdventAnswer(author, "dostojevsk", 2000, { expired: false });
     assert.equal(accepted.correct, true);
     assert.equal(accepted.score, 100);
@@ -55,19 +60,32 @@ describe("adventLeagueGrading", () => {
     assert.equal(suggested.suggestion, "Mislite li Lirika?");
     assert.equal(suggested.correctAnswerLabel, "Lirika");
 
+    const queen = {
+      type: "text",
+      timeLimitSec: 30,
+      acceptedAnswers: ["Queen"],
+      explanation: "Queen.",
+    };
+    const plural = gradeAdventAnswer(queen, "Queens", 2000, { expired: false });
+    assert.equal(plural.correct, false);
+    assert.equal(plural.score, 0);
+    assert.equal(plural.suggestionLabel, "Queen");
+    assert.equal(plural.suggestion, "Mislite li Queen?");
+    const exact = gradeAdventAnswer(queen, "Queen", 2000, { expired: false });
+    assert.equal(exact.correct, true);
+
     const wrong = gradeAdventAnswer(author, "Shakespeare", 2000, { expired: false });
     assert.equal(wrong.correct, false);
     assert.equal(wrong.suggestion, null);
     assert.match(wrong.correctAnswerLabel, /Dostojevski/);
   });
 
-  it("sva tri dana imaju 10 pitanja i kanonski odgovor donosi bodove", () => {
+  it("prva tri dana imaju bonus i kanonski odgovor donosi bodove", () => {
     const firstThree = days.filter((day) => ["2026-12-05", "2026-12-06", "2026-12-07"].includes(day.dayKey));
     assert.equal(firstThree.length, 3);
     for (const day of firstThree) {
-      assert.equal(day.questions.length, 10);
-      assert.equal(day.questions[5].timeLimitSec, 10);
-      assert.equal(day.questions[8].type, "distance");
+      assert.equal(day.questions.length, 11);
+      assert.equal(day.questions[10].bonus, true);
       for (const question of day.questions) {
         const graded = gradeAdventAnswer(question, canonical(question), 2000, { expired: false });
         assert.equal(graded.score, 100, `${day.dayKey} #${question.index}`);

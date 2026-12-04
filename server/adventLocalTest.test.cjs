@@ -16,17 +16,17 @@ function withEnv(name, value, fn) {
   }
 }
 
-test("lokalni test je isključen pa ni loopback ne otvara kviz", () => {
+test("loopback uključuje lokalni test, tuđa adresa ne", () => {
   withEnv("RENDER", null, () => {
     withEnv("RAILWAY_ENVIRONMENT", null, () => {
       withEnv("FLY_APP_NAME", null, () => {
         assert.equal(
           isLocalQuizTestRequest({ socket: { remoteAddress: "127.0.0.1" } }),
-          false,
+          true,
         );
         assert.equal(
           isLocalQuizTestRequest({ socket: { remoteAddress: "::ffff:127.0.0.1" } }),
-          false,
+          true,
         );
         assert.equal(
           isLocalQuizTestRequest({ socket: { remoteAddress: "203.0.113.8" } }),

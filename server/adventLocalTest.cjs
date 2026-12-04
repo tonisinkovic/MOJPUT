@@ -1,7 +1,7 @@
 "use strict";
 
-/** Lokalni test kviza. Isključen dok sezona ne krene. Nikad na Renderu, Railwayu ili Flyu. */
-const LOCAL_QUIZ_TEST_ENABLED = false;
+/** Lokalni test kviza. Samo loopback. Nikad na Renderu, Railwayu ili Flyu. */
+const LOCAL_QUIZ_TEST_ENABLED = true;
 
 function isLoopbackAddress(addr) {
   const a = String(addr || "");

@@ -7,6 +7,7 @@ const {
   getDayPackage,
   getSanitizedDayQuestions,
   getFullQuestion,
+  questionTotalForDay,
   ADVENT_QUESTIONS_PER_DAY,
 } = require("./adventLeagueData.cjs");
 const {
@@ -16,12 +17,15 @@ const {
   getQuestionTimingAnchorMs,
   saveQuestionAnswer,
   updateDayAttemptProgress,
+  reopenDayAttempt,
   completeDayAttempt,
   getDayAttemptDetails,
   getUserAdventProgress,
   getQuestionOpenedAtMs,
   openAdventQuestion,
   isMissingTableError,
+  getQuestionAnswerRow,
+  applyAcceptedSuggestion,
 } = require("./adventLeagueDb.cjs");
 const {
   validateAdventClientQuestionStart,
@@ -113,6 +117,7 @@ const {
   isSeasonActiveDay,
   isDayKeyQuizDay,
   isQuizDayUnlockedNow,
+  listQuizDayKeys,
 } = require("./adventSeason.cjs");
 const {
   isDayKeyPlayableForUser,
@@ -140,11 +145,7 @@ const {
 
 function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddleware, adminMiddleware, getChatDayKey }) {
   function localOpenDayKeys() {
-    const start = String(loadAdventSeason().startDate || "");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return [];
-    const next = new Date(`${start}T12:00:00.000Z`);
-    next.setUTCDate(next.getUTCDate() + 1);
-    return [start, next.toISOString().slice(0, 10)];
+    return listQuizDayKeys().slice(0, 10);
   }
 
   function isLocalFirstDay(req, dayKey) {
@@ -363,32 +364,37 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         );
       }
       const day = getDayPackage(dayKey);
-      if (!day || !Array.isArray(day.questions) || day.questions.length !== ADVENT_QUESTIONS_PER_DAY) {
+      const questionCount = questionTotalForDay(dayKey);
+      if (!day || !questionCount) {
         return apiFail(res, 500, "Pitanja za ovaj dan nisu dostupna.");
       }
 
       const access = await validateDayAttemptAccess(db, req.user.id, dayKey);
       if (access.completed) {
         const details = await getDayAttemptDetails(db, access.attemptId);
-        return res.status(409).json({
-          success: false,
-          message: "Današnji kviz je već završen.",
-          code: "ALREADY_PLAYED",
-          data: {
-            attemptId: access.attemptId,
-            summary: details
-              ? {
-                  dayKey: details.day_key,
-                  dayNumber: getDayPackage(dayKey)?.dayNumber,
-                  totalScore: details.total_score,
-                  questionsCorrect: details.questions_correct,
-                  questionsAnswered: details.questions_answered,
-                  totalDurationMs: details.total_duration_ms,
-                  answers: await buildAttemptReview(db, dayKey, details.answers),
-                }
-              : null,
-          },
-        });
+        const answeredCount = details?.answers?.length || 0;
+        if (answeredCount >= questionCount) {
+          return res.status(409).json({
+            success: false,
+            message: "Današnji kviz je već završen.",
+            code: "ALREADY_PLAYED",
+            data: {
+              attemptId: access.attemptId,
+              summary: details
+                ? {
+                    dayKey: details.day_key,
+                    dayNumber: getDayPackage(dayKey)?.dayNumber,
+                    totalScore: details.total_score,
+                    questionsCorrect: details.questions_correct,
+                    questionsAnswered: details.questions_answered,
+                    totalDurationMs: details.total_duration_ms,
+                    answers: await buildAttemptReview(db, dayKey, details.answers),
+                  }
+                : null,
+            },
+          });
+        }
+        await reopenDayAttempt(db, access.attemptId);
       }
 
       let attemptId = access.attemptId;
@@ -409,7 +415,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           questions: getSanitizedDayQuestions(dayKey),
           answered,
           completed: false,
-          totalQuestions: ADVENT_QUESTIONS_PER_DAY,
+          totalQuestions: questionCount,
+          pendingQuestionOpened: Number.isFinite(await getQuestionOpenedAtMs(db, attemptId, answered.length)),
           serverNow: new Date().toISOString(),
         },
       });
@@ -431,7 +438,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       }
       const openDay = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
       if (!openDay) return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
-      if (questionIndex < 0 || questionIndex >= ADVENT_QUESTIONS_PER_DAY) {
+      const questionCount = questionTotalForDay(dayKey);
+      if (!questionCount || questionIndex < 0 || questionIndex >= questionCount) {
         return apiFail(res, 400, "Nevaljan indeks pitanja.");
       }
       const attempt = await getAttemptForUser(db, attemptId, req.user.id);
@@ -489,7 +497,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!localFirst && dayKey === todayKey && !devTodayOverrideActive() && !isQuizDayUnlockedNow(dayKey)) {
         return apiFail(res, 403, "Današnji kviz još nije otvoren.", "DAY_NOT_OPEN");
       }
-      if (questionIndex < 0 || questionIndex >= ADVENT_QUESTIONS_PER_DAY) {
+      const questionCount = questionTotalForDay(dayKey);
+      if (!questionCount || questionIndex < 0 || questionIndex >= questionCount) {
         return apiFail(res, 400, "Nevaljan indeks pitanja.");
       }
 
@@ -574,11 +583,12 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           explanation: isCorrect ? question.explanation || graded.detail || null : null,
           detail: graded.detail || null,
           suggestion: graded.suggestion || null,
+          suggestionLabel: graded.suggestionLabel || null,
           correctAnswerLabel: graded.correctAnswerLabel || null,
           timedOut: Boolean(graded.timedOut),
           progress: {
             answered: progress.answered,
-            total: ADVENT_QUESTIONS_PER_DAY,
+            total: questionTotalForDay(dayKey),
             correctCount: progress.correct,
             totalScore: progress.totalScore,
           },
@@ -587,6 +597,81 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
     } catch (err) {
       console.error("[advent/answer]", err);
       return apiFail(res, 500, "Ne mogu spremiti odgovor.");
+    }
+  });
+
+  app.post("/api/advent/answer/accept-suggestion", quizPlayer, async (req, res) => {
+    try {
+      const attemptId = Number(req.body?.attemptId);
+      const dayKey = String(req.body?.dayKey || "").trim();
+      const questionIndex = Number(req.body?.questionIndex);
+      const localFirst = isLocalFirstDay(req, dayKey);
+      const todayKey = localFirst ? dayKey : resolveTodayDayKey(getChatDayKey);
+      if (!attemptId || !dayKey || !Number.isInteger(questionIndex)) {
+        return apiFail(res, 400, "Nedostaju podaci odgovora.");
+      }
+      const openAnswer = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
+      if (!openAnswer) return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
+      const attempt = await getAttemptForUser(db, attemptId, req.user.id);
+      if (!attempt) return apiFail(res, 403, "Pokušaj nije pronađen.");
+      if (attempt.day_key !== dayKey) return apiFail(res, 400, "Dan ne odgovara pokušaju.");
+      if (attempt.completed) return apiFail(res, 409, "Kviz je već završen.", "ALREADY_COMPLETED");
+      if (questionIndex !== attempt.questions_answered - 1) {
+        return apiFail(res, 400, "Prijedlog vrijedi samo za zadnje pitanje.", "OUT_OF_ORDER");
+      }
+      const question = getFullQuestion(dayKey, questionIndex);
+      if (!question || questionTypeOf(question) !== "text") {
+        return apiFail(res, 400, "Ovo pitanje nema prijedlog odgovora.");
+      }
+      const row = await getQuestionAnswerRow(db, attemptId, questionIndex);
+      if (!row || Number(row.is_correct) === 1) {
+        return apiFail(res, 400, "Prijedlog više nije dostupan.");
+      }
+      const limitMs = resolveTimeLimitSec(question) * 1000;
+      const durationMs = Number(row.duration_ms) || 0;
+      if (durationMs > limitMs + 1500) {
+        return apiFail(res, 400, "Vrijeme je isteklo, prijedlog više ne vrijedi.");
+      }
+      const check = gradeAdventAnswer(question, row.selected_answer, Math.min(durationMs, limitMs), { expired: false });
+      if (!check.suggestionLabel) return apiFail(res, 400, "Nema bliskog odgovora za prihvat.");
+      const awarded = gradeAdventAnswer(question, check.suggestionLabel, Math.min(durationMs, limitMs), { expired: false });
+      await applyAcceptedSuggestion(db, {
+        attemptId,
+        questionIndex,
+        selectedAnswer: check.suggestionLabel,
+        score: awarded.score,
+      });
+      const progress = await updateDayAttemptProgress(db, attemptId);
+      return res.json({
+        success: true,
+        data: {
+          questionIndex,
+          correct: true,
+          score: awarded.score,
+          breakdown: {
+            baseScore: awarded.breakdown.baseScore,
+            timeBonus: awarded.breakdown.timeBonus,
+          },
+          explanation: question.explanation || null,
+          detail: null,
+          suggestion: null,
+          suggestionLabel: null,
+          correctAnswerLabel: null,
+          timedOut: false,
+          progress: {
+            answered: progress.answered,
+            total: questionTotalForDay(dayKey),
+            correctCount: progress.correct,
+            totalScore: progress.totalScore,
+          },
+        },
+      });
+    } catch (err) {
+      if (err?.code === "SUGGESTION_NOT_APPLIED") {
+        return apiFail(res, 400, "Prijedlog više nije dostupan.");
+      }
+      console.error("[advent/answer/accept-suggestion]", err);
+      return apiFail(res, 500, "Ne mogu prihvatiti prijedlog.");
     }
   });
 
@@ -613,11 +698,12 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (attempt.completed) {
         return apiFail(res, 409, "Kviz je već završen.", "ALREADY_COMPLETED");
       }
-      if (attempt.questions_answered < ADVENT_QUESTIONS_PER_DAY) {
+      const questionCount = questionTotalForDay(dayKey);
+      if (attempt.questions_answered < questionCount) {
         return apiFail(
           res,
           400,
-          `Odgovori na svih ${ADVENT_QUESTIONS_PER_DAY} pitanja prije završetka.`,
+          `Odgovori na svih ${questionCount} pitanja prije završetka.`,
           "INCOMPLETE",
         );
       }

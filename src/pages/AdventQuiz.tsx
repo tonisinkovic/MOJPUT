@@ -6,16 +6,18 @@ import { AdventPageSeo } from "@/components/advent/AdventPageSeo";
 import { AdventThemeWrapper } from "@/components/advent/AdventThemeWrapper";
 import { AdventSnowfall } from "@/components/advent/AdventSnowfall";
 import { AdventQuizConfirmPanel } from "@/components/advent-quiz/AdventQuizConfirmPanel";
+import { AdventQuizReadyCard } from "@/components/advent-quiz/AdventQuizReadyCard";
 import { AdventQuizDayResults } from "@/components/advent-quiz/AdventQuizDayResults";
 import { AdventQuizFeedbackCard } from "@/components/advent-quiz/AdventQuizFeedbackCard";
 import { AdventQuizProgress } from "@/components/advent-quiz/AdventQuizProgress";
 import { AdventQuizQuestionCard } from "@/components/advent-quiz/AdventQuizQuestionCard";
 import { AdventQuizError, AdventQuizLoading } from "@/components/advent-quiz/AdventQuizStatusPanels";
 import { AdventQuizTimer } from "@/components/advent-quiz/AdventQuizTimer";
-import { isLocalhostBrowser } from "@/lib/adventLocalTest";
+import { isLocalhostBrowser, LOCAL_OPEN_QUIZ_DAY_COUNT } from "@/lib/adventLocalTest";
 import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
 import {
   ADVENT_QUESTIONS_PER_DAY,
+  adventAcceptSuggestion,
   adventCompleteDay,
   adventFetchMeta,
   adventFetchMe,
@@ -71,6 +73,7 @@ const AdventQuiz = () => {
   const [lastFeedback, setLastFeedback] = useState<AdventAnswerResult | null>(null);
   const [finalResults, setFinalResults] = useState<AdventCompletePayload | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [acceptingSuggestion, setAcceptingSuggestion] = useState(false);
 
   const [questionStartedAtMs, setQuestionStartedAtMs] = useState<number | null>(null);
   const questionStartedAtIso = useRef<string | null>(null);
@@ -177,7 +180,7 @@ const AdventQuiz = () => {
         }
       }
 
-      const localOpenDays = listQuizDayKeys().slice(0, 2);
+      const localOpenDays = listQuizDayKeys().slice(0, LOCAL_OPEN_QUIZ_DAY_COUNT);
       const requestedDay = params.dayKey?.trim() || "";
       const resolvedDay = localPlay
         ? localOpenDays.includes(requestedDay)
@@ -246,7 +249,8 @@ const AdventQuiz = () => {
       const merged = mergeAnsweredFromServer(data.answered);
       setAnsweredMap(merged);
 
-      if (data.completed || allQuestionsAnswered(merged)) {
+      const total = data.questions.length || data.totalQuestions || ADVENT_QUESTIONS_PER_DAY;
+      if (data.completed || allQuestionsAnswered(merged, total)) {
         setPhase("completing");
         const complete = await adventCompleteDay({ attemptId: data.attemptId, dayKey: data.dayKey });
         if (complete.success && complete.data) {
@@ -259,7 +263,12 @@ const AdventQuiz = () => {
         return;
       }
 
-      const next = firstUnansweredIndex(merged);
+      const next = firstUnansweredIndex(merged, total);
+      if (next === 0 && !data.pendingQuestionOpened) {
+        setCurrentIndex(0);
+        setPhase("ready");
+        return;
+      }
       if (!quizStartedTracked.current) {
         quizStartedTracked.current = true;
         trackAdventQuizStarted(data.dayKey, data.dayNumber);
@@ -291,11 +300,11 @@ const AdventQuiz = () => {
     });
   }, [phase, finalResults]);
 
-  const submitConfirmed = async (timedOut = false) => {
+  const submitConfirmed = async (timedOut = false, choiceId?: string) => {
     if (submittingRef.current) return;
     if (!attemptId || !dayKey || !currentQuestion || !questionStartedAtIso.current) return;
     const isChoice = currentQuestion.type !== "text" && currentQuestion.type !== "distance";
-    const payload = isChoice ? selectedId || "" : answerText.trim();
+    const payload = isChoice ? choiceId || selectedId || "" : answerText.trim();
     if (!timedOut && !payload) return;
     submittingRef.current = true;
     setSubmitError(null);
@@ -311,7 +320,7 @@ const AdventQuiz = () => {
       });
       if (isApiError(res) || !res.data) {
         setSubmitError(res.success ? "Odgovor nije spremljen. Pokušaj ponovo." : res.message);
-        setPhase("confirm");
+        setPhase(isChoice ? "playing" : "confirm");
         return;
       }
 
@@ -330,10 +339,40 @@ const AdventQuiz = () => {
       feedbackLock.current = true;
       setPhase("feedback");
     } catch {
+      const isChoice = currentQuestion?.type !== "text" && currentQuestion?.type !== "distance";
       setSubmitError("Greška mreže. Odgovor nije spremljen — pokušaj ponovo.");
-      setPhase("confirm");
+      setPhase(isChoice ? "playing" : "confirm");
     } finally {
       submittingRef.current = false;
+    }
+  };
+
+  const acceptSuggestion = async () => {
+    if (!attemptId || !dayKey || !(lastFeedback?.suggestion || lastFeedback?.suggestionLabel) || acceptingSuggestion) return;
+    setAcceptingSuggestion(true);
+    try {
+      const res = await adventAcceptSuggestion({
+        attemptId,
+        dayKey,
+        questionIndex: currentIndex,
+      });
+      if (isApiError(res) || !res.data) {
+        setSubmitError(res.success ? "Prijedlog nije prihvaćen." : res.message);
+        return;
+      }
+      setLastFeedback(res.data);
+      setAnsweredMap((prev) => ({
+        ...prev,
+        [currentIndex]: {
+          ...(prev[currentIndex] || { questionIndex: currentIndex, selectedAnswer: res.data.suggestionLabel || "", durationMs: 0 }),
+          correct: true,
+          score: res.data.score,
+          ...res.data,
+        },
+      }));
+      setSubmitError(null);
+    } finally {
+      setAcceptingSuggestion(false);
     }
   };
 
@@ -360,7 +399,8 @@ const AdventQuiz = () => {
 
   const onFeedbackNext = () => {
     const answered = lastFeedback?.progress.answered ?? answeredCount;
-    if (answered >= ADVENT_QUESTIONS_PER_DAY) {
+    const total = lastFeedback?.progress.total || questions.length || ADVENT_QUESTIONS_PER_DAY;
+    if (answered >= total) {
       feedbackLock.current = false;
       void finishQuiz();
       return;
@@ -391,6 +431,21 @@ const AdventQuiz = () => {
 
             {phase === "loading" || phase === "completing" ? <AdventQuizLoading /> : null}
 
+            {phase === "ready" && dayKey ? (
+              <AdventQuizReadyCard
+                dayNumber={dayNumber}
+                dayKey={dayKey}
+                questionCount={questions.length || ADVENT_QUESTIONS_PER_DAY}
+                onStart={() => {
+                  if (!quizStartedTracked.current) {
+                    quizStartedTracked.current = true;
+                    trackAdventQuizStarted(dayKey, dayNumber);
+                  }
+                  void beginQuestion(0, { fromUser: true });
+                }}
+              />
+            ) : null}
+
             {phase === "error" ? (
               <AdventQuizError title={errorTitle} message={errorMessage} loginRequired={loginRequired} />
             ) : null}
@@ -402,7 +457,7 @@ const AdventQuiz = () => {
             {(phase === "playing" || phase === "confirm" || phase === "submitting" || phase === "feedback") &&
             currentQuestion ? (
               <div className="space-y-5">
-                <AdventQuizProgress current={currentIndex} total={ADVENT_QUESTIONS_PER_DAY} />
+                <AdventQuizProgress current={currentIndex} total={questions.length || ADVENT_QUESTIONS_PER_DAY} />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <AdventQuizTimer
                     seconds={seconds}
@@ -420,20 +475,30 @@ const AdventQuiz = () => {
                     animate="visible"
                     exit="exit"
                   >
-                    {phase === "playing" ? (
+                    {phase === "playing" ||
+                    (phase === "submitting" &&
+                      currentQuestion.type !== "text" &&
+                      currentQuestion.type !== "distance") ? (
                       <AdventQuizQuestionCard
                         question={currentQuestion}
                         dayNumber={dayNumber}
                         selectedId={selectedId}
                         answerText={answerText}
                         disabled={phase !== "playing"}
-                        onSelect={setSelectedId}
+                        onSelect={(id) => {
+                          setSelectedId(id);
+                          void submitConfirmed(false, id);
+                        }}
                         onAnswerText={setAnswerText}
                         onContinueToConfirm={() => setPhase("confirm")}
                       />
                     ) : null}
+                    {phase === "playing" && submitError ? (
+                      <p className="mt-3 text-sm font-semibold text-[hsl(0,70%,70%)]">{submitError}</p>
+                    ) : null}
 
-                    {phase === "confirm" || phase === "submitting" ? (
+                    {(phase === "confirm" || phase === "submitting") &&
+                    (currentQuestion.type === "text" || currentQuestion.type === "distance") ? (
                       <AdventQuizConfirmPanel
                         question={currentQuestion}
                         selectedId={selectedId || ""}
@@ -450,12 +515,24 @@ const AdventQuiz = () => {
 
                     {phase === "feedback" && lastFeedback ? (
                       <AdventQuizFeedbackCard
+                        key={`${currentIndex}-${lastFeedback.suggestionLabel || lastFeedback.suggestion || "scored"}`}
                         correct={lastFeedback.correct}
                         score={lastFeedback.score}
                         explanation={lastFeedback.correct ? lastFeedback.explanation || lastFeedback.detail : null}
                         suggestion={lastFeedback.suggestion}
+                        suggestionLabel={lastFeedback.suggestionLabel}
                         correctAnswerLabel={lastFeedback.correctAnswerLabel}
-                        isLast={lastFeedback.progress.answered >= ADVENT_QUESTIONS_PER_DAY}
+                        isLast={
+                          lastFeedback.progress.answered >=
+                          (lastFeedback.progress.total || questions.length || ADVENT_QUESTIONS_PER_DAY)
+                        }
+                        acceptingSuggestion={acceptingSuggestion}
+                        suggestionError={submitError}
+                        onAcceptSuggestion={
+                          lastFeedback.suggestion || lastFeedback.suggestionLabel
+                            ? () => void acceptSuggestion()
+                            : undefined
+                        }
                         onNext={onFeedbackNext}
                       />
                     ) : null}

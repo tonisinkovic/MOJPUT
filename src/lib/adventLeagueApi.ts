@@ -9,6 +9,7 @@ export type AdventClientQuestion = {
   type?: "choice" | "text" | "distance";
   timeLimitSec?: number;
   category?: string | null;
+  bonus?: boolean;
   unit?: string | null;
   options: { id: string; text: string }[];
 };
@@ -33,6 +34,7 @@ export type AdventStartPayload = {
   answered: AdventAnsweredQuestion[];
   completed: boolean;
   totalQuestions: number;
+  pendingQuestionOpened?: boolean;
   serverNow: string;
 };
 
@@ -44,6 +46,7 @@ export type AdventAnswerResult = {
   explanation?: string | null;
   detail?: string | null;
   suggestion?: string | null;
+  suggestionLabel?: string | null;
   correctAnswerLabel?: string | null;
   timedOut?: boolean;
   progress: {
@@ -186,6 +189,14 @@ export async function adventOpenQuestion(params: { attemptId: number; dayKey: st
     "/api/advent/question-open",
     params,
   );
+}
+
+export async function adventAcceptSuggestion(params: {
+  attemptId: number;
+  dayKey: string;
+  questionIndex: number;
+}) {
+  return apiPost<AdventAnswerResult>("/api/advent/answer/accept-suggestion", params);
 }
 
 export async function adventSubmitAnswer(params: {

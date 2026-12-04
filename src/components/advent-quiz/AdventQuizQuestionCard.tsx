@@ -31,8 +31,14 @@ export function AdventQuizQuestionCard({
   return (
     <div className="advent-glass rounded-2xl p-5 sm:p-7">
       <span className="advent-glass-gold inline-block rounded-full px-3 py-1 text-xs font-bold text-[hsl(var(--advent-gold))]">
-        Dan {dayNumber} · Pitanje {question.index + 1}
-        {question.category ? ` · ${question.category}` : ""}
+        {question.bonus ? (
+          <>Dan {dayNumber} · Bonus pitanje</>
+        ) : (
+          <>
+            Dan {dayNumber} · Pitanje {question.index + 1}
+            {question.category ? ` · ${question.category}` : ""}
+          </>
+        )}
       </span>
       <h2
         className="mt-3 text-lg font-extrabold leading-snug sm:text-xl"
@@ -99,17 +105,19 @@ export function AdventQuizQuestionCard({
         </label>
       )}
 
-      <button
-        type="button"
-        className={cn(
-          "advent-btn-gold advent-shimmer rounded-xl w-full sm:w-auto min-h-12 px-8 py-3 font-extrabold text-sm mt-5 transition",
-          (!ready || disabled) && "opacity-50 cursor-not-allowed",
-        )}
-        disabled={!ready || disabled}
-        onClick={onContinueToConfirm}
-      >
-        Potvrdi odgovor
-      </button>
+      {isChoice ? null : (
+        <button
+          type="button"
+          className={cn(
+            "advent-btn-gold advent-shimmer rounded-xl w-full sm:w-auto min-h-12 px-8 py-3 font-extrabold text-sm mt-5 transition",
+            (!ready || disabled) && "opacity-50 cursor-not-allowed",
+          )}
+          disabled={!ready || disabled}
+          onClick={onContinueToConfirm}
+        >
+          Potvrdi odgovor
+        </button>
+      )}
     </div>
   );
 }

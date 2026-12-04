@@ -1,7 +1,10 @@
 const STORAGE_KEY = "mojput_advent_local_guest";
 
-/** Isključeno: dani su zatvoreni do 5. prosinca, i na localhostu. */
-export const LOCAL_QUIZ_TEST_ENABLED = false;
+/** Samo localhost. Na mojput.com hostname nije loopback, pa ovo ne otvara dane. */
+export const LOCAL_QUIZ_TEST_ENABLED = true;
+
+/** Prvih 10 dana kviza (5.–14. 12.) mogu se igrati na localhostu prije početka sezone. */
+export const LOCAL_OPEN_QUIZ_DAY_COUNT = 10;
 
 export function isLocalhostBrowser(): boolean {
   if (!LOCAL_QUIZ_TEST_ENABLED) return false;

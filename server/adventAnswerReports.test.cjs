@@ -99,8 +99,8 @@ describe("adventAnswerReports", () => {
         duration_ms: 2000,
       },
     ]);
-    assert.match(review[0].questionText, /stanovnika/);
-    assert.equal(review[0].correctAnswerLabel, "Indija");
+    assert.match(review[0].questionText, /ocean/i);
+    assert.equal(review[0].correctAnswerLabel, "Tihi ocean");
     assert.equal(review[0].reportStatus, "accepted");
   });
 

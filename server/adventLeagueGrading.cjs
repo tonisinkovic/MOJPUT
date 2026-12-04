@@ -155,6 +155,13 @@ function classifyTextNear(given, acceptedList) {
     }
   }
 
+  for (const original of originals) {
+    const item = foldAnswer(original);
+    if (item.length < 4 || folded.length < 4) continue;
+    const extra = folded.startsWith(item) ? folded.slice(item.length) : item.startsWith(folded) ? item.slice(folded.length) : "";
+    if (extra === "s" || extra === "es") return { kind: "suggest", label: original };
+  }
+
   let best = null;
   if (folded.length >= 4) {
     for (const original of originals) {
@@ -194,7 +201,8 @@ function gradeAdventAnswer(question, rawAnswer, durationMs, { expired = false } 
   const near = type === "text" ? classifyTextNear(rawAnswer, question?.acceptedAnswers) : null;
   const correct = !timedOut && (type === "text" ? near?.kind === "exact" || near?.kind === "accept" : foldAnswer(rawAnswer) === foldAnswer(question?.correctAnswer));
   const breakdown = correct ? computeAdventDayScore({ correct: true, durationMs, timeLimitSec: limitSec }) : { baseScore: 0, timeBonus: 0, totalScore: 0 };
-  const suggestion = !correct && near?.kind === "suggest" && near.label ? `Mislite li ${near.label}?` : null;
+  const suggestionLabel = !correct && near?.kind === "suggest" && near.label ? near.label : null;
+  const suggestion = suggestionLabel ? `Mislite li ${suggestionLabel}?` : null;
   return {
     correct,
     score: breakdown.totalScore,
@@ -202,6 +210,7 @@ function gradeAdventAnswer(question, rawAnswer, durationMs, { expired = false } 
     timedOut,
     detail: null,
     suggestion,
+    suggestionLabel,
     correctAnswerLabel: correct ? null : answerText,
   };
 }

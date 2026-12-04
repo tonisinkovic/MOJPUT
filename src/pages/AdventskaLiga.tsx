@@ -26,7 +26,7 @@ import {
 } from "@/components/advent-landing";
 import { adventFetchMe, adventOptInStartReminder, isApiError } from "@/lib/adventLeagueApi";
 import { buildAdventCalendarDays, getSeasonPhase, getZagrebDayKey, type AdventCalendarDay } from "@/lib/adventLeagueLanding";
-import { isLocalhostBrowser } from "@/lib/adventLocalTest";
+import { isLocalhostBrowser, LOCAL_OPEN_QUIZ_DAY_COUNT } from "@/lib/adventLocalTest";
 import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
 import season from "@/data/advent-league/season.json";
 import { trackAdventCtaClick, trackAdventLandingView } from "@/lib/adventLeagueAnalytics";
@@ -45,7 +45,7 @@ const AdventskaLiga = () => {
   const [remindError, setRemindError] = useState("");
 
   const localPreview = isLocalhostBrowser();
-  const localOpenDays = useMemo(() => listQuizDayKeys().slice(0, 2), []);
+  const localOpenDays = useMemo(() => listQuizDayKeys().slice(0, LOCAL_OPEN_QUIZ_DAY_COUNT), []);
   const todayKey = useMemo(
     () => (localPreview ? season.startDate : getZagrebDayKey()),
     [localPreview],

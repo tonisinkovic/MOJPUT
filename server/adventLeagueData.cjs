@@ -75,6 +75,7 @@ function mapQuestionClientShape(q) {
     type,
     timeLimitSec: resolveTimeLimitSec(q),
     category: q.category || null,
+    bonus: q.bonus === true,
     options: type === "choice" && Array.isArray(q.options) ? q.options : [],
     unit: type === "distance" ? "km" : null,
   };
@@ -90,6 +91,12 @@ function getFullQuestion(dayKey, questionIndex) {
   const day = getDayPackage(dayKey);
   if (!day) return null;
   return day.questions.find((q) => q.index === questionIndex) || null;
+}
+
+function questionTotalForDay(dayKey) {
+  const day = getDayPackage(dayKey);
+  const count = Array.isArray(day?.questions) ? day.questions.length : 0;
+  return count >= 10 && count <= 11 ? count : 0;
 }
 
 module.exports = {
@@ -108,5 +115,6 @@ module.exports = {
   getDayPackage,
   getSanitizedDayQuestions,
   getFullQuestion,
+  questionTotalForDay,
   mapQuestionClientShape,
 };

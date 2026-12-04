@@ -3,6 +3,7 @@ import { ADVENT_QUESTIONS_PER_DAY } from "@/lib/adventLeagueApi";
 
 export type AdventQuizPhase =
   | "loading"
+  | "ready"
   | "error"
   | "playing"
   | "confirm"

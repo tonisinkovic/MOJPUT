@@ -153,6 +153,35 @@ async function saveQuestionAnswer(db, params) {
   return { id: extractInsertId(info), isCorrect, score };
 }
 
+async function getQuestionAnswerRow(db, attemptId, questionIndex) {
+  return qGet(
+    db,
+    `SELECT selected_answer, is_correct, score, duration_ms
+     FROM advent_question_answers
+     WHERE attempt_id = ? AND question_index = ?`,
+    attemptId,
+    questionIndex,
+  );
+}
+
+async function applyAcceptedSuggestion(db, { attemptId, questionIndex, selectedAnswer, score }) {
+  const result = await qRun(
+    db,
+    `UPDATE advent_question_answers
+     SET selected_answer = ?, is_correct = 1, score = ?
+     WHERE attempt_id = ? AND question_index = ? AND is_correct = 0`,
+    selectedAnswer,
+    score,
+    attemptId,
+    questionIndex,
+  );
+  if (!result || (result.changes != null && result.changes === 0)) {
+    const err = new Error("Prijedlog se ne može primijeniti.");
+    err.code = "SUGGESTION_NOT_APPLIED";
+    throw err;
+  }
+}
+
 async function updateDayAttemptProgress(db, attemptId) {
   const answers = await qGet(
     db,
@@ -192,6 +221,18 @@ async function updateDayAttemptProgress(db, attemptId) {
     totalScore: Number(answers.total_score) || 0,
     totalDuration: Number(answers.total_duration) || 0,
   };
+}
+
+async function reopenDayAttempt(db, attemptId) {
+  await qRun(
+    db,
+    `
+    UPDATE advent_day_attempts
+    SET completed = 0, submitted_at = NULL
+    WHERE id = ? AND completed = 1
+  `,
+    attemptId,
+  );
 }
 
 async function completeDayAttempt(db, attemptId, submittedAt = new Date().toISOString()) {
@@ -361,7 +402,10 @@ module.exports = {
   getQuestionTimingAnchorMs,
   isUniqueConstraintError,
   saveQuestionAnswer,
+  getQuestionAnswerRow,
+  applyAcceptedSuggestion,
   updateDayAttemptProgress,
+  reopenDayAttempt,
   completeDayAttempt,
   getDayAttemptDetails,
   getUserAdventProgress,
