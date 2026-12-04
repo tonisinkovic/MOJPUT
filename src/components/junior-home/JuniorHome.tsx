@@ -16,6 +16,7 @@ import JuniorTools from "./JuniorTools";
 import JuniorYear from "./JuniorYear";
 import { AdventMegaBanner } from "@/components/advent/AdventMegaBanner";
 import { AdventHomeNudge } from "@/components/advent/AdventHomeNudge";
+import { PrizeDrawJoinButton } from "@/components/prize-draw/PrizeDrawJoinButton";
 
 type Experience = "junior" | "senior";
 
@@ -69,6 +70,7 @@ export default function JuniorHome({
       <div className="relative z-20 mx-auto -mt-6 mb-12 w-full max-w-5xl px-4 sm:mb-16 sm:px-6 lg:mb-20">
         <AdventMegaBanner />
         <AdventHomeNudge />
+        <PrizeDrawJoinButton experience="junior" loggedIn={Boolean(user)} />
       </div>
       
       <JuniorTools />

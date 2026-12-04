@@ -4,7 +4,19 @@
  */
 export const DEFAULT_PRODUCTION_API = "https://mojput.onrender.com";
 
-export const API_BASE_URL =
-  import.meta.env.DEV
-    ? ""
-    : String(import.meta.env.VITE_API_URL || DEFAULT_PRODUCTION_API).replace(/\/$/, "");
+/** mojput.com je statični frontend. /api tamo vraća HTML, pa Google prijava nikad ne stigne do Nodea. */
+export function resolveProductionApiBase(configured: string | undefined): string {
+  const value = String(configured || "").trim().replace(/\/$/, "");
+  if (!value) return DEFAULT_PRODUCTION_API;
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    if (host === "mojput.com" || host === "www.mojput.com") return DEFAULT_PRODUCTION_API;
+  } catch {
+    return DEFAULT_PRODUCTION_API;
+  }
+  return value;
+}
+
+export const API_BASE_URL = import.meta.env.DEV
+  ? ""
+  : resolveProductionApiBase(import.meta.env.VITE_API_URL);

@@ -625,7 +625,11 @@ const Prijava = () => {
 
                   {/* Register link */}
                   <Link
-                    to="/registracija"
+                    to={
+                      searchParams.get("next")
+                        ? `/registracija?next=${encodeURIComponent(searchParams.get("next") || "")}`
+                        : "/registracija"
+                    }
                     className="btn-secondary-premium rounded-xl h-12 w-full text-[15px] font-semibold inline-flex items-center justify-center gap-1.5"
                   >
                     Kreiraj besplatni račun
