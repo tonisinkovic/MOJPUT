@@ -193,7 +193,7 @@ async function getReferralStatsForAdmin(db) {
       SELECT
         (SELECT COUNT(*) FROM advent_referral_visits) as visits,
         (SELECT COUNT(*) FROM advent_referral_signups) as signups,
-        (SELECT COUNT(DISTINCT referrer_user_id) FROM advent_referral_codes) as referrers_with_codes
+        (SELECT COUNT(DISTINCT user_id) FROM advent_referral_codes) as referrers_with_codes
     `,
   );
 

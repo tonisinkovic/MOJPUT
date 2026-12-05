@@ -6,6 +6,7 @@ const {
   trackReferralVisit,
   claimReferralSignup,
   getVisitorHash,
+  getReferralStatsForAdmin,
 } = require("./adventLeagueReferral.cjs");
 
 function createTestDb() {
@@ -114,5 +115,12 @@ describe("adventLeagueReferral", () => {
     const h = getVisitorHash(mockReq("1.1.1.1"));
     assert.equal(h.length, 40);
     assert.doesNotMatch(h, /1\.1\.1\.1/);
+  });
+
+  it("admin stats count referral codes by user_id", async () => {
+    await getOrCreateReferralCode(db, referrerId);
+    const stats = await getReferralStatsForAdmin(db);
+    assert.equal(stats.referrersWithCodes, 1);
+    assert.equal(stats.topReferrers[0].username, "ref");
   });
 });

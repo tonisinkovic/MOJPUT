@@ -250,7 +250,7 @@ async function getLeagueStats(db, { todayKey } = {}) {
         WHERE completed
         GROUP BY user_id
         HAVING COUNT(DISTINCT day_key) >= 2
-      )
+      ) AS returning_players
     `)
     .get();
   const returningPlayers = Number(returningRow?.c ?? 0);
