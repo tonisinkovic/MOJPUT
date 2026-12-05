@@ -5,7 +5,7 @@ import Layout from "@/components/Layout";
 import { AdventPageSeo } from "@/components/advent/AdventPageSeo";
 import { AdventThemeWrapper } from "@/components/advent/AdventThemeWrapper";
 import { AdventSnowfall } from "@/components/advent/AdventSnowfall";
-import { AdventLeaderboard } from "@/components/advent-landing/AdventLeaderboard";
+import { AdventAccountCard, AdventLeaderboard } from "@/components/advent-landing";
 import { getSeasonPhase } from "@/lib/adventLeagueLanding";
 import { isLocalhostBrowser } from "@/lib/adventLocalTest";
 import season from "@/data/advent-league/season.json";
@@ -31,6 +31,7 @@ const AdventLeaderboardPage = () => {
             >
               ← Adventska liga
             </Link>
+            <AdventAccountCard className="mb-6" />
             <AdventLeaderboard
               variant="full"
               todayKey={dayKeyForDaily}

@@ -16,6 +16,7 @@ import {
 } from "@/lib/adventLeagueApi";
 import { fetchAdventReferralMe } from "@/lib/adventLeagueReferral";
 import { copyTextToClipboard } from "@/lib/adventLeagueShare";
+import { AdventAccountCard } from "@/components/advent-landing/AdventAccountCard";
 
 const statusMeta: Record<
   AdventProfileCalendarDay["status"],
@@ -391,6 +392,7 @@ export default function AdventProfileSection() {
 
   return (
     <div className="space-y-6">
+      <AdventAccountCard tone="light" />
       <Card className="overflow-hidden border-primary/20 shadow-lg">
         <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

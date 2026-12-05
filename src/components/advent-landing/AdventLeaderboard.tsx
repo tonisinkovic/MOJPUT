@@ -13,6 +13,7 @@ import {
 } from "@/lib/adventLeagueLeaderboard";
 import { isApiError } from "@/lib/adventLeagueApi";
 import { trackAdventCtaClick, trackAdventLeaderboardView } from "@/lib/adventLeagueAnalytics";
+import { ADVENT_DISPLAY_NAME_CHANGED } from "@/lib/adventDisplayName";
 
 const COMPACT_LIMIT = 8;
 const PAGE_STEP = 20;
@@ -137,12 +138,15 @@ export function AdventLeaderboard({
       if (document.visibilityState === "visible") void load(0, false, true);
     };
     const timer = window.setInterval(refresh, 15_000);
+    const onName = () => void load(0, false, true);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
+    window.addEventListener(ADVENT_DISPLAY_NAME_CHANGED, onName);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener(ADVENT_DISPLAY_NAME_CHANGED, onName);
     };
   }, [load]);
 
@@ -194,6 +198,7 @@ export function AdventLeaderboard({
           {data?.self ? (
             <div className="advent-glass-gold mb-4 rounded-xl px-3 py-3 sm:px-4">
               <p className="text-[10px] font-extrabold uppercase tracking-wide text-[hsl(var(--advent-gold))]">Tvoj rezultat</p>
+              <p className="advent-text-ivory mt-1 text-sm font-bold">{data.self.username}</p>
               <dl className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <dt className="sr-only">Pozicija</dt>
                 <dd className="advent-text-ivory text-lg font-extrabold tabular-nums">
@@ -204,6 +209,9 @@ export function AdventLeaderboard({
                   <dd className="text-xs font-semibold text-[hsl(var(--advent-frost)/0.5)]">{data.self.daysPlayed} odigranih dana</dd>
                 ) : null}
               </dl>
+              <a href="#advent-racun" className="mt-2 inline-flex text-xs font-extrabold text-[hsl(var(--advent-gold))] underline-offset-4 hover:underline">
+                Promijeni ime na ljestvici
+              </a>
             </div>
           ) : null}
 

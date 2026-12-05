@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { adventReportAnswer, isApiError, type AdventAnsweredQuestion } from "@/lib/adventLeagueApi";
+import { answerSlotLabel, quizCountsBonusApart } from "@/lib/adventQuizEngine";
 import { cn } from "@/lib/utils";
 
 type AdventQuizAnswerReviewProps = {
   answers: AdventAnsweredQuestion[];
+  dayKey?: string;
 };
 
-export function AdventQuizAnswerReview({ answers }: AdventQuizAnswerReviewProps) {
+export function AdventQuizAnswerReview({ answers, dayKey }: AdventQuizAnswerReviewProps) {
   const [open, setOpen] = useState(false);
   const [statuses, setStatuses] = useState<Record<number, string>>({});
   const [pendingId, setPendingId] = useState<number | null>(null);
@@ -49,7 +51,12 @@ export function AdventQuizAnswerReview({ answers }: AdventQuizAnswerReviewProps)
             return (
               <article key={`${answer.questionIndex}-${index}`} className="rounded-xl border border-[hsl(var(--advent-frost)/0.12)] p-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-[hsl(var(--advent-frost)/0.45)]">
-                  Pitanje {answer.questionIndex + 1}
+                  {(() => {
+                    const bonus =
+                      quizCountsBonusApart(dayKey) && answers.length > 10 && answer.questionIndex >= 10;
+                    const slot = answerSlotLabel(dayKey, answer.questionIndex, bonus);
+                    return slot === "BONUS" ? "BONUS pitanje" : `Pitanje ${slot}`;
+                  })()}
                 </p>
                 <p className="mt-1 text-sm font-semibold leading-relaxed text-[hsl(var(--advent-ivory))]">
                   {answer.questionText || "Pitanje"}

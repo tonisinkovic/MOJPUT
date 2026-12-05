@@ -20,7 +20,7 @@ function publicEntry(row, viewerUserId) {
   };
 }
 
-const PLAYER_FILTER = `COALESCE(u.email, '') NOT LIKE 'advent-guest-%@localhost.test'`;
+const PLAYER_FILTER = `COALESCE(u.email, '') NOT LIKE 'advent-guest-%@localhost.test' AND u.username NOT LIKE 'uklonjeni-primjer-%'`;
 const SEASON_FROM = "0000-01-01";
 const SEASON_TO = "9999-12-31";
 const WEEKS = require("../src/data/advent-league/weeks.json");
@@ -133,7 +133,7 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
       a.submitted_at
     FROM advent_day_attempts a
     INNER JOIN users u ON u.id = a.user_id
-    WHERE a.day_key = ? AND a.completed
+    WHERE a.day_key = ? AND a.completed AND ${PLAYER_FILTER}
     ORDER BY a.total_score DESC, a.total_duration_ms ASC, a.submitted_at ASC, u.id ASC
     LIMIT ? OFFSET ?
   `,
@@ -144,8 +144,9 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
     .prepare(
       `
     SELECT COUNT(*) as c
-    FROM advent_day_attempts
-    WHERE day_key = ? AND completed
+    FROM advent_day_attempts a
+    INNER JOIN users u ON u.id = a.user_id
+    WHERE a.day_key = ? AND a.completed AND ${PLAYER_FILTER}
   `,
     )
     .get(dayKey);
@@ -229,13 +230,15 @@ async function getAdventDailyStandingForUser(db, userId, dayKey) {
   if (!mine) return null;
 
   const user = await db.prepare("SELECT username FROM users WHERE id = ?").get(userId);
+  if (String(user?.username || "").startsWith("uklonjeni-primjer-")) return null;
 
   const better = await db
     .prepare(
       `
     SELECT COUNT(*) as c
     FROM advent_day_attempts a
-    WHERE a.day_key = ? AND a.completed
+    INNER JOIN users u ON u.id = a.user_id
+    WHERE a.day_key = ? AND a.completed AND ${PLAYER_FILTER}
     AND (
       a.total_score > ?
       OR (a.total_score = ? AND a.total_duration_ms < ?)

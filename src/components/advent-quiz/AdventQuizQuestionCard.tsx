@@ -5,6 +5,8 @@ import type { AdventClientQuestion } from "@/lib/adventLeagueApi";
 type AdventQuizQuestionCardProps = {
   question: AdventClientQuestion;
   dayNumber: number;
+  /** Od 6. 12. jedanaesto pitanje nosi oznaku BONUS, ne broj 11. */
+  separateBonus?: boolean;
   selectedId: string | null;
   answerText: string;
   disabled?: boolean;
@@ -18,6 +20,7 @@ const LETTERS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 export function AdventQuizQuestionCard({
   question,
   dayNumber,
+  separateBonus = false,
   selectedId,
   answerText,
   disabled,
@@ -31,7 +34,9 @@ export function AdventQuizQuestionCard({
   return (
     <div className="advent-glass rounded-2xl p-5 sm:p-7">
       <span className="advent-glass-gold inline-block rounded-full px-3 py-1 text-xs font-bold text-[hsl(var(--advent-gold))]">
-        {question.bonus ? (
+        {question.bonus && separateBonus ? (
+          <>Dan {dayNumber} · BONUS pitanje</>
+        ) : question.bonus ? (
           <>Dan {dayNumber} · Bonus pitanje</>
         ) : (
           <>

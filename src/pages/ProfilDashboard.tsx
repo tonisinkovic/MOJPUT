@@ -17,6 +17,7 @@ import {
   Sparkles,
   Sun,
   Trash2,
+  Trophy,
   UserCircle2,
   Users,
 } from "lucide-react";
@@ -31,7 +32,8 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { authLogout, authMe, userFromAuthMe, type AuthUser } from "@/lib/auth";
+import { authLogout, authMe, notifyAuthChanged, userFromAuthMe, type AuthUser } from "@/lib/auth";
+import { ADVENT_DISPLAY_NAME_CHANGED, ADVENT_DISPLAY_NAME_MAX, displayNameError } from "@/lib/adventDisplayName";
 import {
   deleteFacultyFavorite,
   fetchDashboard,
@@ -123,7 +125,7 @@ export default function ProfilDashboard() {
   const rawTab = (searchParams.get("tab") as TabId) || "pregled";
   const setTab = (t: TabId) => setSearchParams({ tab: t }, { replace: true });
 
-  const [isJunior, setIsJunior] = useState(false);
+  const [isJunior, setIsJunior] = useState(() => getStoredExperience() === "junior");
   useEffect(() => {
     const sync = () => setIsJunior(getStoredExperience() === "junior");
     sync();
@@ -232,6 +234,11 @@ export default function ProfilDashboard() {
   };
 
   const handleSaveProfile = async () => {
+    const nameError = displayNameError(settingsName);
+    if (nameError) {
+      toast.error(nameError);
+      return;
+    }
     setSavingProfile(true);
     const res = await updateProfile({
       username: settingsName.trim(),
@@ -243,8 +250,11 @@ export default function ProfilDashboard() {
     if (res.success && res.user) {
       toast.success("Profil je ažuriran.");
       setAuthUser(res.user);
+      setSettingsName(res.user.username);
       setCurPwd("");
       setNewPwd("");
+      notifyAuthChanged();
+      window.dispatchEvent(new CustomEvent(ADVENT_DISPLAY_NAME_CHANGED));
       loadDashboard();
     } else {
       toast.error((res as { message?: string }).message ?? "Greška pri spremanju.");
@@ -325,6 +335,7 @@ export default function ProfilDashboard() {
     ? [
         { id: "pregled", label: "Profil", icon: LayoutDashboard },
         { id: "kviz", label: "Kviz", icon: Sparkles },
+        { id: "advent", label: "Adventski kviz", icon: Trophy },
         { id: "skole", label: "Moje škole", icon: Bookmark },
         { id: "postavke", label: "Postavke", icon: Settings },
       ]
@@ -844,7 +855,7 @@ export default function ProfilDashboard() {
                     </div>
                   )}
 
-                  {tab === "advent" && !isJunior && <AdventProfileSection />}
+                  {tab === "advent" && <AdventProfileSection />}
 
                   {tab === "fakulteti" && (
                     <div className="space-y-6">
@@ -974,13 +985,18 @@ export default function ProfilDashboard() {
                       </CardHeader>
                       <CardContent className="space-y-4">
                         <div className="space-y-2">
-                          <Label htmlFor="pname">Ime i prezime (prikazno ime)</Label>
+                          <Label htmlFor="pname">Ime na ljestvici</Label>
                           <Input
                             id="pname"
                             value={settingsName}
+                            maxLength={ADVENT_DISPLAY_NAME_MAX}
                             onChange={(e) => setSettingsName(e.target.value)}
                             className="rounded-xl"
+                            autoComplete="nickname"
                           />
+                          <p className="text-xs text-muted-foreground">
+                            Ovo ime se vidi na ljestvici Adventske lige. Najviše {ADVENT_DISPLAY_NAME_MAX} znakova.
+                          </p>
                         </div>
                         <div className="space-y-2">
                           <Label>Email</Label>

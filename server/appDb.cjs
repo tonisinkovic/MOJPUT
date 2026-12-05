@@ -405,6 +405,7 @@ function migrateSqlite(db) {
   migrateAdventPrizeDrawSqlite(db);
   migrateAdventAnswerReportsSqlite(db);
   migrateAdventStartRemindersSqlite(db);
+  migrateAdventLaunchMailsSqlite(db);
   migrateAdventPrivateLeaguesSqlite(db);
 
   const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
@@ -862,6 +863,7 @@ async function migratePg(pool) {
   await migrateAdventPrizeDrawPg(run);
   await migrateAdventAnswerReportsPg(run);
   await migrateAdventStartRemindersPg(run);
+  await migrateAdventLaunchMailsPg(run);
   await migrateAdventPrivateLeaguesPg(run);
 
   let migrated;
@@ -1185,6 +1187,25 @@ async function migrateAdventStartRemindersPg(run) {
     email TEXT NOT NULL,
     created_at TIMESTAMPTZ NOT NULL,
     sent_at TIMESTAMPTZ
+  )`);
+}
+
+function migrateAdventLaunchMailsSqlite(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS advent_launch_mails (
+      user_id INTEGER PRIMARY KEY,
+      email TEXT NOT NULL,
+      sent_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+}
+
+async function migrateAdventLaunchMailsPg(run) {
+  await run(`CREATE TABLE IF NOT EXISTS advent_launch_mails (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    sent_at TEXT NOT NULL
   )`);
 }
 

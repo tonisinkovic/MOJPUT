@@ -41,6 +41,7 @@ function setupDb() {
     ["marko", "marko@test.com"],
     ["iva", "iva@test.com"],
     ["petar", "petar@test.com"],
+    ["uklonjeni-primjer-9", "seed.marta3med@mojput.invalid"],
   ];
   const ids = {};
   for (const [name, email] of users) {
@@ -88,6 +89,12 @@ function setupDb() {
     )
     .run(ids.petar, "2026-12-01", 800, 1000, "2026-12-01T10:00:00Z");
 
+  raw
+    .prepare(
+      "INSERT INTO advent_day_attempts (user_id, day_key, total_score, total_duration_ms, started_at, submitted_at, completed) VALUES (?, ?, ?, ?, ?, ?, 1)",
+    )
+    .run(ids["uklonjeni-primjer-9"], "2026-12-01", 1000, 500, "2026-12-01T09:00:00Z", "2026-12-01T09:05:00Z");
+
   const db = {
     prepare(sql) {
       return {
@@ -123,6 +130,13 @@ describe("adventLeagueLeaderboard", () => {
     assert.equal(petar.totalScore, 0);
     assert.equal(petar.daysPlayed, 0);
     assert.equal(petar.rank, 4);
+    assert.ok(!page.entries.some((entry) => entry.username.startsWith("uklonjeni-primjer-")));
+  });
+
+  it("removed example accounts stay off the daily board", async () => {
+    const page = await getAdventDailyLeaderboard(ctx.db, "2026-12-01", 50, 0);
+    assert.ok(!page.entries.some((entry) => entry.username.startsWith("uklonjeni-primjer-")));
+    assert.equal(page.total, 3);
   });
 
   it("season tie-break — more days_played wins at same score", async () => {

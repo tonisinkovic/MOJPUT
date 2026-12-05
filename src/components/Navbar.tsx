@@ -264,6 +264,19 @@ const Navbar = () => {
                     </Link>
                   </Button>
                 )}
+                {user.is_admin && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 gap-1.5 rounded-full px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    asChild
+                  >
+                    <Link to="/adventska-liga/admin" title="Admin adventske lige">
+                      <span className="hidden xl:inline">Liga admin</span>
+                      <span className="xl:hidden">Admin</span>
+                    </Link>
+                  </Button>
+                )}
                 <Link
                   to={accountHome}
                   className={cn(
@@ -308,6 +321,16 @@ const Navbar = () => {
             )}
           </div>
 
+          {user ? (
+            <Link
+              to={accountHome}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-primary/15 text-sm font-bold text-primary ring-1 ring-primary/20 lg:hidden"
+              title={`Otvori profil (${user.username})`}
+              aria-label={`Moj račun, ${user.username}`}
+            >
+              {profileInitial}
+            </Link>
+          ) : null}
           <button
             type="button"
             className={cn(
@@ -429,6 +452,13 @@ const Navbar = () => {
                         <Link to="/tim" onClick={() => setOpen(false)}>
                           <BarChart3 className="h-4 w-4" />
                           Tim — statistika
+                        </Link>
+                      </Button>
+                    )}
+                    {user.is_admin && (
+                      <Button variant="outline" className="h-11 w-full gap-2 rounded-xl font-semibold shadow-sm" asChild>
+                        <Link to="/adventska-liga/admin" onClick={() => setOpen(false)}>
+                          Liga admin
                         </Link>
                       </Button>
                     )}

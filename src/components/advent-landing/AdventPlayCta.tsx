@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Gamepad2, UserPlus, Sparkles } from "lucide-react";
+import { Gamepad2, UserPlus, UserRound, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackAdventCtaClick } from "@/lib/adventLeagueAnalytics";
 import { getSeasonPhase } from "@/lib/adventLeagueLanding";
@@ -95,6 +95,19 @@ export function AdventPlayCta({
             </Button>
           </>
         )}
+        {loggedIn ? (
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="advent-btn-ghost rounded-xl min-h-12 w-full sm:w-auto px-6 text-sm font-extrabold inline-flex items-center gap-2"
+          >
+            <a href="#advent-racun">
+              <UserRound className="h-4 w-4" />
+              Moj račun
+            </a>
+          </Button>
+        ) : null}
       </div>
 
       {showStartReminder && loggedIn ? (

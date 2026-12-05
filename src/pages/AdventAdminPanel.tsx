@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { AlertCircle, Calendar, CheckCircle2, ChevronLeft, Edit, Loader2, Plus, Save, Trash2, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
 import Layout from "@/components/Layout";
@@ -841,7 +841,20 @@ export default function AdventAdminPanel() {
   );
 
   if (gate === "denied") {
-    return <Navigate to="/adventska-liga" replace />;
+    return (
+      <Layout>
+        {adminSeo}
+        <section className="container max-w-xl py-16 text-center">
+          <h1 className="text-2xl font-extrabold">Admin adventske lige</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Ova stranica je otvorena samo za admin račun. Prijavi se tim emailom, pa se vrati ovdje.
+          </p>
+          <Button className="mt-6 rounded-xl" asChild>
+            <Link to="/prijava?next=/adventska-liga/admin">Prijava</Link>
+          </Button>
+        </section>
+      </Layout>
+    );
   }
 
   if (loading || gate === "checking") {

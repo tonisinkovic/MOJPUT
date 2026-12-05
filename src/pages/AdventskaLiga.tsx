@@ -11,6 +11,7 @@ import { AdventChristmasLights } from "@/components/advent/AdventChristmasLights
 import { AdventChristmasTree } from "@/components/advent/AdventChristmasTree";
 import { authMe, userFromAuthMe, type AuthUser } from "@/lib/auth";
 import {
+  AdventAccountCard,
   AdventDayGrid,
   AdventHowItWorks,
   AdventLandingFooter,
@@ -181,6 +182,8 @@ const AdventskaLiga = () => {
                 username={user?.username}
                 playHref={localPreview ? "/adventska-liga/kviz" : undefined}
               />
+
+              <AdventAccountCard user={user} onUser={setUser} />
 
               <AdventHowItWorks />
 
