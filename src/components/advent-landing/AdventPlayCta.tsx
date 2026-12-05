@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Gamepad2, UserPlus, Sparkles } from "lucide-react";
+import { Gamepad2, UserPlus, UserRound, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackAdventCtaClick } from "@/lib/adventLeagueAnalytics";
 import { getSeasonPhase } from "@/lib/adventLeagueLanding";
@@ -12,6 +12,8 @@ type AdventPlayCtaProps = {
   onPlayToday?: () => void;
   /** Lokalni pregled: prvi dan je otvoren i bez prijave. */
   localPreview?: boolean;
+  /** Današnji kviz je otvoren (5. 12. od 10:00, ostali dani od ponoći). */
+  quizOpen?: boolean;
   /** Prije 5. 12. prijavljeni korisnik može tražiti email 4. 12. */
   showStartReminder?: boolean;
   reminderOn?: boolean;
@@ -23,6 +25,7 @@ export function AdventPlayCta({
   loggedIn,
   onPlayToday,
   localPreview = false,
+  quizOpen = true,
   showStartReminder = false,
   reminderOn = false,
   reminding = false,
@@ -30,6 +33,7 @@ export function AdventPlayCta({
 }: AdventPlayCtaProps) {
   const phase = localPreview ? "active" : getSeasonPhase();
   const canPlay = loggedIn || localPreview;
+  const quizReady = localPreview || quizOpen;
 
   return (
     <section
@@ -54,12 +58,18 @@ export function AdventPlayCta({
             type="button"
             size="lg"
             className="advent-btn-gold advent-shimmer rounded-xl min-h-12 w-full sm:w-auto px-6 text-sm font-extrabold inline-flex items-center gap-2 justify-center"
-            disabled={phase !== "active"}
+            disabled={phase !== "active" || !quizReady}
             onClick={() => onPlayToday?.()}
           >
             <Sparkles className="h-4 w-4 animate-advent-sparkle" />
             <Gamepad2 className="h-4 w-4" />
-            {phase === "active" ? "Idi na današnji dan" : phase === "before" ? "Uskoro start" : "Sezona završena"}
+            {phase === "before"
+              ? "Uskoro start"
+              : phase === "after"
+                ? "Sezona završena"
+                : quizReady
+                  ? "Idi na današnji dan"
+                  : "Kviz kreće u 10:00"}
           </Button>
         ) : (
           <>
@@ -85,6 +95,19 @@ export function AdventPlayCta({
             </Button>
           </>
         )}
+        {loggedIn ? (
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="advent-btn-ghost rounded-xl min-h-12 w-full sm:w-auto px-6 text-sm font-extrabold inline-flex items-center gap-2"
+          >
+            <a href="#advent-racun">
+              <UserRound className="h-4 w-4" />
+              Moj račun
+            </a>
+          </Button>
+        ) : null}
       </div>
 
       {showStartReminder && loggedIn ? (

@@ -2097,6 +2097,17 @@ async function main() {
       const row = await db.prepare("SELECT id, password_hash FROM users WHERE id = ?").get(uid);
       if (!row) return res.status(404).json({ success: false, message: "Korisnik nije pronađen." });
 
+      let nextName = null;
+      if (typeof username === "string") {
+        nextName = username.replace(/\s+/g, " ").trim().slice(0, 40);
+        if (nextName.length < 2) {
+          return res.status(400).json({
+            success: false,
+            message: "Ime na ljestvici treba imati barem 2 znaka.",
+          });
+        }
+      }
+
       if (typeof new_password === "string" && new_password.length > 0) {
         const cur = String(current_password || "");
         if (!bcrypt.compareSync(cur, row.password_hash)) {
@@ -2109,8 +2120,8 @@ async function main() {
         await db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, uid);
       }
 
-      if (typeof username === "string" && username.trim().length >= 2) {
-        await db.prepare("UPDATE users SET username = ? WHERE id = ?").run(username.trim().slice(0, 120), uid);
+      if (nextName) {
+        await db.prepare("UPDATE users SET username = ? WHERE id = ?").run(nextName, uid);
       }
       if (typeof user_type === "string" && ALLOWED_USER_TYPES.has(user_type)) {
         await db.prepare("UPDATE users SET user_type = ? WHERE id = ?").run(user_type, uid);
@@ -3014,6 +3025,8 @@ async function main() {
     };
     void remind();
     setInterval(remind, 15 * 60 * 1000);
+    const { scheduleAdventLeagueLaunchMail } = require("./server/adventLeagueLaunchMail.cjs");
+    scheduleAdventLeagueLaunchMail(db, sendUserEmail);
   });
 }
 

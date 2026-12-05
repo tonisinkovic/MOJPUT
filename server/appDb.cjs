@@ -389,9 +389,7 @@ function migrateSqlite(db) {
     `);
   }
 
-  try {
-    db.prepare("SELECT 1 FROM advent_question_opens LIMIT 1").get();
-  } catch {
+  if (!sqliteTableExists(db, "advent_question_opens")) {
     db.exec(`
       CREATE TABLE advent_question_opens (
         attempt_id INTEGER NOT NULL,
@@ -407,6 +405,7 @@ function migrateSqlite(db) {
   migrateAdventPrizeDrawSqlite(db);
   migrateAdventAnswerReportsSqlite(db);
   migrateAdventStartRemindersSqlite(db);
+  migrateAdventLaunchMailsSqlite(db);
   migrateAdventPrivateLeaguesSqlite(db);
 
   const userCols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
@@ -864,6 +863,7 @@ async function migratePg(pool) {
   await migrateAdventPrizeDrawPg(run);
   await migrateAdventAnswerReportsPg(run);
   await migrateAdventStartRemindersPg(run);
+  await migrateAdventLaunchMailsPg(run);
   await migrateAdventPrivateLeaguesPg(run);
 
   let migrated;
@@ -1190,6 +1190,25 @@ async function migrateAdventStartRemindersPg(run) {
   )`);
 }
 
+function migrateAdventLaunchMailsSqlite(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS advent_launch_mails (
+      user_id INTEGER PRIMARY KEY,
+      email TEXT NOT NULL,
+      sent_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+  `);
+}
+
+async function migrateAdventLaunchMailsPg(run) {
+  await run(`CREATE TABLE IF NOT EXISTS advent_launch_mails (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    sent_at TEXT NOT NULL
+  )`);
+}
+
 function migrateAdventPrivateLeaguesSqlite(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS advent_private_leagues (
@@ -1211,10 +1230,34 @@ function migrateAdventPrivateLeaguesSqlite(db) {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
     CREATE INDEX IF NOT EXISTS idx_advent_private_league_members_user ON advent_private_league_members(user_id, joined_at);
+  `);
 
+  let pending = 0;
+  try {
+    const row = db
+      .prepare(
+        `
+        SELECT COUNT(*) AS c
+        FROM advent_private_leagues l
+        WHERE NOT EXISTS (
+          SELECT 1 FROM advent_private_league_members m
+          WHERE m.league_id = l.id AND m.user_id = l.owner_user_id
+        )
+      `,
+      )
+      .get();
+    pending = Number(row?.c) || 0;
+  } catch (err) {
+    if (err?.code !== "SQLITE_CORRUPT") throw err;
+    console.warn("[migrate:sqlite] preskačem nadopunu članova privatnih liga:", err.message);
+    return;
+  }
+  if (!pending) return;
+
+  db.exec(`
     INSERT INTO advent_private_league_members (league_id, user_id, joined_at)
       SELECT id, owner_user_id, created_at FROM advent_private_leagues WHERE 1 = 1
-      ON CONFLICT DO NOTHING;
+      ON CONFLICT DO NOTHING
   `);
 }
 

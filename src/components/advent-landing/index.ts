@@ -1,3 +1,4 @@
+export { AdventAccountCard } from "./AdventAccountCard";
 export { AdventLandingHero } from "./AdventLandingHero";
 export { AdventCountdown } from "./AdventCountdown";
 export { AdventDayGrid } from "./AdventDayGrid";

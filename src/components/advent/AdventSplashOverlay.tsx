@@ -64,7 +64,7 @@ export function AdventSplashOverlay() {
       {visible && (
         <motion.div
           key="advent-splash"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden cursor-pointer"
+          className="fixed bottom-0 left-0 right-0 top-16 z-40 flex flex-col items-center justify-center overflow-hidden cursor-pointer"
           style={{ background: "hsl(222 47% 8%)" }}
           onClick={dismiss}
           initial={{ opacity: 1 }}

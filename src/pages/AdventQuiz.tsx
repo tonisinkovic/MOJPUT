@@ -34,6 +34,8 @@ import {
   firstUnansweredIndex,
   mergeAnsweredFromServer,
   questionByIndex,
+  quizCountsBonusApart,
+  scoredQuestionTotal,
   type AnsweredMap,
   type AdventQuizPhase,
 } from "@/lib/adventQuizEngine";
@@ -87,6 +89,8 @@ const AdventQuiz = () => {
   }, [location.pathname, location.search]);
 
   const answeredCount = useMemo(() => Object.keys(answeredMap).length, [answeredMap]);
+  const bonusApart = quizCountsBonusApart(dayKey);
+  const scoredTotal = scoredQuestionTotal(dayKey, questions);
   const currentQuestion = useMemo(
     () => (questions.length ? questionByIndex(questions, currentIndex) : null),
     [questions, currentIndex],
@@ -422,6 +426,12 @@ const AdventQuiz = () => {
               >
                 ← Adventska liga
               </Link>
+              <Link
+                to="/profil"
+                className="text-sm font-bold text-[hsl(var(--advent-gold))] hover:text-[hsl(var(--advent-ivory))] transition-colors"
+              >
+                Moj račun
+              </Link>
               {dayKey ? (
                 <span className="advent-glass-gold rounded-full px-3 py-1 text-xs font-bold text-[hsl(var(--advent-gold))]">
                   {dayKey}
@@ -457,7 +467,11 @@ const AdventQuiz = () => {
             {(phase === "playing" || phase === "confirm" || phase === "submitting" || phase === "feedback") &&
             currentQuestion ? (
               <div className="space-y-5">
-                <AdventQuizProgress current={currentIndex} total={questions.length || ADVENT_QUESTIONS_PER_DAY} />
+                <AdventQuizProgress
+                  current={currentIndex}
+                  total={scoredTotal}
+                  bonus={bonusApart && Boolean(currentQuestion.bonus)}
+                />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <AdventQuizTimer
                     seconds={seconds}
@@ -482,6 +496,7 @@ const AdventQuiz = () => {
                       <AdventQuizQuestionCard
                         question={currentQuestion}
                         dayNumber={dayNumber}
+                        separateBonus={bonusApart}
                         selectedId={selectedId}
                         answerText={answerText}
                         disabled={phase !== "playing"}

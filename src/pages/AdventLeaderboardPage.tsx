@@ -1,17 +1,18 @@
 import { useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useAdventQuizClock } from "@/hooks/useAdventQuizClock";
 import Layout from "@/components/Layout";
 import { AdventPageSeo } from "@/components/advent/AdventPageSeo";
 import { AdventThemeWrapper } from "@/components/advent/AdventThemeWrapper";
 import { AdventSnowfall } from "@/components/advent/AdventSnowfall";
-import { AdventLeaderboard } from "@/components/advent-landing/AdventLeaderboard";
-import { getSeasonPhase, getZagrebDayKey } from "@/lib/adventLeagueLanding";
+import { AdventAccountCard, AdventLeaderboard } from "@/components/advent-landing";
+import { getSeasonPhase } from "@/lib/adventLeagueLanding";
 import { isLocalhostBrowser } from "@/lib/adventLocalTest";
 import season from "@/data/advent-league/season.json";
 
 const AdventLeaderboardPage = () => {
   const location = useLocation();
-  const todayKey = useMemo(() => getZagrebDayKey(), []);
+  const { todayKey } = useAdventQuizClock();
   const phase = useMemo(() => getSeasonPhase(todayKey), [todayKey]);
   const localTest = isLocalhostBrowser();
   const dayKeyForDaily = localTest ? season.startDate : phase === "active" ? todayKey : undefined;
@@ -30,6 +31,7 @@ const AdventLeaderboardPage = () => {
             >
               ← Adventska liga
             </Link>
+            <AdventAccountCard className="mb-6" />
             <AdventLeaderboard
               variant="full"
               todayKey={dayKeyForDaily}

@@ -54,7 +54,7 @@ async function userHasReferralSignup(db, userId) {
 async function getCompletedDayKeys(db, userId) {
   const rows = await qAll(
     db,
-    "SELECT day_key FROM advent_day_attempts WHERE user_id = ? AND completed = 1",
+    "SELECT day_key FROM advent_day_attempts WHERE user_id = ? AND completed",
     userId,
   );
   return new Set(rows.map((r) => String(r.day_key)));

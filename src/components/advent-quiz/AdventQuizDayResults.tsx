@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Trophy } from "lucide-react";
 import type { AdventCompletePayload } from "@/lib/adventLeagueApi";
+import { answerSlotLabel, quizCountsBonusApart } from "@/lib/adventQuizEngine";
 import { AdventQuizAnswerReview } from "@/components/advent-quiz/AdventQuizAnswerReview";
 import { AdventQuizShareCard } from "@/components/advent-quiz/AdventQuizShareCard";
 import { AdventConfetti } from "@/components/advent/AdventConfetti";
@@ -109,21 +110,28 @@ export function AdventQuizDayResults({ results }: AdventQuizDayResultsProps) {
         </div>
 
         <ul className="mt-6 space-y-1.5" aria-label="Sažetak odgovora">
-          {(results.answers || []).map((answer) => (
+          {(results.answers || []).map((answer) => {
+            const bonus =
+              quizCountsBonusApart(results.dayKey) &&
+              (results.answers || []).length > 10 &&
+              answer.questionIndex >= 10;
+            const slot = answerSlotLabel(results.dayKey, answer.questionIndex, bonus);
+            return (
             <li
               key={answer.questionIndex}
               className="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm font-semibold text-[hsl(var(--advent-ivory))]"
             >
               <span>
-                {answer.questionIndex + 1}. {answer.correct ? "Točno" : answer.score > 0 ? "Blizu" : "Netočno"}
+                {slot === "BONUS" ? "BONUS" : `${slot}.`} {answer.correct ? "Točno" : answer.score > 0 ? "Blizu" : "Netočno"}
               </span>
               <span className="tabular-nums text-[hsl(var(--advent-gold))]">{answer.score} b</span>
             </li>
-          ))}
+            );
+          })}
         </ul>
 
         <div className="mt-4">
-          <AdventQuizAnswerReview answers={results.answers || []} />
+          <AdventQuizAnswerReview answers={results.answers || []} dayKey={results.dayKey} />
         </div>
 
         <div className="advent-gold-line my-6" />

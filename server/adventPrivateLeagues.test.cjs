@@ -24,7 +24,7 @@ function createDb() {
   const db = new Database(":memory:");
   db.pragma("foreign_keys = ON");
   db.exec(`
-    CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL);
+    CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL, email TEXT);
     CREATE TABLE advent_private_leagues (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       code TEXT NOT NULL UNIQUE,
@@ -49,7 +49,9 @@ function createDb() {
       completed INTEGER NOT NULL DEFAULT 0
     );
   `);
-  db.prepare("INSERT INTO users (id, username) VALUES (1, 'Ana'), (2, 'Ivo'), (3, 'Mara'), (4, 'Luka')").run();
+  db.prepare(
+    "INSERT INTO users (id, username, email) VALUES (1, 'Ana', 'ana@test.com'), (2, 'Ivo', 'ivo@test.com'), (3, 'Mara', 'mara@test.com'), (4, 'Luka', 'luka@test.com')",
+  ).run();
   return db;
 }
 

@@ -308,6 +308,16 @@ const Navbar = () => {
             )}
           </div>
 
+          {user ? (
+            <Link
+              to={accountHome}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-primary/15 text-sm font-bold text-primary ring-1 ring-primary/20 lg:hidden"
+              title={`Otvori profil (${user.username})`}
+              aria-label={`Moj račun, ${user.username}`}
+            >
+              {profileInitial}
+            </Link>
+          ) : null}
           <button
             type="button"
             className={cn(

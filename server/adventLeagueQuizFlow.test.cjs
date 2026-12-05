@@ -55,6 +55,13 @@ function createTestDb() {
       opened_at TEXT NOT NULL,
       PRIMARY KEY (attempt_id, question_index)
     );
+    CREATE TABLE advent_referral_signups (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      referral_code TEXT NOT NULL,
+      referrer_user_id INTEGER NOT NULL,
+      referred_user_id INTEGER NOT NULL UNIQUE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
   const info = raw.prepare("INSERT INTO users (username, email, password_hash) VALUES ('igrac', 'igrac@test.com', 'x')").run();
   return {
@@ -212,6 +219,49 @@ describe("advent quiz flow — tri dana", () => {
     assert.equal(board.json.data.entries[0].username, "igrac");
     assert.equal(board.json.data.entries[0].totalScore, expected);
     assert.equal(board.json.data.entries[0].daysPlayed, 3);
+
+    const user = ctx.raw.prepare("SELECT username, email, password_hash FROM users WHERE id = ?").get(ctx.userId);
+    assert.equal(user.username, "igrac");
+    assert.equal(user.email, "igrac@test.com");
+    assert.equal(user.password_hash, "x");
+    assert.equal(ctx.raw.prepare("SELECT COUNT(*) AS c FROM users").get().c, 1);
+
+    const attempts = ctx.raw
+      .prepare("SELECT day_key, total_score, completed FROM advent_day_attempts WHERE user_id = ? ORDER BY day_key")
+      .all(ctx.userId);
+    assert.deepEqual(
+      attempts.map((row) => ({ day: row.day_key, score: row.total_score, completed: row.completed })),
+      DAYS.map((dayKey) => ({ day: dayKey, score: 1100, completed: 1 })),
+    );
+
+    process.env.ADVENT_DEV_TODAY_KEY = DAYS[2];
+    const lastAttempt = ctx.raw
+      .prepare("SELECT id, total_score FROM advent_day_attempts WHERE user_id = ? AND day_key = ?")
+      .get(ctx.userId, DAYS[2]);
+    const secondComplete = await requestJson(
+      server,
+      "POST",
+      "/api/advent/complete",
+      { attemptId: lastAttempt.id, dayKey: DAYS[2] },
+      token,
+    );
+    assert.equal(secondComplete.status, 409);
+    const scoreAfter = ctx.raw
+      .prepare("SELECT total_score, completed FROM advent_day_attempts WHERE id = ?")
+      .get(lastAttempt.id);
+    assert.equal(scoreAfter.total_score, 1100);
+    assert.equal(scoreAfter.completed, 1);
+
+    process.env.ADVENT_DEV_TODAY_KEY = "2026-12-08";
+    const closed = await requestJson(server, "POST", "/api/advent/start", { dayKey: DAYS[0] }, token);
+    assert.equal(closed.status, 403);
+    const firstDay = ctx.raw
+      .prepare("SELECT total_score, completed FROM advent_day_attempts WHERE user_id = ? AND day_key = ?")
+      .get(ctx.userId, DAYS[0]);
+    assert.equal(firstDay.total_score, 1100);
+    assert.equal(firstDay.completed, 1);
+    const answers = ctx.raw.prepare("SELECT COUNT(*) AS c FROM advent_question_answers WHERE user_id = ?").get(ctx.userId);
+    assert.equal(answers.c, 33);
   });
 
   it("PDF rezultata je valjan dokument", async () => {

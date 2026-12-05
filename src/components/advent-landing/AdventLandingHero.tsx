@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Sparkles, Trophy, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import { AdventCountdown } from "./AdventCountdown";
 import {
@@ -56,13 +56,14 @@ export function AdventLandingHero({ loggedIn, username, playHref }: AdventLandin
           </motion.p>
 
           {loggedIn && username ? (
-            <motion.p
+            <motion.a
+              href="#advent-racun"
               variants={adventStaggerItem}
-              className="mt-3 inline-flex items-center justify-center gap-2 rounded-full advent-glass-gold px-3 py-1 text-xs font-bold text-[hsl(var(--advent-gold))]"
+              className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-full advent-glass-gold px-3 py-1 text-xs font-bold text-[hsl(var(--advent-gold))]"
             >
               <Sparkles className="h-3.5 w-3.5 animate-advent-twinkle" aria-hidden />
-              Pozdrav, {username} — spreman/na si za današnji dan?
-            </motion.p>
+              Pozdrav, {username} — otvori račun
+            </motion.a>
           ) : null}
 
           <motion.div variants={adventStaggerItem} className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -80,6 +81,15 @@ export function AdventLandingHero({ loggedIn, username, playHref }: AdventLandin
             <Trophy className="h-4 w-4 text-[hsl(var(--advent-gold))]" />
             Ljestvica
           </a>
+          {loggedIn ? (
+            <a
+              href="#advent-racun"
+              className="advent-btn-ghost inline-flex min-h-12 items-center gap-2 rounded-xl px-6 py-3 text-sm font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--advent-gold)/0.5)]"
+            >
+              <UserRound className="h-4 w-4 text-[hsl(var(--advent-gold))]" />
+              Moj račun
+            </a>
+          ) : null}
         </motion.div>
 
           <motion.div variants={adventStaggerItem} className="mt-8 w-full max-w-2xl">

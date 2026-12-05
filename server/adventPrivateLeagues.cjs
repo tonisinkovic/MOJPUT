@@ -302,7 +302,7 @@ async function getLeagueLeaderboardRows(db, leagueId, scope, dayKey) {
       FROM advent_day_attempts a
       INNER JOIN users u ON u.id = a.user_id
       INNER JOIN advent_private_league_members m ON m.user_id = a.user_id AND m.league_id = ?
-      WHERE a.day_key = ? AND a.completed = 1
+      WHERE a.day_key = ? AND a.completed
       ORDER BY a.total_score DESC, a.total_duration_ms ASC, a.submitted_at ASC, u.id ASC
     `,
         )
@@ -320,7 +320,7 @@ async function getLeagueLeaderboardRows(db, leagueId, scope, dayKey) {
       FROM advent_day_attempts a
       INNER JOIN users u ON u.id = a.user_id
       INNER JOIN advent_private_league_members m ON m.user_id = a.user_id AND m.league_id = ?
-      WHERE a.completed = 1
+      WHERE a.completed
       GROUP BY u.id, u.username
       ORDER BY total_score DESC, days_played DESC, last_submit ASC, u.id ASC
     `,

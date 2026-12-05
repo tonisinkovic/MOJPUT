@@ -30,9 +30,9 @@ function rangeStandingsSql() {
   SELECT
     u.id AS id,
     u.username,
-    COALESCE(SUM(CASE WHEN a.completed = 1 THEN a.total_score ELSE 0 END), 0) AS total_score,
-    COALESCE(SUM(CASE WHEN a.completed = 1 THEN 1 ELSE 0 END), 0) AS days_played,
-    MAX(CASE WHEN a.completed = 1 THEN a.submitted_at END) AS last_submit
+    COALESCE(SUM(CASE WHEN a.completed THEN a.total_score ELSE 0 END), 0) AS total_score,
+    COALESCE(SUM(CASE WHEN a.completed THEN 1 ELSE 0 END), 0) AS days_played,
+    MAX(CASE WHEN a.completed THEN a.submitted_at END) AS last_submit
   FROM users u
   LEFT JOIN advent_day_attempts a
     ON a.user_id = u.id AND a.day_key >= ? AND a.day_key <= ?
@@ -133,7 +133,7 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
       a.submitted_at
     FROM advent_day_attempts a
     INNER JOIN users u ON u.id = a.user_id
-    WHERE a.day_key = ? AND a.completed = 1
+    WHERE a.day_key = ? AND a.completed
     ORDER BY a.total_score DESC, a.total_duration_ms ASC, a.submitted_at ASC, u.id ASC
     LIMIT ? OFFSET ?
   `,
@@ -145,7 +145,7 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
       `
     SELECT COUNT(*) as c
     FROM advent_day_attempts
-    WHERE day_key = ? AND completed = 1
+    WHERE day_key = ? AND completed
   `,
     )
     .get(dayKey);
@@ -221,7 +221,7 @@ async function getAdventDailyStandingForUser(db, userId, dayKey) {
       `
     SELECT total_score, total_duration_ms, submitted_at
     FROM advent_day_attempts
-    WHERE user_id = ? AND day_key = ? AND completed = 1
+    WHERE user_id = ? AND day_key = ? AND completed
   `,
     )
     .get(userId, dayKey);
@@ -235,7 +235,7 @@ async function getAdventDailyStandingForUser(db, userId, dayKey) {
       `
     SELECT COUNT(*) as c
     FROM advent_day_attempts a
-    WHERE a.day_key = ? AND a.completed = 1
+    WHERE a.day_key = ? AND a.completed
     AND (
       a.total_score > ?
       OR (a.total_score = ? AND a.total_duration_ms < ?)

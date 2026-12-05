@@ -13,6 +13,7 @@ import {
 } from "@/lib/adventLeagueLeaderboard";
 import { isApiError } from "@/lib/adventLeagueApi";
 import { trackAdventCtaClick, trackAdventLeaderboardView } from "@/lib/adventLeagueAnalytics";
+import { ADVENT_DISPLAY_NAME_CHANGED } from "@/lib/adventDisplayName";
 
 const COMPACT_LIMIT = 8;
 const PAGE_STEP = 20;
@@ -81,16 +82,16 @@ export function AdventLeaderboard({
   const pageLimit = variant === "compact" ? COMPACT_LIMIT : PAGE_STEP;
 
   const load = useCallback(
-    async (offset = 0, append = false) => {
+    async (offset = 0, append = false, quiet = false) => {
       if (scope === "day" && !todayKey) {
         setData(null);
         setError(null);
         setLoading(false);
         return;
       }
-      if (!append) setLoading(true);
-      else setLoadingMore(true);
-      setError(null);
+      if (!append && !quiet) setLoading(true);
+      else if (append) setLoadingMore(true);
+      if (!quiet) setError(null);
 
       const res = await adventFetchLeaderboard({
         scope,
@@ -103,8 +104,10 @@ export function AdventLeaderboard({
       else setLoadingMore(false);
 
       if (isApiError(res) || !res.data) {
-        setError(res.success ? "Ljestvica nije dostupna." : res.message);
-        if (!append) setData(null);
+        if (!quiet) {
+          setError(res.success ? "Ljestvica nije dostupna." : res.message);
+          if (!append) setData(null);
+        }
         return;
       }
 
@@ -131,6 +134,20 @@ export function AdventLeaderboard({
 
   useEffect(() => {
     void load(0, false);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load(0, false, true);
+    };
+    const timer = window.setInterval(refresh, 15_000);
+    const onName = () => void load(0, false, true);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener(ADVENT_DISPLAY_NAME_CHANGED, onName);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener(ADVENT_DISPLAY_NAME_CHANGED, onName);
+    };
   }, [load]);
 
   const title = scope === "season" ? "Ukupna ljestvica" : "Dnevna ljestvica";
@@ -181,6 +198,7 @@ export function AdventLeaderboard({
           {data?.self ? (
             <div className="advent-glass-gold mb-4 rounded-xl px-3 py-3 sm:px-4">
               <p className="text-[10px] font-extrabold uppercase tracking-wide text-[hsl(var(--advent-gold))]">Tvoj rezultat</p>
+              <p className="advent-text-ivory mt-1 text-sm font-bold">{data.self.username}</p>
               <dl className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <dt className="sr-only">Pozicija</dt>
                 <dd className="advent-text-ivory text-lg font-extrabold tabular-nums">
@@ -191,6 +209,9 @@ export function AdventLeaderboard({
                   <dd className="text-xs font-semibold text-[hsl(var(--advent-frost)/0.5)]">{data.self.daysPlayed} odigranih dana</dd>
                 ) : null}
               </dl>
+              <a href="#advent-racun" className="mt-2 inline-flex text-xs font-extrabold text-[hsl(var(--advent-gold))] underline-offset-4 hover:underline">
+                Promijeni ime na ljestvici
+              </a>
             </div>
           ) : null}
 
