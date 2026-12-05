@@ -446,7 +446,9 @@ async function correctAdventAnswer(db, answerId, { score, isCorrect }) {
   const row = await db.prepare("SELECT attempt_id FROM advent_question_answers WHERE id = ?").get(id);
   if (!row) throw new Error("Odgovor nije pronađen.");
   await db
-    .prepare("UPDATE advent_question_answers SET score = ?, is_correct = ? WHERE id = ?")
+    .prepare(
+      "UPDATE advent_question_answers SET score = ?, is_correct = CASE WHEN ? <> 0 THEN TRUE ELSE FALSE END WHERE id = ?",
+    )
     .run(Math.round(nextScore), isCorrect ? 1 : 0, id);
   const { updateDayAttemptProgress } = require("./adventLeagueDb.cjs");
   await updateDayAttemptProgress(db, row.attempt_id);

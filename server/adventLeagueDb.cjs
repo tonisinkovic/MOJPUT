@@ -57,7 +57,7 @@ async function createDayAttempt(db, userId, dayKey, startedAt = new Date().toISO
     db,
     `
       INSERT INTO advent_day_attempts (user_id, day_key, started_at, completed)
-      VALUES (?, ?, ?, 0)
+      VALUES (?, ?, ?, FALSE)
     `,
     userId,
     dayKey,
@@ -129,7 +129,7 @@ async function saveQuestionAnswer(db, params) {
       `
       INSERT INTO advent_question_answers 
         (attempt_id, user_id, day_key, question_index, selected_answer, is_correct, score, duration_ms, answered_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, CASE WHEN ? <> 0 THEN TRUE ELSE FALSE END, ?, ?, ?)
     `,
       attemptId,
       userId,
