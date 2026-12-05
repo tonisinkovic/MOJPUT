@@ -63,6 +63,7 @@ const AdventQuiz = () => {
   const [errorTitle, setErrorTitle] = useState("Kviz nije dostupan");
   const [errorMessage, setErrorMessage] = useState("");
   const [loginRequired, setLoginRequired] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
 
   const [dayKey, setDayKey] = useState<string | null>(null);
   const [dayNumber, setDayNumber] = useState(1);
@@ -194,31 +195,18 @@ const AdventQuiz = () => {
       const metaMe = localPlay ? null : await adventFetchMe();
       const catchUp =
         metaMe?.success && metaMe.data?.catchUpDayKey ? String(metaMe.data.catchUpDayKey) : null;
-      if (
-        !localPlay &&
-        params.dayKey &&
-        params.dayKey !== metaRes.data.todayKey &&
-        params.dayKey !== catchUp
-      ) {
-        setErrorTitle("Dan nije otvoren");
-        setErrorMessage(
-          catchUp
-            ? "Možeš igrati današnji kviz ili jednom nadoknaditi propušteni dan (referral)."
-            : "Možeš igrati samo današnji kviz. U kalendaru vidi koji je dan aktivan.",
-        );
-        setPhase("error");
-        return;
-      }
+      const openingSavedDay =
+        !localPlay && Boolean(requestedDay) && requestedDay !== metaRes.data.todayKey;
       const quizOk = metaRes.data.quizActive !== false && metaRes.data.quizActive !== undefined
         ? metaRes.data.quizActive
         : metaRes.data.active;
-      if (!localPlay && !quizOk && resolvedDay === metaRes.data.todayKey) {
+      if (!localPlay && !quizOk && resolvedDay === metaRes.data.todayKey && !openingSavedDay) {
         setErrorTitle("Danas nema novog kviza");
         setErrorMessage("Kviz traje 5.–24. prosinca. Na Božić (25. 12.) objavljujemo finalne rezultate.");
         setPhase("error");
         return;
       }
-      if (!localPlay && !metaRes.data.active && !catchUp) {
+      if (!localPlay && !metaRes.data.active && !catchUp && !openingSavedDay) {
         setErrorTitle("Sezona nije aktivna");
         setErrorMessage("Kviz je dostupan od 5. do 24. prosinca.");
         setPhase("error");
@@ -230,6 +218,7 @@ const AdventQuiz = () => {
       if (!startRes.success) {
         const playedSummary = (startRes as { data?: { summary?: AdventCompletePayload } }).data?.summary;
         if (startRes.code === "ALREADY_PLAYED" && playedSummary) {
+          setReviewMode(true);
           setFinalResults({
             ...playedSummary,
             dayKey: playedSummary.dayKey || resolvedDay,
@@ -293,7 +282,7 @@ const AdventQuiz = () => {
   }, [loadQuiz]);
 
   useEffect(() => {
-    if (phase !== "results" || !finalResults || quizCompletedTracked.current) return;
+    if (phase !== "results" || !finalResults || reviewMode || quizCompletedTracked.current) return;
     quizCompletedTracked.current = true;
     trackAdventQuizCompleted({
       day_key: finalResults.dayKey,
@@ -302,7 +291,7 @@ const AdventQuiz = () => {
       questions_correct: finalResults.questionsCorrect,
       questions_answered: finalResults.questionsAnswered,
     });
-  }, [phase, finalResults]);
+  }, [phase, finalResults, reviewMode]);
 
   const submitConfirmed = async (timedOut = false, choiceId?: string) => {
     if (submittingRef.current) return;
@@ -461,7 +450,7 @@ const AdventQuiz = () => {
             ) : null}
 
             {phase === "results" && finalResults ? (
-              <AdventQuizDayResults results={finalResults} />
+              <AdventQuizDayResults results={finalResults} celebrate={!reviewMode} answersOpen={reviewMode} />
             ) : null}
 
             {(phase === "playing" || phase === "confirm" || phase === "submitting" || phase === "feedback") &&

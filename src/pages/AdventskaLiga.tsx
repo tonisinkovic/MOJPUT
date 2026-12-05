@@ -151,6 +151,14 @@ const AdventskaLiga = () => {
     [goToTodayQuiz, localOpenDays, localPreview, navigate, scrollToCalendar],
   );
 
+  const onReviewDaySelect = useCallback(
+    (day: AdventCalendarDay) => {
+      trackAdventCtaClick("calendar_day");
+      navigate(`/adventska-liga/kviz/${day.dayKey}`);
+    },
+    [navigate],
+  );
+
   return (
     <AdventThemeWrapper>
       <Layout>
@@ -205,7 +213,12 @@ const AdventskaLiga = () => {
                   {catchUpDayKey && catchUpDayNumber ? (
                     <AdventReferralCatchUpCta catchUpDayKey={catchUpDayKey} dayNumber={catchUpDayNumber} />
                   ) : null}
-                  <AdventDayGrid days={calendarDays} todayKey={todayKey} onDaySelect={onDaySelect} />
+                  <AdventDayGrid
+                    days={calendarDays}
+                    todayKey={todayKey}
+                    onDaySelect={onDaySelect}
+                    onReviewDaySelect={onReviewDaySelect}
+                  />
                   {user ? (
                     <AdventPrizeDrawSection loggedIn initialEntered={prizeDrawEntered} />
                   ) : null}
@@ -217,7 +230,7 @@ const AdventskaLiga = () => {
                   ) : null}
                   {phase === "active" ? (
                     <p className="advent-glass-frost rounded-xl px-4 py-3 text-sm font-medium advent-text-muted">
-                      Aktivan dan u kalendaru označen je zlatnim okvirom. Klikni ga ili na gumb iznad za današnjih 10 pitanja.
+                      Aktivan dan u kalendaru označen je zlatnim okvirom. Riješen dan možeš ponovno otvoriti i vidjeti bodove, odgovore i prijavu.
                     </p>
                   ) : null}
                   <AdventPrizesSection />

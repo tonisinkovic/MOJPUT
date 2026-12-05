@@ -24,7 +24,7 @@ type AdventDayGridProps = {
   days: AdventCalendarDay[];
   todayKey: string;
   onDaySelect?: (day: AdventCalendarDay) => void;
-  onClosedDaySelect?: (day: AdventCalendarDay) => void;
+  onReviewDaySelect?: (day: AdventCalendarDay) => void;
 };
 
 const LEGEND = [
@@ -36,7 +36,7 @@ const LEGEND = [
   { key: "after", label: "27.+", icon: Lock },
 ] as const;
 
-export function AdventDayGrid({ days, todayKey, onDaySelect, onClosedDaySelect }: AdventDayGridProps) {
+export function AdventDayGrid({ days, todayKey, onDaySelect, onReviewDaySelect }: AdventDayGridProps) {
   return (
     <section id="advent-calendar" className="scroll-mt-24" aria-labelledby="advent-calendar-heading">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -149,8 +149,8 @@ export function AdventDayGrid({ days, todayKey, onDaySelect, onClosedDaySelect }
           const meta = quizStatusMeta[status] ?? quizStatusMeta.locked;
           const Icon = meta.icon;
           const canPlay = day.status === "available" || day.status === "catch_up";
-          const canSeeStats = (day.status === "played" || day.status === "missed") && day.dayKey < todayKey;
-          const interactive = canPlay || canSeeStats;
+          const canReview = day.status === "played";
+          const interactive = canPlay || canReview;
           const badnjak = kind === "badnjak";
 
           return (
@@ -160,7 +160,7 @@ export function AdventDayGrid({ days, todayKey, onDaySelect, onClosedDaySelect }
               disabled={!interactive}
               onClick={() => {
                 if (canPlay) onDaySelect?.(day);
-                else if (canSeeStats) onClosedDaySelect?.(day);
+                else if (canReview) onReviewDaySelect?.(day);
               }}
               className={cn(
                 base,

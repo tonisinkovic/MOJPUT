@@ -252,14 +252,22 @@ describe("advent quiz flow — tri dana", () => {
     assert.equal(scoreAfter.total_score, 1100);
     assert.equal(scoreAfter.completed, 1);
 
-    process.env.ADVENT_DEV_TODAY_KEY = "2026-12-08";
-    const closed = await requestJson(server, "POST", "/api/advent/start", { dayKey: DAYS[0] }, token);
-    assert.equal(closed.status, 403);
+    process.env.ADVENT_DEV_TODAY_KEY = "2026-12-09";
+    const review = await requestJson(server, "POST", "/api/advent/start", { dayKey: DAYS[0] }, token);
+    assert.equal(review.status, 409);
+    assert.equal(review.json.code, "ALREADY_PLAYED");
+    assert.equal(review.json.data.summary.totalScore, 1100);
+    assert.ok(review.json.data.summary.answers.length >= 11);
+    assert.ok(review.json.data.summary.answers[0].answerId);
+    assert.ok(review.json.data.summary.answers[0].questionText);
     const firstDay = ctx.raw
       .prepare("SELECT total_score, completed FROM advent_day_attempts WHERE user_id = ? AND day_key = ?")
       .get(ctx.userId, DAYS[0]);
     assert.equal(firstDay.total_score, 1100);
     assert.equal(firstDay.completed, 1);
+    const missed = await requestJson(server, "POST", "/api/advent/start", { dayKey: "2026-12-08" }, token);
+    assert.equal(missed.status, 403);
+    assert.equal(missed.json.code, "DAY_NOT_OPEN");
     const answers = ctx.raw.prepare("SELECT COUNT(*) AS c FROM advent_question_answers WHERE user_id = ?").get(ctx.userId);
     assert.equal(answers.c, 33);
   });

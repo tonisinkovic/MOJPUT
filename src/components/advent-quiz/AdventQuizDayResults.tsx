@@ -9,19 +9,22 @@ import { AdventConfetti } from "@/components/advent/AdventConfetti";
 
 type AdventQuizDayResultsProps = {
   results: AdventCompletePayload;
+  celebrate?: boolean;
+  answersOpen?: boolean;
 };
 
-export function AdventQuizDayResults({ results }: AdventQuizDayResultsProps) {
+export function AdventQuizDayResults({ results, celebrate = true, answersOpen = false }: AdventQuizDayResultsProps) {
   const [showConfetti, setShowConfetti] = useState(false);
   const [displayScore, setDisplayScore] = useState(0);
   const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!celebrate) return;
     if (results.questionsCorrect === results.questionsAnswered) {
       const timer = setTimeout(() => setShowConfetti(true), 300);
       return () => clearTimeout(timer);
     }
-  }, [results.questionsCorrect, results.questionsAnswered]);
+  }, [celebrate, results.questionsCorrect, results.questionsAnswered]);
 
   useEffect(() => {
     const target = results.totalScore;
@@ -131,7 +134,7 @@ export function AdventQuizDayResults({ results }: AdventQuizDayResultsProps) {
         </ul>
 
         <div className="mt-4">
-          <AdventQuizAnswerReview answers={results.answers || []} dayKey={results.dayKey} />
+          <AdventQuizAnswerReview answers={results.answers || []} dayKey={results.dayKey} initiallyOpen={answersOpen} />
         </div>
 
         <div className="advent-gold-line my-6" />

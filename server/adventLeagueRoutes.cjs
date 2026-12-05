@@ -63,6 +63,31 @@ function mapAnswerRow(a) {
   };
 }
 
+async function completedDayReview(db, userId, dayKey, questionCount) {
+  const access = await validateDayAttemptAccess(db, userId, dayKey);
+  if (!access.completed) return null;
+  const details = await getDayAttemptDetails(db, access.attemptId);
+  const answers = details?.answers || [];
+  if (answers.length < questionCount) return null;
+  return {
+    success: false,
+    message: "Ovaj dan je već riješen.",
+    code: "ALREADY_PLAYED",
+    data: {
+      attemptId: access.attemptId,
+      summary: {
+        dayKey: details.day_key,
+        dayNumber: getDayPackage(dayKey)?.dayNumber,
+        totalScore: details.total_score,
+        questionsCorrect: details.questions_correct,
+        questionsAnswered: details.questions_answered,
+        totalDurationMs: details.total_duration_ms,
+        answers: await buildAttemptReview(db, dayKey, answers),
+      },
+    },
+  };
+}
+
 const {
   getAdventSeasonLeaderboard,
   getAdventDailyLeaderboard,
@@ -351,6 +376,15 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!dayKey || !isDayKeyInSeason(dayKey)) {
         return apiFail(res, 400, "Nevaljan dan kviza.");
       }
+      const dayPackage = getDayPackage(dayKey);
+      const questionCountForReview = questionTotalForDay(dayKey);
+      if (!dayPackage || !questionCountForReview) {
+        return apiFail(res, 500, "Pitanja za ovaj dan nisu dostupna.");
+      }
+      const savedReview = await completedDayReview(db, req.user.id, dayKey, questionCountForReview);
+      if (savedReview) {
+        return res.status(409).json(savedReview);
+      }
       const open = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
       if (!open) {
         return apiFail(res, 403, "Kviz za ovaj dan još nije otvoren ili je već prošao.", "DAY_NOT_OPEN");
@@ -363,37 +397,11 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           "DAY_NOT_OPEN",
         );
       }
-      const day = getDayPackage(dayKey);
-      const questionCount = questionTotalForDay(dayKey);
-      if (!day || !questionCount) {
-        return apiFail(res, 500, "Pitanja za ovaj dan nisu dostupna.");
-      }
+      const day = dayPackage;
+      const questionCount = questionCountForReview;
 
       const access = await validateDayAttemptAccess(db, req.user.id, dayKey);
       if (access.completed) {
-        const details = await getDayAttemptDetails(db, access.attemptId);
-        const answeredCount = details?.answers?.length || 0;
-        if (answeredCount >= questionCount) {
-          return res.status(409).json({
-            success: false,
-            message: "Današnji kviz je već završen.",
-            code: "ALREADY_PLAYED",
-            data: {
-              attemptId: access.attemptId,
-              summary: details
-                ? {
-                    dayKey: details.day_key,
-                    dayNumber: getDayPackage(dayKey)?.dayNumber,
-                    totalScore: details.total_score,
-                    questionsCorrect: details.questions_correct,
-                    questionsAnswered: details.questions_answered,
-                    totalDurationMs: details.total_duration_ms,
-                    answers: await buildAttemptReview(db, dayKey, details.answers),
-                  }
-                : null,
-            },
-          });
-        }
         await reopenDayAttempt(db, access.attemptId);
       }
 

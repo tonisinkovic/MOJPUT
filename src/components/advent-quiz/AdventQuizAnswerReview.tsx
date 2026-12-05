@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 type AdventQuizAnswerReviewProps = {
   answers: AdventAnsweredQuestion[];
   dayKey?: string;
+  initiallyOpen?: boolean;
 };
 
-export function AdventQuizAnswerReview({ answers, dayKey }: AdventQuizAnswerReviewProps) {
-  const [open, setOpen] = useState(false);
+export function AdventQuizAnswerReview({ answers, dayKey, initiallyOpen = false }: AdventQuizAnswerReviewProps) {
+  const [open, setOpen] = useState(initiallyOpen);
   const [statuses, setStatuses] = useState<Record<number, string>>({});
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [error, setError] = useState("");
