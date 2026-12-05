@@ -37,21 +37,20 @@ describe("adventLeagueProfile", () => {
   });
 
   it("buildAdventUserCalendar — in_progress for open attempt", () => {
+    const playedKey = "2026-12-05";
+    const openKey = "2026-12-06";
     const attemptByDayKey = new Map([
-      [
-        seasonDayKeys[0],
-        { day_key: seasonDayKeys[0], completed: true, total_score: 800 },
-      ],
-      [
-        seasonDayKeys[1],
-        { day_key: seasonDayKeys[1], completed: false, total_score: 0 },
-      ],
+      [playedKey, { day_key: playedKey, completed: true, total_score: 800 }],
+      [openKey, { day_key: openKey, completed: false, total_score: 0 }],
     ]);
-    const days = buildAdventUserCalendar(seasonDayKeys, attemptByDayKey, seasonDayKeys[1]);
-    assert.equal(days[0].status, "played");
-    assert.equal(days[0].score, 800);
-    assert.equal(days[1].status, "in_progress");
-    assert.equal(days[2].status, "locked");
+    const days = buildAdventUserCalendar(seasonDayKeys, attemptByDayKey, openKey);
+    const played = days.find((day) => day.dayKey === playedKey);
+    const open = days.find((day) => day.dayKey === openKey);
+    const next = days.find((day) => day.dayKey === "2026-12-07");
+    assert.equal(played.status, "played");
+    assert.equal(played.score, 800);
+    assert.equal(open.status, "in_progress");
+    assert.equal(next.status, "locked");
   });
 
   it("buildAdventBadges — awards first_finish and streak_3", () => {

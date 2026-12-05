@@ -14,7 +14,7 @@ async function countLivePlayers(db, dayKey, now = new Date()) {
       SELECT COUNT(DISTINCT a.user_id) AS c
       FROM advent_day_attempts a
       WHERE a.day_key = ?
-        AND a.completed = 0
+        AND NOT a.completed
         AND (
           a.started_at >= ?
           OR EXISTS (
@@ -50,7 +50,7 @@ async function getClosedDayStats(db, dayKey, todayKey) {
              SUM(CASE WHEN q.is_correct THEN 1 ELSE 0 END) AS correct
       FROM advent_question_answers q
       INNER JOIN advent_day_attempts a ON a.id = q.attempt_id
-      WHERE q.day_key = ? AND a.completed = 1
+      WHERE q.day_key = ? AND a.completed
       GROUP BY q.question_index
     `,
     )
@@ -78,7 +78,7 @@ async function buildPersonalResultLines(db, userId) {
       `
       SELECT day_key, total_score, questions_correct, questions_answered
       FROM advent_day_attempts
-      WHERE user_id = ? AND completed = 1
+      WHERE user_id = ? AND completed
       ORDER BY day_key ASC
     `,
     )

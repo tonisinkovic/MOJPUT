@@ -231,14 +231,14 @@ async function getLeagueStats(db, { todayKey } = {}) {
   const totalParticipants = Number(totalParticipantsRow?.c ?? 0);
 
   const completedAttemptsRow = await db
-    .prepare("SELECT COUNT(*) as c FROM advent_day_attempts WHERE completed = 1")
+    .prepare("SELECT COUNT(*) as c FROM advent_day_attempts WHERE completed")
     .get();
   const completedAttempts = Number(completedAttemptsRow?.c ?? 0);
 
   const avgCompletedRow = await db
     .prepare(`
       SELECT CAST(AVG(total_score) AS REAL) as avg_score
-      FROM advent_day_attempts WHERE completed = 1
+      FROM advent_day_attempts WHERE completed
     `)
     .get();
   const avgCompletedScore = Math.round(Number(avgCompletedRow?.avg_score) || 0);
@@ -247,7 +247,7 @@ async function getLeagueStats(db, { todayKey } = {}) {
     .prepare(`
       SELECT COUNT(*) as c FROM (
         SELECT user_id FROM advent_day_attempts
-        WHERE completed = 1
+        WHERE completed
         GROUP BY user_id
         HAVING COUNT(DISTINCT day_key) >= 2
       )
@@ -261,8 +261,8 @@ async function getLeagueStats(db, { todayKey } = {}) {
         day_key,
         COUNT(DISTINCT user_id) as unique_players,
         COUNT(*) as attempts,
-        SUM(completed) as completed,
-        CAST(AVG(CASE WHEN completed = 1 THEN total_score END) AS REAL) as avg_score_completed
+        SUM(CASE WHEN completed THEN 1 ELSE 0 END) as completed,
+        CAST(AVG(CASE WHEN completed THEN total_score END) AS REAL) as avg_score_completed
       FROM advent_day_attempts
       GROUP BY day_key
       ORDER BY day_key ASC
@@ -286,7 +286,7 @@ async function getLeagueStats(db, { todayKey } = {}) {
   if (prevKey) {
     const prevCompleters = await db
       .prepare(
-        "SELECT COUNT(DISTINCT user_id) as c FROM advent_day_attempts WHERE day_key = ? AND completed = 1",
+        "SELECT COUNT(DISTINCT user_id) as c FROM advent_day_attempts WHERE day_key = ? AND completed",
       )
       .get(prevKey);
     const returned = await db
@@ -295,7 +295,7 @@ async function getLeagueStats(db, { todayKey } = {}) {
         SELECT COUNT(DISTINCT a1.user_id) as c
         FROM advent_day_attempts a1
         INNER JOIN advent_day_attempts a2 ON a1.user_id = a2.user_id
-        WHERE a1.day_key = ? AND a1.completed = 1
+        WHERE a1.day_key = ? AND a1.completed
           AND a2.day_key = ?
       `,
       )

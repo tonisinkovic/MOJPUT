@@ -25,7 +25,8 @@ import {
   AdventPrivateLeagueSection,
 } from "@/components/advent-landing";
 import { adventFetchMe, adventOptInStartReminder, isApiError } from "@/lib/adventLeagueApi";
-import { buildAdventCalendarDays, getSeasonPhase, getZagrebDayKey, type AdventCalendarDay } from "@/lib/adventLeagueLanding";
+import { buildAdventCalendarDays, getSeasonPhase, type AdventCalendarDay } from "@/lib/adventLeagueLanding";
+import { useAdventQuizClock } from "@/hooks/useAdventQuizClock";
 import { isLocalhostBrowser, LOCAL_OPEN_QUIZ_DAY_COUNT } from "@/lib/adventLocalTest";
 import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
 import season from "@/data/advent-league/season.json";
@@ -44,12 +45,11 @@ const AdventskaLiga = () => {
   const [reminding, setReminding] = useState(false);
   const [remindError, setRemindError] = useState("");
 
+  const clock = useAdventQuizClock();
   const localPreview = isLocalhostBrowser();
   const localOpenDays = useMemo(() => listQuizDayKeys().slice(0, LOCAL_OPEN_QUIZ_DAY_COUNT), []);
-  const todayKey = useMemo(
-    () => (localPreview ? season.startDate : getZagrebDayKey()),
-    [localPreview],
-  );
+  const todayKey = localPreview ? season.startDate : clock.todayKey;
+  const quizOpen = localPreview || clock.quizOpen;
   const phase = useMemo(() => getSeasonPhase(todayKey), [todayKey]);
   const leaderboardDayKey = phase === "active" ? todayKey : undefined;
   const calendarDays = useMemo(() => {
@@ -88,18 +88,23 @@ const AdventskaLiga = () => {
   useEffect(() => {
     if (!user) return;
     let alive = true;
-    adventFetchMe().then((res) => {
-      if (!alive || isApiError(res) || !res.data) return;
-      setScoresByDay(res.data.scoresByDay);
-      setCatchUpDayKey(res.data.catchUpDayKey ?? null);
-      setJoinDayKey(res.data.joinDayKey ?? null);
-      setPrizeDrawEntered(Boolean(res.data.prizeDraw?.entered));
-      setReminderOn(Boolean(res.data.startReminder?.optedIn));
-    });
+    const pull = () => {
+      adventFetchMe().then((res) => {
+        if (!alive || isApiError(res) || !res.data) return;
+        setScoresByDay(res.data.scoresByDay);
+        setCatchUpDayKey(res.data.catchUpDayKey ?? null);
+        setJoinDayKey(res.data.joinDayKey ?? null);
+        setPrizeDrawEntered(Boolean(res.data.prizeDraw?.entered));
+        setReminderOn(Boolean(res.data.startReminder?.optedIn));
+      });
+    };
+    pull();
+    const timer = window.setInterval(pull, 20_000);
     return () => {
       alive = false;
+      window.clearInterval(timer);
     };
-  }, [user]);
+  }, [user, todayKey]);
 
   const scrollToCalendar = useCallback(() => {
     document.getElementById("advent-calendar")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -118,9 +123,10 @@ const AdventskaLiga = () => {
   }, []);
 
   const goToTodayQuiz = useCallback(() => {
+    if (!quizOpen) return;
     trackAdventCtaClick("play_today");
     navigate("/adventska-liga/kviz");
-  }, [navigate]);
+  }, [navigate, quizOpen]);
 
   const onDaySelect = useCallback(
     (day: AdventCalendarDay) => {
@@ -184,6 +190,7 @@ const AdventskaLiga = () => {
                     loggedIn={Boolean(user)}
                     localPreview={localPreview}
                     onPlayToday={goToTodayQuiz}
+                    quizOpen={quizOpen}
                     showStartReminder={todayKey < season.startDate}
                     reminderOn={reminderOn}
                     reminding={reminding}

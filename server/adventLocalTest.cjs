@@ -1,7 +1,7 @@
 "use strict";
 
 /** Lokalni test kviza. Samo loopback. Nikad na Renderu, Railwayu ili Flyu. */
-const LOCAL_QUIZ_TEST_ENABLED = true;
+const LOCAL_QUIZ_TEST_ENABLED = false;
 
 function isLoopbackAddress(addr) {
   const a = String(addr || "");

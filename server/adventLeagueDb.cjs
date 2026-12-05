@@ -168,8 +168,8 @@ async function applyAcceptedSuggestion(db, { attemptId, questionIndex, selectedA
   const result = await qRun(
     db,
     `UPDATE advent_question_answers
-     SET selected_answer = ?, is_correct = 1, score = ?
-     WHERE attempt_id = ? AND question_index = ? AND is_correct = 0`,
+     SET selected_answer = ?, is_correct = TRUE, score = ?
+     WHERE attempt_id = ? AND question_index = ? AND NOT is_correct`,
     selectedAnswer,
     score,
     attemptId,
@@ -188,7 +188,7 @@ async function updateDayAttemptProgress(db, attemptId) {
     `
       SELECT 
         COUNT(*) as answered,
-        SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) as correct,
+        SUM(CASE WHEN is_correct THEN 1 ELSE 0 END) as correct,
         SUM(score) as total_score,
         SUM(duration_ms) as total_duration
       FROM advent_question_answers
@@ -228,8 +228,8 @@ async function reopenDayAttempt(db, attemptId) {
     db,
     `
     UPDATE advent_day_attempts
-    SET completed = 0, submitted_at = NULL
-    WHERE id = ? AND completed = 1
+    SET completed = FALSE, submitted_at = NULL
+    WHERE id = ? AND completed
   `,
     attemptId,
   );
@@ -240,8 +240,8 @@ async function completeDayAttempt(db, attemptId, submittedAt = new Date().toISOS
     db,
     `
     UPDATE advent_day_attempts
-    SET completed = 1, submitted_at = ?
-    WHERE id = ? AND completed = 0
+    SET completed = TRUE, submitted_at = ?
+    WHERE id = ? AND NOT completed
   `,
     submittedAt,
     attemptId,

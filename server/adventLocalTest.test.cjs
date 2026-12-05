@@ -22,11 +22,11 @@ test("loopback uključuje lokalni test, tuđa adresa ne", () => {
       withEnv("FLY_APP_NAME", null, () => {
         assert.equal(
           isLocalQuizTestRequest({ socket: { remoteAddress: "127.0.0.1" } }),
-          true,
+          false,
         );
         assert.equal(
           isLocalQuizTestRequest({ socket: { remoteAddress: "::ffff:127.0.0.1" } }),
-          true,
+          false,
         );
         assert.equal(
           isLocalQuizTestRequest({ socket: { remoteAddress: "203.0.113.8" } }),

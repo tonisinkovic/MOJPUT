@@ -81,16 +81,16 @@ export function AdventLeaderboard({
   const pageLimit = variant === "compact" ? COMPACT_LIMIT : PAGE_STEP;
 
   const load = useCallback(
-    async (offset = 0, append = false) => {
+    async (offset = 0, append = false, quiet = false) => {
       if (scope === "day" && !todayKey) {
         setData(null);
         setError(null);
         setLoading(false);
         return;
       }
-      if (!append) setLoading(true);
-      else setLoadingMore(true);
-      setError(null);
+      if (!append && !quiet) setLoading(true);
+      else if (append) setLoadingMore(true);
+      if (!quiet) setError(null);
 
       const res = await adventFetchLeaderboard({
         scope,
@@ -103,8 +103,10 @@ export function AdventLeaderboard({
       else setLoadingMore(false);
 
       if (isApiError(res) || !res.data) {
-        setError(res.success ? "Ljestvica nije dostupna." : res.message);
-        if (!append) setData(null);
+        if (!quiet) {
+          setError(res.success ? "Ljestvica nije dostupna." : res.message);
+          if (!append) setData(null);
+        }
         return;
       }
 
@@ -131,6 +133,17 @@ export function AdventLeaderboard({
 
   useEffect(() => {
     void load(0, false);
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load(0, false, true);
+    };
+    const timer = window.setInterval(refresh, 15_000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
   }, [load]);
 
   const title = scope === "season" ? "Ukupna ljestvica" : "Dnevna ljestvica";
