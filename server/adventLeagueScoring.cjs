@@ -107,6 +107,31 @@ function validateAdventClientQuestionStart(clientStartedMs, serverAnchorMs, subm
   return null;
 }
 
+/**
+ * Vrijeme za bodove je od prikaza pitanja do klika.
+ * Kašnjenje dok zahtjev putuje do servera ne smanjuje bodove.
+ * Bez klijenstkih vremena ostaje serversko trajanje.
+ */
+function resolveAdventPlayerDurationMs({
+  openedAtMs,
+  receivedAtMs,
+  shownAtMs,
+  answeredAtMs,
+  limitMs,
+  timedOut = false,
+}) {
+  const serverDuration = receivedAtMs - openedAtMs;
+  if (timedOut || !Number.isFinite(shownAtMs) || !Number.isFinite(answeredAtMs)) return serverDuration;
+  if (answeredAtMs > receivedAtMs + ADVENT_CLIENT_CLOCK_SKEW_MS) return serverDuration;
+  if (shownAtMs > answeredAtMs + ADVENT_CLIENT_CLOCK_SKEW_MS) return serverDuration;
+  const playerDuration = Math.max(0, answeredAtMs - shownAtMs);
+  const limit = Number.isFinite(limitMs) && limitMs > 0 ? limitMs : 30_000;
+  const maxWindow = limit + ADVENT_CLIENT_CLOCK_SKEW_MS + 1500;
+  if (shownAtMs < receivedAtMs - maxWindow) return serverDuration;
+  if (playerDuration > maxWindow) return serverDuration;
+  return playerDuration;
+}
+
 function getPublicScoring() {
   const config = loadScoringConfig();
   return {
@@ -133,6 +158,7 @@ module.exports = {
   computeAdventDayScore,
   validateAdventSubmitTiming,
   validateAdventClientQuestionStart,
+  resolveAdventPlayerDurationMs,
   loadScoringConfig,
   reloadScoringConfig,
   resolveTimeLimitSec,

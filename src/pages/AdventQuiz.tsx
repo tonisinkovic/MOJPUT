@@ -94,6 +94,7 @@ const AdventQuiz = () => {
   const submittingRef = useRef(false);
   const openGen = useRef(0);
   const openWaitRef = useRef<Promise<string | null>>(Promise.resolve(null));
+  const displayedAtRef = useRef<string | null>(null);
   const [clockReady, setClockReady] = useState(false);
 
   useEffect(() => {
@@ -134,6 +135,7 @@ const AdventQuiz = () => {
       setLastFeedback(null);
       setSubmitError(null);
       setPhase("playing");
+      displayedAtRef.current = new Date().toISOString();
       if (!attempt || !day) {
         const now = Date.now();
         setQuestionStartedAtMs(now);
@@ -335,30 +337,20 @@ const AdventQuiz = () => {
     setSubmitError(null);
     setPhase("submitting");
     try {
-      let openedIso = await openWaitRef.current;
-      if (!openedIso) {
-        const again = await adventOpenQuestion({ attemptId, dayKey, questionIndex: currentIndex });
-        if (!isApiError(again) && again.data?.openedAt) {
-          openedIso = commitClock(again.data.openedAt, again.data.serverNow);
-          if (openedIso) openWaitRef.current = Promise.resolve(openedIso);
-        }
-      }
-      if (!openedIso) {
-        setSubmitError("Pitanje se nije otvorilo. Pokušaj ponovno.");
-        setPhase("playing");
-        return;
-      }
-      questionStartedAtIso.current = openedIso;
-      const elapsed = Date.now() - Date.parse(openedIso);
-      if (!timedOut && Number.isFinite(elapsed) && elapsed < ADVENT_MIN_DURATION_MS + 80) {
-        await new Promise((resolve) => window.setTimeout(resolve, ADVENT_MIN_DURATION_MS + 80 - elapsed));
+      const shownIso = displayedAtRef.current || new Date().toISOString();
+      const shownMs = Date.parse(shownIso);
+      let answeredMs = Date.now();
+      if (!timedOut && Number.isFinite(shownMs) && answeredMs - shownMs < ADVENT_MIN_DURATION_MS) {
+        answeredMs = shownMs + ADVENT_MIN_DURATION_MS;
       }
       const res = await adventSubmitAnswer({
         attemptId,
         dayKey,
         questionIndex: currentIndex,
         selectedAnswer: payload,
-        questionStartedAt: openedIso,
+        questionStartedAt: questionStartedAtIso.current,
+        questionShownAt: shownIso,
+        answeredAt: new Date(answeredMs).toISOString(),
         timedOut,
       });
       if (isApiError(res) || !res.data) {

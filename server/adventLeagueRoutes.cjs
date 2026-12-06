@@ -29,6 +29,7 @@ const {
 } = require("./adventLeagueDb.cjs");
 const {
   validateAdventClientQuestionStart,
+  resolveAdventPlayerDurationMs,
   capAdventDurationMs,
   getPublicScoring,
   resolveTimeLimitSec,
@@ -488,6 +489,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
   });
 
   app.post("/api/advent/answer", quizPlayer, async (req, res) => {
+    const receivedAtMs = Date.now();
     try {
       const attemptId = Number(req.body?.attemptId);
       const dayKey = String(req.body?.dayKey || "").trim();
@@ -527,18 +529,28 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
 
       const openedMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
-      const fallbackMs = await getQuestionTimingAnchorMs(db, attemptId, questionIndex);
+      const fallbackMs = Number.isFinite(openedMs)
+        ? NaN
+        : await getQuestionTimingAnchorMs(db, attemptId, questionIndex);
       const serverAnchorMs = Number.isFinite(openedMs) ? openedMs : fallbackMs;
-      const submittedMs = Date.now();
       if (!Number.isFinite(serverAnchorMs)) {
         return apiFail(res, 400, "Prethodno pitanje nije odgovoreno.", "OUT_OF_ORDER");
       }
       const clientStartedMs = parseIsoMs(questionStartedAt);
-      const clientTimingError = validateAdventClientQuestionStart(clientStartedMs, serverAnchorMs, submittedMs);
+      const clientTimingError = validateAdventClientQuestionStart(clientStartedMs, serverAnchorMs, receivedAtMs);
       if (clientTimingError) return apiFail(res, 400, clientTimingError, "INVALID_TIMING");
 
-      const durationMs = capAdventDurationMs(submittedMs - serverAnchorMs);
       const limitMs = resolveTimeLimitSec(question) * 1000;
+      const durationMs = capAdventDurationMs(
+        resolveAdventPlayerDurationMs({
+          openedAtMs: serverAnchorMs,
+          receivedAtMs,
+          shownAtMs: parseIsoMs(req.body?.questionShownAt),
+          answeredAtMs: parseIsoMs(req.body?.answeredAt),
+          limitMs,
+          timedOut,
+        }),
+      );
       const graceMs = 1500;
       if (timedOut && durationMs + 750 < limitMs) {
         return apiFail(res, 400, "Vrijeme za ovo pitanje još nije isteklo.", "TOO_EARLY");

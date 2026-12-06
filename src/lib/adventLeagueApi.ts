@@ -205,7 +205,9 @@ export async function adventSubmitAnswer(params: {
   dayKey: string;
   questionIndex: number;
   selectedAnswer: string;
-  questionStartedAt: string;
+  questionStartedAt?: string | null;
+  questionShownAt?: string | null;
+  answeredAt?: string | null;
   timedOut?: boolean;
 }) {
   return apiPost<AdventAnswerResult>("/api/advent/answer", params);

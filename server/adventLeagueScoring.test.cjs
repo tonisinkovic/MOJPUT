@@ -7,6 +7,7 @@ const {
   capAdventDurationMs,
   validateAdventSubmitTiming,
   validateAdventClientQuestionStart,
+  resolveAdventPlayerDurationMs,
   ADVENT_DURATION_CAP_MS,
   ADVENT_MIN_DURATION_MS,
   ADVENT_MAX_START_AGE_MS,
@@ -109,6 +110,34 @@ describe("adventLeagueScoring", () => {
 
     it("Infinity → vraća cap", () => {
       assert.strictEqual(capAdventDurationMs(Infinity), ADVENT_DURATION_CAP_MS);
+    });
+  });
+
+  describe("resolveAdventPlayerDurationMs", () => {
+    it("klik u istoj sekundi ostaje 100 bodova i kad zahtjev stigne kasnije", () => {
+      const shownAtMs = 1_000_000;
+      const answeredAtMs = shownAtMs + 800;
+      const receivedAtMs = shownAtMs + 10_000;
+      const duration = resolveAdventPlayerDurationMs({
+        openedAtMs: shownAtMs,
+        receivedAtMs,
+        shownAtMs,
+        answeredAtMs,
+        limitMs: 30_000,
+      });
+      assert.equal(duration, 800);
+      assert.equal(computeAdventDayScore({ correct: true, durationMs: duration, timeLimitSec: 30 }).totalScore, 100);
+    });
+
+    it("bez vremena klika ostaje serversko trajanje", () => {
+      const duration = resolveAdventPlayerDurationMs({
+        openedAtMs: 1_000,
+        receivedAtMs: 11_000,
+        shownAtMs: NaN,
+        answeredAtMs: NaN,
+        limitMs: 30_000,
+      });
+      assert.equal(duration, 10_000);
     });
   });
 });
