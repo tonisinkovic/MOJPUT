@@ -39,6 +39,55 @@ function reloadAdventLeagueData() {
   return { season: loadAdventSeason(), days: loadAdventDaysByKey() };
 }
 
+function applyDayPackageToCache(day) {
+  if (!day?.dayKey) return;
+  const map = loadAdventDaysByKey();
+  map.set(String(day.dayKey), JSON.parse(JSON.stringify(day)));
+}
+
+async function hydrateAdventDaysFromDb(db) {
+  if (!db) return { applied: 0 };
+  let rows;
+  try {
+    rows = await db.all("SELECT day_key, payload FROM advent_day_packages");
+  } catch (err) {
+    const msg = String(err?.message || err || "").toLowerCase();
+    if (msg.includes("no such table") || msg.includes("does not exist")) return { applied: 0 };
+    throw err;
+  }
+  if (!Array.isArray(rows) || !rows.length) return { applied: 0 };
+  const map = loadAdventDaysByKey();
+  let applied = 0;
+  for (const row of rows) {
+    try {
+      const payload = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
+      if (!payload || typeof payload !== "object") continue;
+      const dayKey = String(row.day_key || payload.dayKey || "").trim();
+      if (!dayKey) continue;
+      map.set(dayKey, { ...payload, dayKey });
+      applied += 1;
+    } catch {
+      /* skip broken row */
+    }
+  }
+  return { applied };
+}
+
+async function persistAdventDayPackage(db, day) {
+  if (!db || !day?.dayKey) return;
+  const payload = JSON.stringify(day);
+  const updatedAt = new Date().toISOString();
+  await db.run(
+    `INSERT INTO advent_day_packages (day_key, payload, updated_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(day_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+    day.dayKey,
+    payload,
+    updatedAt,
+  );
+  applyDayPackageToCache(day);
+}
+
 const {
   isDayKeyQuizDay,
   isDayKeyInCalendar,
@@ -105,6 +154,9 @@ module.exports = {
   loadAdventSeason,
   loadAdventDaysByKey,
   reloadAdventLeagueData,
+  applyDayPackageToCache,
+  hydrateAdventDaysFromDb,
+  persistAdventDayPackage,
   isDayKeyInSeason,
   isDayKeyInCalendar,
   listQuizDayKeys,

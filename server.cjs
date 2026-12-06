@@ -1385,6 +1385,15 @@ async function main() {
 
   const db = await createAppDb();
   await db.migrate();
+  try {
+    const { hydrateAdventDaysFromDb } = require("./server/adventLeagueData.cjs");
+    const hydrated = await hydrateAdventDaysFromDb(db);
+    if (hydrated?.applied) {
+      console.log(`[advent] Učitano ${hydrated.applied} admin dana iz baze.`);
+    }
+  } catch (err) {
+    console.warn("[advent] hydrateAdventDaysFromDb:", err?.message || err);
+  }
   const { removeJuniorThirdYearForum } = require("./server/juniorThirdYearRemove.cjs");
   await removeJuniorThirdYearForum(db);
   await loadUniversitiesData(); // ensures file exists on first run

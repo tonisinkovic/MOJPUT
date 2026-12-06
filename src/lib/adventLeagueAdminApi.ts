@@ -30,6 +30,7 @@ export type AdventAdminQuestion = {
   category?: string;
   explanation?: string | null;
   difficulty?: number;
+  bonus?: boolean;
 };
 
 export type AdventScoringConfig = {

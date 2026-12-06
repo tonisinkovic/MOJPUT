@@ -176,4 +176,18 @@ describe("adventLeagueAdmin", () => {
     assert.ok(list.length > 0);
     assert.ok(list[0].dayKey);
   });
+
+  it("upsertQuestion sprema bonus na index 10", () => {
+    const result = upsertQuestion(TEST_DAY_KEY, {
+      index: 10,
+      type: "text",
+      text: "Bonus pitanje za admin?",
+      acceptedAnswers: ["da"],
+      timeLimitSec: 30,
+    });
+    assert.equal(result.created, true);
+    assert.equal(result.question.bonus, true);
+    assert.equal(result.question.index, 10);
+    deleteQuestion(TEST_DAY_KEY, 10);
+  });
 });

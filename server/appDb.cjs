@@ -408,6 +408,16 @@ function migrateSqlite(db) {
     `);
   }
 
+  if (!sqliteTableExists(db, "advent_day_packages")) {
+    db.exec(`
+      CREATE TABLE advent_day_packages (
+        day_key TEXT PRIMARY KEY,
+        payload TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+  }
+
   migrateAdventReferralSqlite(db);
   migrateAdventPrizeDrawSqlite(db);
   migrateAdventAnswerReportsSqlite(db);
@@ -867,6 +877,11 @@ async function migratePg(pool) {
       question_index INTEGER NOT NULL,
       opened_at TIMESTAMPTZ NOT NULL,
       PRIMARY KEY (attempt_id, question_index)
+    )`);
+  await run(`CREATE TABLE IF NOT EXISTS advent_day_packages (
+      day_key TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL
     )`);
 
   await migrateAdventReferralPg(run);

@@ -66,9 +66,13 @@ function questionTypeOf(q) {
   return "choice";
 }
 
+const MAX_QUESTION_INDEX = 10; // 0–9 redovna, 10 = bonus
+
 function validateQuestion(q) {
   if (!q || typeof q !== "object") return "Pitanje mora biti objekt.";
-  if (typeof q.index !== "number" || q.index < 0 || q.index >= 10) return "Index mora biti 0-9.";
+  if (typeof q.index !== "number" || q.index < 0 || q.index > MAX_QUESTION_INDEX) {
+    return "Index mora biti 0-10 (10 = bonus).";
+  }
   if (!q.text || typeof q.text !== "string" || q.text.trim().length < 5) return "Tekst pitanja je obavezan (min 5 znakova).";
   const type = questionTypeOf(q);
   const limit = q.timeLimitSec == null || q.timeLimitSec === "" ? (q.index === 5 ? 10 : 30) : Number(q.timeLimitSec);
@@ -113,6 +117,7 @@ function normalizeQuestion(q) {
     category: q.category ? String(q.category).trim() : "",
     explanation: q.explanation ? String(q.explanation) : "",
     timeLimitSec,
+    bonus: q.bonus === true || q.index === MAX_QUESTION_INDEX,
   };
   if (q.difficulty != null && q.difficulty !== "") base.difficulty = Number(q.difficulty);
   if (type === "choice") {
@@ -176,22 +181,27 @@ function upsertDay(params) {
 }
 
 function upsertQuestion(dayKey, questionData) {
-  const normalized = normalizeQuestion(questionData);
-  if (normalized.error) throw new Error(normalized.error);
-  questionData = normalized.question;
   const data = loadAdventDaysForAdmin();
   const day = data.days.find((d) => d.dayKey === dayKey);
   if (!day) throw new Error(`Dan ${dayKey} ne postoji — najprije kreiraj dan.`);
+  const existing = day.questions.find((q) => q.index === questionData?.index);
+  if (questionData && questionData.bonus == null && existing?.bonus) {
+    questionData = { ...questionData, bonus: true };
+  }
+  const normalized = normalizeQuestion(questionData);
+  if (normalized.error) throw new Error(normalized.error);
+  questionData = normalized.question;
   const idx = day.questions.findIndex((q) => q.index === questionData.index);
   const isNew = idx === -1;
   if (isNew) {
+    if (day.questions.length >= 11) throw new Error("Dan već ima najviše 11 pitanja (10 + bonus).");
     day.questions.push(questionData);
   } else {
     day.questions[idx] = questionData;
   }
   day.questions.sort((a, b) => a.index - b.index);
   saveAdventDays(data);
-  return { question: questionData, created: isNew };
+  return { question: questionData, created: isNew, day };
 }
 
 function deleteQuestion(dayKey, questionIndex) {
@@ -203,7 +213,7 @@ function deleteQuestion(dayKey, questionIndex) {
   const after = day.questions.length;
   if (before === after) throw new Error(`Pitanje s indexom ${questionIndex} nije pronađeno.`);
   saveAdventDays(data);
-  return { deleted: before - after };
+  return { deleted: before - after, day };
 }
 
 function listAllDays() {

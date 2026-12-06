@@ -338,7 +338,10 @@ function DayEditor({
       return;
     }
     setSavingQuestion(true);
-    const res = await adminUpsertQuestion(day.dayKey, questionForm);
+    const res = await adminUpsertQuestion(day.dayKey, {
+      ...questionForm,
+      bonus: questionForm.bonus === true || questionForm.index === 10,
+    });
     setSavingQuestion(false);
     if (isAdminApiError(res)) {
       toast.error(res.message);
@@ -496,7 +499,7 @@ function DayEditor({
                         </div>
                       </div>
                       <div>
-                        <Label>Pitanje #{index + 1}</Label>
+                        <Label>{index === 10 || questionForm.bonus ? "BONUS pitanje" : `Pitanje #${index + 1}`}</Label>
                         <Textarea
                           value={questionForm.text}
                           onChange={(e) => setQuestionForm({ ...questionForm, text: e.target.value })}
@@ -608,7 +611,7 @@ function DayEditor({
                   )}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold">Pitanje #{index + 1}</p>
+                    <p className="text-sm font-bold">{index === 10 || q?.bonus ? "BONUS" : `Pitanje #${index + 1}`}</p>
                     {q ? (
                       <p className="text-xs text-muted-foreground line-clamp-1">{q.text}</p>
                     ) : (

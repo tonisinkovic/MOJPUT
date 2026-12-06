@@ -8,6 +8,7 @@ const {
   getSanitizedDayQuestions,
   getFullQuestion,
   questionTotalForDay,
+  persistAdventDayPackage,
   ADVENT_QUESTIONS_PER_DAY,
 } = require("./adventLeagueData.cjs");
 const {
@@ -1018,6 +1019,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const dayKey = String(req.params.dayKey || "").trim();
       const { dayNumber, title, active } = req.body || {};
       const result = upsertDay({ dayKey, dayNumber, title, active });
+      await persistAdventDayPackage(db, result.day);
       return res.json({ success: true, data: result.day, created: result.created });
     } catch (err) {
       console.error("[admin/advent/days/:dayKey PUT]", err?.message || err);
@@ -1030,8 +1032,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const dayKey = String(req.params.dayKey || "").trim();
       const index = Number(req.params.index);
       const body = req.body || {};
-      if (!Number.isFinite(index) || index < 0 || index >= 10) {
-        return apiFail(res, 400, "index mora biti 0-9.");
+      if (!Number.isFinite(index) || index < 0 || index > 10) {
+        return apiFail(res, 400, "index mora biti 0-10 (10 = bonus).");
       }
       const questionData = {
         index,
@@ -1045,8 +1047,10 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         category: body.category,
         explanation: body.explanation,
         difficulty: body.difficulty,
+        bonus: body.bonus === true || index === 10,
       };
       const result = upsertQuestion(dayKey, questionData);
+      await persistAdventDayPackage(db, result.day || getDayByKey(dayKey));
       return res.json({ success: true, data: result.question, created: result.created });
     } catch (err) {
       console.error("[admin/advent/days/:dayKey/questions/:index PUT]", err?.message || err);
@@ -1058,10 +1062,11 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
     try {
       const dayKey = String(req.params.dayKey || "").trim();
       const index = Number(req.params.index);
-      if (!Number.isFinite(index) || index < 0 || index >= 10) {
-        return apiFail(res, 400, "index mora biti 0-9.");
+      if (!Number.isFinite(index) || index < 0 || index > 10) {
+        return apiFail(res, 400, "index mora biti 0-10 (10 = bonus).");
       }
-      deleteQuestion(dayKey, index);
+      const result = deleteQuestion(dayKey, index);
+      await persistAdventDayPackage(db, result.day || getDayByKey(dayKey));
       return res.json({ success: true });
     } catch (err) {
       console.error("[admin/advent/days/:dayKey/questions/:index DELETE]", err?.message || err);
@@ -1312,6 +1317,10 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           code: "NOTHING_IMPORTED",
           data: result,
         });
+      }
+      const daysData = loadAdventDaysForAdmin();
+      for (const day of daysData.days || []) {
+        await persistAdventDayPackage(db, day);
       }
       return res.json({ success: true, data: result });
     } catch (err) {
