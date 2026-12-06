@@ -14,6 +14,7 @@ import { AdventQuizQuestionCard } from "@/components/advent-quiz/AdventQuizQuest
 import { AdventQuizError, AdventQuizLoading } from "@/components/advent-quiz/AdventQuizStatusPanels";
 import { AdventQuizTimer } from "@/components/advent-quiz/AdventQuizTimer";
 import { isLocalhostBrowser, LOCAL_OPEN_QUIZ_DAY_COUNT } from "@/lib/adventLocalTest";
+import { getZagrebDayKey } from "@/lib/adventLeagueLanding";
 import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
 import {
   ADVENT_QUESTIONS_PER_DAY,
@@ -187,20 +188,22 @@ const AdventQuiz = () => {
 
       const localOpenDays = listQuizDayKeys().slice(0, LOCAL_OPEN_QUIZ_DAY_COUNT);
       const requestedDay = params.dayKey?.trim() || "";
+      const todayKey =
+        !localPlay && metaRes.data.localTest ? getZagrebDayKey() : metaRes.data.todayKey;
       const resolvedDay = localPlay
         ? localOpenDays.includes(requestedDay)
           ? requestedDay
           : localOpenDays[0]
-        : requestedDay || metaRes.data.todayKey;
+        : requestedDay || todayKey;
       const metaMe = localPlay ? null : await adventFetchMe();
       const catchUp =
         metaMe?.success && metaMe.data?.catchUpDayKey ? String(metaMe.data.catchUpDayKey) : null;
       const openingSavedDay =
-        !localPlay && Boolean(requestedDay) && requestedDay !== metaRes.data.todayKey;
+        !localPlay && Boolean(requestedDay) && requestedDay !== todayKey;
       const quizOk = metaRes.data.quizActive !== false && metaRes.data.quizActive !== undefined
         ? metaRes.data.quizActive
         : metaRes.data.active;
-      if (!localPlay && !quizOk && resolvedDay === metaRes.data.todayKey && !openingSavedDay) {
+      if (!localPlay && !quizOk && resolvedDay === todayKey && !openingSavedDay) {
         setErrorTitle("Danas nema novog kviza");
         setErrorMessage("Kviz traje 5.–24. prosinca. Na Božić (25. 12.) objavljujemo finalne rezultate.");
         setPhase("error");

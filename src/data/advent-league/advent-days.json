@@ -229,15 +229,15 @@
         {
           "index": 1,
           "type": "text",
-          "text": "Koja rijeka protječe kroz Zagreb?",
+          "text": "Koja rijeka protječe kroz Osijek?",
           "category": "Geografija",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "Sava",
-            "Rijeka Sava"
+            "Drava",
+            "Rijeka Drava"
           ],
-          "explanation": "Kroz Zagreb protječe Sava."
+          "explanation": "Kroz Osijek protječe Drava."
         },
         {
           "index": 2,
@@ -296,41 +296,42 @@
         {
           "index": 4,
           "type": "choice",
-          "text": "Kako se zovu dvije pjevačice grupe ABBA?",
+          "text": "S kojom je pjesmom švedska grupa ABBA nastupila na Eurosongu 1974. godine?",
           "category": "Glazba",
           "timeLimitSec": 30,
           "options": [
             {
               "id": "a",
-              "text": "Agnetha Fältskog i Anni-Frid Lyngstad"
+              "text": "Waterloo"
             },
             {
               "id": "b",
-              "text": "Agnetha Fältskog i Frida Kahlo"
+              "text": "Mamma Mia"
             },
             {
               "id": "c",
-              "text": "Anni-Frid Lyngstad i Björn Ulvaeus"
+              "text": "Super Trouper"
             },
             {
               "id": "d",
-              "text": "Agnetha Fältskog i Benny Andersson"
+              "text": "Dancing Queen"
             }
           ],
           "correctAnswer": "a",
-          "explanation": "Pjevačice ABBA-e su Agnetha Fältskog i Anni-Frid Lyngstad."
+          "explanation": "ABBA je na Eurosongu 1974. nastupila s pjesmom Waterloo."
         },
         {
           "index": 5,
           "type": "text",
-          "text": "Koliko je 12 na kvadrat?",
+          "text": "Koliko je 17 na kvadrat?",
           "category": "Matematika",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "144"
+            "289",
+            "dvjesto osamdeset devet"
           ],
-          "explanation": "12 × 12 = 144."
+          "explanation": "17 × 17 = 289."
         },
         {
           "index": 6,
@@ -375,20 +376,19 @@
         {
           "index": 8,
           "type": "text",
-          "text": "Koliko metara ima jedan kilometar?",
+          "text": "Koliko centimetara ima u jednom kilometru?",
           "category": "Matematika",
           "timeLimitSec": 30,
           "options": [],
           "acceptedAnswers": [
-            "1000",
-            "1.000",
-            "1 000",
-            "1000 m",
-            "1000 metara",
-            "tisuću",
-            "tisuću metara"
+            "100000",
+            "100 000",
+            "100.000",
+            "100000 cm",
+            "sto tisuća",
+            "sto tisuca"
           ],
-          "explanation": "Jedan kilometar ima 1000 metara."
+          "explanation": "Jedan kilometar ima 100 000 centimetara."
         },
         {
           "index": 9,

@@ -126,8 +126,8 @@ const AdventskaLiga = () => {
   const goToTodayQuiz = useCallback(() => {
     if (!quizOpen) return;
     trackAdventCtaClick("play_today");
-    navigate("/adventska-liga/kviz");
-  }, [navigate, quizOpen]);
+    navigate(`/adventska-liga/kviz/${todayKey}`);
+  }, [navigate, quizOpen, todayKey]);
 
   const onDaySelect = useCallback(
     (day: AdventCalendarDay) => {
@@ -146,7 +146,7 @@ const AdventskaLiga = () => {
         return;
       }
       trackAdventCtaClick("calendar_day");
-      goToTodayQuiz();
+      navigate(`/adventska-liga/kviz/${day.dayKey}`);
     },
     [goToTodayQuiz, localOpenDays, localPreview, navigate, scrollToCalendar],
   );
