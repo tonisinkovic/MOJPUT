@@ -91,7 +91,7 @@ const ApiWarmup = () => {
   }, []);
 
   useEffect(() => {
-    if (/^\/(prijava|registracija|zaboravljena-lozinka|verify)(\/|$)/.test(location.pathname)) {
+    if (/^\/(prijava|registracija|zaboravljena-lozinka|verify|adventska-liga)(\/|$)/.test(location.pathname)) {
       warmupApiHealth(true);
     }
   }, [location.pathname]);

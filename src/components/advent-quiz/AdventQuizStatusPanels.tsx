@@ -12,7 +12,10 @@ export function AdventQuizLoading() {
         aria-hidden
       />
       <p className="text-sm font-bold advent-text-muted">
-        Učitavam današnji kviz...
+        Učitavam današnji kviz…
+      </p>
+      <p className="max-w-xs text-xs font-medium advent-text-muted">
+        Ako se poslužitelj budi, pričekaj još malo.
       </p>
     </div>
   );
@@ -22,10 +25,12 @@ export function AdventQuizError({
   title,
   message,
   loginRequired,
+  onRetry,
 }: {
   title: string;
   message: string;
   loginRequired?: boolean;
+  onRetry?: () => void;
 }) {
   return (
     <div className="advent-glass rounded-2xl p-6 text-center sm:p-8 border border-[hsl(var(--advent-cranberry)/0.3)]">
@@ -38,6 +43,15 @@ export function AdventQuizError({
       </h1>
       <p className="mt-2 text-sm font-medium advent-text-muted">{message}</p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        {onRetry ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="advent-btn-gold rounded-xl min-h-12 px-6 font-extrabold text-sm inline-flex items-center justify-center"
+          >
+            Pokušaj ponovno
+          </button>
+        ) : null}
         {loginRequired ? (
           <Link
             to="/prijava?next=/adventska-liga/kviz"

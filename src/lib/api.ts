@@ -17,7 +17,9 @@ export type ApiErr = { success: false; message: string; code?: string };
 export type ApiResponse<T> = ApiOk<T> | ApiErr;
 
 const API_FETCH_TIMEOUT_MS = 22_000;
-const API_HEALTH_TIMEOUT_MS = 8_000;
+/** Render free tier često se budi 30–60 s. Prvi pokušaj ostaje kraći, drugi čeka buđenje. */
+const API_WAKE_TIMEOUT_MS = 60_000;
+const API_HEALTH_TIMEOUT_MS = API_WAKE_TIMEOUT_MS;
 const API_SESSION_CHECK_TIMEOUT_MS = 8_000;
 
 let lastHealthPingAt = 0;
@@ -151,9 +153,17 @@ async function parseJson<T>(res: Response, reqPath: string): Promise<ApiResponse
   return json as ApiResponse<T>;
 }
 
+function isAbortError(err: unknown): boolean {
+  return (
+    (err instanceof DOMException && err.name === "AbortError") ||
+    (err instanceof Error && err.name === "AbortError")
+  );
+}
+
 async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = API_FETCH_TIMEOUT_MS): Promise<Response> {
+  const waitMs = timeoutMs ?? API_FETCH_TIMEOUT_MS;
   const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  const timeoutId = window.setTimeout(() => controller.abort(), waitMs);
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } finally {
@@ -161,8 +171,19 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = API_
   }
 }
 
+/** Ako prvi poziv istekne jer se Render budi, pričeka još jednom. U devu nema drugog pokušaja. */
+async function fetchApi(url: string, init: RequestInit, timeoutMs = API_FETCH_TIMEOUT_MS): Promise<Response> {
+  const firstMs = timeoutMs ?? API_FETCH_TIMEOUT_MS;
+  try {
+    return await fetchWithTimeout(url, init, firstMs);
+  } catch (err) {
+    if (import.meta.env.DEV || !isAbortError(err) || firstMs >= API_WAKE_TIMEOUT_MS) throw err;
+    return fetchWithTimeout(url, init, API_WAKE_TIMEOUT_MS);
+  }
+}
+
 function networkErrorMessage(err: unknown): string {
-  if (err instanceof DOMException && err.name === "AbortError") {
+  if (isAbortError(err)) {
     return (
       "API ne odgovara na vrijeme. Server na Renderu možda „spava” — pričekaj minutu i pokušaj ponovno. " +
       "Ako se ponavlja, provjeri je li backend pokrenut na mojput.onrender.com."
@@ -173,7 +194,7 @@ function networkErrorMessage(err: unknown): string {
 
 export async function apiGet<T>(url: string, options?: { timeoutMs?: number }): Promise<ApiResponse<T>> {
   try {
-    const res = await fetchWithTimeout(
+    const res = await fetchApi(
       `${API_BASE_URL}${url}`,
       {
         method: "GET",
@@ -194,7 +215,7 @@ export async function apiPost<T>(
   options?: { timeoutMs?: number },
 ): Promise<ApiResponse<T>> {
   try {
-    const res = await fetchWithTimeout(
+    const res = await fetchApi(
       `${API_BASE_URL}${url}`,
       {
         method: "POST",
@@ -215,7 +236,7 @@ export async function apiPost<T>(
 
 export async function apiPatch<T>(url: string, body: unknown): Promise<ApiResponse<T>> {
   try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}${url}`, {
+    const res = await fetchApi(`${API_BASE_URL}${url}`, {
       method: "PATCH",
       credentials: "include",
       headers: withAuthHeaders({
@@ -232,7 +253,7 @@ export async function apiPatch<T>(url: string, body: unknown): Promise<ApiRespon
 
 export async function apiPut<T>(url: string, body: unknown): Promise<ApiResponse<T>> {
   try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}${url}`, {
+    const res = await fetchApi(`${API_BASE_URL}${url}`, {
       method: "PUT",
       credentials: "include",
       headers: withAuthHeaders({
@@ -253,7 +274,7 @@ export function warmupApiHealth(force = false): void {
   const now = Date.now();
   if (!force && now - lastHealthPingAt < HEALTH_PING_COOLDOWN_MS) return;
   lastHealthPingAt = now;
-  void fetchWithTimeout(
+  void fetchApi(
     `${API_BASE_URL}/api/health`,
     { method: "GET", credentials: "omit" },
     API_HEALTH_TIMEOUT_MS,
@@ -264,7 +285,7 @@ export function warmupApiHealth(force = false): void {
 
 export async function apiDelete<T>(url: string): Promise<ApiResponse<T>> {
   try {
-    const res = await fetchWithTimeout(`${API_BASE_URL}${url}`, {
+    const res = await fetchApi(`${API_BASE_URL}${url}`, {
       method: "DELETE",
       credentials: "include",
       headers: withAuthHeaders({ Accept: "application/json" }, url),

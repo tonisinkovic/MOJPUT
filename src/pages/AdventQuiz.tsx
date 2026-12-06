@@ -172,6 +172,13 @@ const AdventQuiz = () => {
       if (!localPlay) {
         const auth = await authMe();
         if (!auth.success) {
+          if (auth.code === "NETWORK_ERROR") {
+            setLoginRequired(false);
+            setErrorTitle("Kviz se nije učitao");
+            setErrorMessage(auth.message);
+            setPhase("error");
+            return;
+          }
           setLoginRequired(true);
           setErrorTitle("Prijava je potrebna");
           setErrorMessage("Za igranje adventskog kviza trebaš prijavljen i potvrđen MojPut račun.");
@@ -449,7 +456,12 @@ const AdventQuiz = () => {
             ) : null}
 
             {phase === "error" ? (
-              <AdventQuizError title={errorTitle} message={errorMessage} loginRequired={loginRequired} />
+              <AdventQuizError
+                title={errorTitle}
+                message={errorMessage}
+                loginRequired={loginRequired}
+                onRetry={loginRequired ? undefined : () => void loadQuiz()}
+              />
             ) : null}
 
             {phase === "results" && finalResults ? (
