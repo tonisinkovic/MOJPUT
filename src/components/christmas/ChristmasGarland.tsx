@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useChristmas } from "./ChristmasThemeProvider";
 
 const LIGHT_COLORS = [
@@ -18,7 +18,7 @@ const MOBILE_LIGHT_COUNT = 18;
  * Thin line of twinkling Christmas lights above the navbar.
  * pointer-events: none, aria-hidden, z-index above navbar.
  */
-export function ChristmasGarland() {
+export const ChristmasGarland = memo(function ChristmasGarland() {
   const { enabled, reducedMotion } = useChristmas();
 
   const lights = useMemo(() => {
@@ -72,7 +72,6 @@ export function ChristmasGarland() {
             width: light.size,
             height: light.size,
             backgroundColor: light.color,
-            boxShadow: `0 0 ${light.size + 2}px ${light.color}`,
             animation: reducedMotion
               ? "none"
               : `${light.id % 2 === 0 ? "xmas-twinkle" : "xmas-twinkle-alt"} ${2.5 + (light.id % 3) * 0.5}s ease-in-out ${light.delay}s infinite`,
@@ -82,4 +81,4 @@ export function ChristmasGarland() {
       ))}
     </div>
   );
-}
+});

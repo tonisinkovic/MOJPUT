@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Layout from "@/components/Layout";
 import { AdventPageSeo } from "@/components/advent/AdventPageSeo";
 import { AdventThemeWrapper } from "@/components/advent/AdventThemeWrapper";
-import { AdventSnowfall } from "@/components/advent/AdventSnowfall";
 import { AdventQuizConfirmPanel } from "@/components/advent-quiz/AdventQuizConfirmPanel";
 import { AdventQuizReadyCard } from "@/components/advent-quiz/AdventQuizReadyCard";
 import { AdventQuizDayResults } from "@/components/advent-quiz/AdventQuizDayResults";
@@ -12,7 +11,7 @@ import { AdventQuizFeedbackCard } from "@/components/advent-quiz/AdventQuizFeedb
 import { AdventQuizProgress } from "@/components/advent-quiz/AdventQuizProgress";
 import { AdventQuizQuestionCard } from "@/components/advent-quiz/AdventQuizQuestionCard";
 import { AdventQuizError, AdventQuizLoading } from "@/components/advent-quiz/AdventQuizStatusPanels";
-import { AdventQuizTimer } from "@/components/advent-quiz/AdventQuizTimer";
+import { AdventQuizLiveTimer } from "@/components/advent-quiz/AdventQuizTimer";
 import { isLocalhostBrowser, LOCAL_OPEN_QUIZ_DAY_COUNT } from "@/lib/adventLocalTest";
 import { getZagrebDayKey } from "@/lib/adventLeagueLanding";
 import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
@@ -43,7 +42,6 @@ import {
 import { adventSlideLeft } from "@/lib/adventMotion";
 import { runAdventReferralCapture } from "@/lib/adventLeagueReferral";
 import { authMe, userFromAuthMe } from "@/lib/auth";
-import { useAdventQuestionTimer } from "@/hooks/useAdventQuestionTimer";
 import { trackAdventQuizCompleted, trackAdventQuizStarted } from "@/lib/adventLeagueAnalytics";
 
 function getDayNumberFromKey(dayKey: string): number {
@@ -85,6 +83,7 @@ const AdventQuiz = () => {
   const quizStartedTracked = useRef(false);
   const quizCompletedTracked = useRef(false);
   const submittingRef = useRef(false);
+  const openingRef = useRef(false);
 
   useEffect(() => {
     void runAdventReferralCapture(location.search, location.pathname);
@@ -101,12 +100,7 @@ const AdventQuiz = () => {
   const timerActive = phase === "playing" || phase === "confirm";
   const timeLimitSec = currentQuestion?.timeLimitSec || (currentQuestion?.index === 5 ? 10 : 30);
   const timerMode = currentQuestion?.type === "distance" ? "distance" : "timed";
-  const { seconds, remainingSeconds, expired, bonusHint } = useAdventQuestionTimer(
-    timerActive,
-    questionStartedAtMs,
-    timeLimitSec,
-    timerMode,
-  );
+  const questionArmed = questionStartedAtMs != null;
 
   const resetQuestionTimer = useCallback(() => {
     const now = Date.now();
@@ -129,6 +123,16 @@ const AdventQuiz = () => {
         resetQuestionTimer();
         return;
       }
+      if (openingRef.current) return;
+      openingRef.current = true;
+      setCurrentIndex(index);
+      setSelectedId(null);
+      setAnswerText("");
+      setLastFeedback(null);
+      setQuestionStartedAtMs(null);
+      questionStartedAtIso.current = null;
+      setPhase("playing");
+      try {
       const open = await adventOpenQuestion({ attemptId: attempt, dayKey: day, questionIndex: index });
       if (feedbackLock.current && !ids?.fromUser) return;
       if (isApiError(open) || !open.data) {
@@ -136,17 +140,14 @@ const AdventQuiz = () => {
         setPhase("error");
         return;
       }
-      setCurrentIndex(index);
-      setSelectedId(null);
-      setAnswerText("");
-      setLastFeedback(null);
-      setQuestionStartedAtMs(null);
-      setPhase("playing");
       const openedMs = Date.parse(open.data.openedAt);
       const serverNowMs = Date.parse(open.data.serverNow);
       const skew = Date.now() - serverNowMs;
       setQuestionStartedAtMs(openedMs + skew);
       questionStartedAtIso.current = open.data.openedAt;
+      } finally {
+        openingRef.current = false;
+      }
     },
     [attemptId, dayKey, resetQuestionTimer],
   );
@@ -159,7 +160,9 @@ const AdventQuiz = () => {
     setPhase("loading");
     setLoginRequired(false);
     try {
-      const metaRes = await adventFetchMeta();
+      const metaPromise = adventFetchMeta();
+      const authPromise = authMe();
+      const metaRes = await metaPromise;
       if (gen !== loadGen.current) return;
       if (isApiError(metaRes) || !metaRes.data) {
         setErrorMessage(metaRes.success ? "Metapodaci nisu dostupni." : metaRes.message);
@@ -170,7 +173,7 @@ const AdventQuiz = () => {
       const localPlay = Boolean(metaRes.data.localTest) && isLocalhostBrowser();
 
       if (!localPlay) {
-        const auth = await authMe();
+        const auth = await authPromise;
         if (!auth.success) {
           if (auth.code === "NETWORK_ERROR") {
             setLoginRequired(false);
@@ -202,9 +205,6 @@ const AdventQuiz = () => {
           ? requestedDay
           : localOpenDays[0]
         : requestedDay || todayKey;
-      const metaMe = localPlay ? null : await adventFetchMe();
-      const catchUp =
-        metaMe?.success && metaMe.data?.catchUpDayKey ? String(metaMe.data.catchUpDayKey) : null;
       const openingSavedDay =
         !localPlay && Boolean(requestedDay) && requestedDay !== todayKey;
       const quizOk = metaRes.data.quizActive !== false && metaRes.data.quizActive !== undefined
@@ -216,6 +216,12 @@ const AdventQuiz = () => {
         setPhase("error");
         return;
       }
+      const seasonOpen = localPlay || Boolean(metaRes.data.active) || openingSavedDay;
+      const mePromise = localPlay ? null : adventFetchMe();
+      const startPromise = seasonOpen ? adventStartDay(resolvedDay) : null;
+      const metaMe = mePromise ? await mePromise : null;
+      const catchUp =
+        metaMe?.success && metaMe.data?.catchUpDayKey ? String(metaMe.data.catchUpDayKey) : null;
       if (!localPlay && !metaRes.data.active && !catchUp && !openingSavedDay) {
         setErrorTitle("Sezona nije aktivna");
         setErrorMessage("Kviz je dostupan od 5. do 24. prosinca.");
@@ -223,7 +229,7 @@ const AdventQuiz = () => {
         return;
       }
 
-      const startRes = await adventStartDay(resolvedDay);
+      const startRes = startPromise ? await startPromise : await adventStartDay(resolvedDay);
       if (gen !== loadGen.current || feedbackLock.current) return;
       if (!startRes.success) {
         const playedSummary = (startRes as { data?: { summary?: AdventCompletePayload } }).data?.summary;
@@ -379,13 +385,9 @@ const AdventQuiz = () => {
     }
   };
 
-  useEffect(() => {
-    if (!expired || submittingRef.current) return;
-    if (phase !== "playing" && phase !== "confirm") return;
+  const expireQuizQuestion = () => {
     void submitConfirmed(true);
-    // submitConfirmed zatvara trenutno pitanje; expired je okidač isteka.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expired, phase, currentIndex]);
+  };
 
   const finishQuiz = async () => {
     if (!attemptId || !dayKey) return;
@@ -416,7 +418,6 @@ const AdventQuiz = () => {
       <Layout>
         <AdventPageSeo page="quiz" />
         <div className="relative min-h-screen advent-surface-primary">
-          <AdventSnowfall light />
           <div className="relative z-10 mx-auto w-full max-w-2xl px-4 pb-10 pt-8 sm:px-5 sm:pb-16 sm:pt-10">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <Link
@@ -477,12 +478,17 @@ const AdventQuiz = () => {
                   bonus={bonusApart && Boolean(currentQuestion.bonus)}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <AdventQuizTimer
-                    seconds={seconds}
-                    remainingSeconds={remainingSeconds}
-                    maxSeconds={timeLimitSec}
-                    bonusHint={bonusHint}
-                  />
+                  {phase === "playing" && !questionArmed ? (
+                    <p className="text-xs font-semibold advent-text-muted">Pripremam pitanje…</p>
+                  ) : (
+                    <AdventQuizLiveTimer
+                      active={timerActive && questionArmed}
+                      startedAtMs={questionStartedAtMs}
+                      timeLimitSec={timeLimitSec}
+                      mode={timerMode}
+                      onExpire={expireQuizQuestion}
+                    />
+                  )}
                 </div>
 
                 <AnimatePresence mode="wait">
@@ -503,7 +509,7 @@ const AdventQuiz = () => {
                         separateBonus={bonusApart}
                         selectedId={selectedId}
                         answerText={answerText}
-                        disabled={phase !== "playing"}
+                        disabled={phase !== "playing" || !questionArmed}
                         onSelect={(id) => {
                           setSelectedId(id);
                           void submitConfirmed(false, id);

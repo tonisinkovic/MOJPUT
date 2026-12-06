@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useAdventMotion } from "./AdventThemeWrapper";
 
 const FLAKE_COUNT_DESKTOP = 18;
@@ -15,7 +15,7 @@ interface Props {
  * Renders lightweight div particles with staggered advent-snowfall animation.
  * Fully pointer-events:none and compositor-friendly (transform-only).
  */
-export function AdventSnowfall({ className = "", light = false }: Props) {
+export const AdventSnowfall = memo(function AdventSnowfall({ className = "", light = false }: Props) {
   const { reducedMotion } = useAdventMotion();
 
   const flakes = useMemo(() => {
@@ -56,12 +56,10 @@ export function AdventSnowfall({ className = "", light = false }: Props) {
             opacity: f.opacity,
             animationDuration: `${f.duration}s`,
             animationDelay: `${f.delay}s`,
-            willChange: "transform",
-            background: "radial-gradient(circle, hsl(36 40% 97%), hsl(38 70% 92%))",
-            boxShadow: "0 0 4px hsl(38 92% 88% / 0.6), 0 0 8px hsl(38 70% 80% / 0.3)",
+            background: "hsl(36 40% 97%)",
           }}
         />
       ))}
     </div>
   );
-}
+});

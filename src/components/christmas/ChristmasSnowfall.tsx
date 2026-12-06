@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { useChristmas } from "./ChristmasThemeProvider";
 
@@ -21,7 +21,7 @@ function isToolPath(pathname: string): boolean {
   );
 }
 
-export function ChristmasSnowfall() {
+export const ChristmasSnowfall = memo(function ChristmasSnowfall() {
   const { enabled, reducedMotion } = useChristmas();
   const { pathname } = useLocation();
   const subtle = isToolPath(pathname);
@@ -66,10 +66,9 @@ export function ChristmasSnowfall() {
             height: f.size,
             opacity: f.opacity,
             animation: `xmas-snowfall ${f.duration}s linear ${f.delay}s infinite`,
-            willChange: "transform",
           }}
         />
       ))}
     </div>
   );
-}
+});

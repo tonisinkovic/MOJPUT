@@ -47,12 +47,10 @@ export function AdventFloatingOrnaments({ className = "" }: { className?: string
             width: o.size,
             height: o.size,
             background: `radial-gradient(circle at 30% 30%, ${o.color}, transparent 90%)`,
-            backdropFilter: "blur(4px)",
             border: `1px solid ${o.color}`,
             opacity: 0.15,
             animation: `advent-sway ${o.duration}s ease-in-out infinite`,
             animationDelay: `${o.delay}s`,
-            boxShadow: `0 0 20px ${o.color}, 0 0 40px ${o.color}`,
           }}
         />
       ))}

@@ -364,6 +364,13 @@ function migrateSqlite(db) {
       CREATE INDEX idx_advent_day_attempts_completed ON advent_day_attempts(completed, day_key);
     `);
   }
+  try {
+    db.exec(
+      "CREATE INDEX IF NOT EXISTS idx_advent_day_attempts_done ON advent_day_attempts(day_key, total_score) WHERE completed",
+    );
+  } catch {
+    /* stari SQLite bez djelomičnog indeksa i dalje ima day_key indeks */
+  }
 
   try {
     db.prepare("SELECT 1 FROM advent_question_answers LIMIT 1").get();
@@ -836,6 +843,9 @@ async function migratePg(pool) {
   await run("CREATE INDEX IF NOT EXISTS idx_advent_day_attempts_day_key ON advent_day_attempts(day_key)");
   await run("CREATE INDEX IF NOT EXISTS idx_advent_day_attempts_user_score ON advent_day_attempts(user_id, total_score)");
   await run("CREATE INDEX IF NOT EXISTS idx_advent_day_attempts_completed ON advent_day_attempts(completed, day_key)");
+  await run(
+    "CREATE INDEX IF NOT EXISTS idx_advent_day_attempts_done ON advent_day_attempts(day_key, total_score) WHERE completed",
+  );
 
   await run(`CREATE TABLE IF NOT EXISTS advent_question_answers (
       id SERIAL PRIMARY KEY,

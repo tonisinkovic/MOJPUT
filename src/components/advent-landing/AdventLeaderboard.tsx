@@ -78,6 +78,7 @@ export function AdventLeaderboard({
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const lastViewTracked = useRef<string | null>(null);
+  const loadInFlight = useRef(false);
 
   const pageLimit = variant === "compact" ? COMPACT_LIMIT : PAGE_STEP;
 
@@ -89,9 +90,11 @@ export function AdventLeaderboard({
         setLoading(false);
         return;
       }
+      if (quiet && loadInFlight.current) return;
       if (!append && !quiet) setLoading(true);
       else if (append) setLoadingMore(true);
       if (!quiet) setError(null);
+      loadInFlight.current = true;
 
       const res = await adventFetchLeaderboard({
         scope,
@@ -100,6 +103,7 @@ export function AdventLeaderboard({
         offset,
       });
 
+      loadInFlight.current = false;
       if (!append) setLoading(false);
       else setLoadingMore(false);
 

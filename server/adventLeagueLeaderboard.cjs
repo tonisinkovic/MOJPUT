@@ -133,7 +133,7 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
       a.submitted_at
     FROM advent_day_attempts a
     INNER JOIN users u ON u.id = a.user_id
-    WHERE a.day_key = ? AND a.completed AND ${PLAYER_FILTER}
+    WHERE a.completed AND a.day_key = ? AND ${PLAYER_FILTER}
     ORDER BY a.total_score DESC, a.total_duration_ms ASC, a.submitted_at ASC, u.id ASC
     LIMIT ? OFFSET ?
   `,
@@ -146,7 +146,7 @@ async function getAdventDailyLeaderboard(db, dayKey, limit, offset) {
     SELECT COUNT(*) as c
     FROM advent_day_attempts a
     INNER JOIN users u ON u.id = a.user_id
-    WHERE a.day_key = ? AND a.completed AND ${PLAYER_FILTER}
+    WHERE a.completed AND a.day_key = ? AND ${PLAYER_FILTER}
   `,
     )
     .get(dayKey);

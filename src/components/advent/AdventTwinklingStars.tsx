@@ -39,7 +39,6 @@ export function AdventTwinklingStars({ className = "" }: { className?: string })
             opacity: 0.5,
             animation: `advent-twinkle ${s.duration}s ease-in-out infinite`,
             animationDelay: `${s.delay}s`,
-            filter: "drop-shadow(0 0 3px hsl(38 92% 58% / 0.6))",
           }}
         />
       ))}
