@@ -41,6 +41,7 @@ import {
 } from "@/lib/adventQuizEngine";
 import { adventSlideLeft } from "@/lib/adventMotion";
 import { runAdventReferralCapture } from "@/lib/adventLeagueReferral";
+import { ADVENT_MIN_DURATION_MS } from "@/lib/adventLeagueScoring";
 import { authMe, userFromAuthMe } from "@/lib/auth";
 import { trackAdventQuizCompleted, trackAdventQuizStarted } from "@/lib/adventLeagueAnalytics";
 
@@ -53,6 +54,14 @@ function durationFromPlayedSummary(summary: AdventCompletePayload): number {
   const direct = Number(summary.totalDurationMs);
   if (Number.isFinite(direct) && direct > 0) return direct;
   return (summary.answers || []).reduce((sum, answer) => sum + (Number(answer.durationMs) || 0), 0);
+}
+
+function clockFromServer(openedAt: string, serverNow?: string): { ms: number; iso: string } | null {
+  const openedMs = Date.parse(openedAt);
+  if (!Number.isFinite(openedMs)) return null;
+  const serverNowMs = serverNow ? Date.parse(serverNow) : NaN;
+  const skew = Number.isFinite(serverNowMs) ? Date.now() - serverNowMs : 0;
+  return { ms: openedMs + skew, iso: openedAt };
 }
 
 const AdventQuiz = () => {
@@ -83,7 +92,9 @@ const AdventQuiz = () => {
   const quizStartedTracked = useRef(false);
   const quizCompletedTracked = useRef(false);
   const submittingRef = useRef(false);
-  const openingRef = useRef(false);
+  const openGen = useRef(0);
+  const openWaitRef = useRef<Promise<string | null>>(Promise.resolve(null));
+  const [clockReady, setClockReady] = useState(false);
 
   useEffect(() => {
     void runAdventReferralCapture(location.search, location.pathname);
@@ -97,59 +108,55 @@ const AdventQuiz = () => {
     [questions, currentIndex],
   );
 
-  const timerActive = phase === "playing" || phase === "confirm";
+  const timerActive = (phase === "playing" || phase === "confirm") && clockReady;
   const timeLimitSec = currentQuestion?.timeLimitSec || (currentQuestion?.index === 5 ? 10 : 30);
   const timerMode = currentQuestion?.type === "distance" ? "distance" : "timed";
-  const questionArmed = questionStartedAtMs != null;
 
-  const resetQuestionTimer = useCallback(() => {
-    const now = Date.now();
-    setQuestionStartedAtMs(now);
-    questionStartedAtIso.current = new Date(now).toISOString();
+  const commitClock = useCallback((openedAt: string, serverNow?: string) => {
+    const clock = clockFromServer(openedAt, serverNow);
+    if (!clock) return null;
+    setQuestionStartedAtMs(clock.ms);
+    questionStartedAtIso.current = clock.iso;
+    setClockReady(true);
+    return clock.iso;
   }, []);
 
   const beginQuestion = useCallback(
-    async (index: number, ids?: { attemptId: number; dayKey: string; fromUser?: boolean }) => {
+    async (index: number, ids?: { attemptId: number; dayKey: string; fromUser?: boolean; openedAt?: string }) => {
       if (feedbackLock.current && !ids?.fromUser) return;
       if (ids?.fromUser) feedbackLock.current = false;
+      const gen = ++openGen.current;
       const attempt = ids?.attemptId ?? attemptId;
       const day = ids?.dayKey ?? dayKey;
-      if (!attempt || !day) {
-        setCurrentIndex(index);
-        setSelectedId(null);
-        setAnswerText("");
-        setLastFeedback(null);
-        setPhase("playing");
-        resetQuestionTimer();
-        return;
-      }
-      if (openingRef.current) return;
-      openingRef.current = true;
       setCurrentIndex(index);
       setSelectedId(null);
       setAnswerText("");
       setLastFeedback(null);
-      setQuestionStartedAtMs(null);
-      questionStartedAtIso.current = null;
+      setSubmitError(null);
       setPhase("playing");
-      try {
-      const open = await adventOpenQuestion({ attemptId: attempt, dayKey: day, questionIndex: index });
-      if (feedbackLock.current && !ids?.fromUser) return;
-      if (isApiError(open) || !open.data) {
-        setErrorMessage(open.success ? "Pitanje nije otvoreno." : open.message);
-        setPhase("error");
+      if (!attempt || !day) {
+        const now = Date.now();
+        setQuestionStartedAtMs(now);
+        questionStartedAtIso.current = new Date(now).toISOString();
+        setClockReady(true);
+        openWaitRef.current = Promise.resolve(questionStartedAtIso.current);
         return;
       }
-      const openedMs = Date.parse(open.data.openedAt);
-      const serverNowMs = Date.parse(open.data.serverNow);
-      const skew = Date.now() - serverNowMs;
-      setQuestionStartedAtMs(openedMs + skew);
-      questionStartedAtIso.current = open.data.openedAt;
-      } finally {
-        openingRef.current = false;
+      if (ids?.openedAt && commitClock(ids.openedAt)) {
+        openWaitRef.current = Promise.resolve(ids.openedAt);
+        return;
       }
+      setClockReady(false);
+      setQuestionStartedAtMs(null);
+      questionStartedAtIso.current = null;
+      openWaitRef.current = adventOpenQuestion({ attemptId: attempt, dayKey: day, questionIndex: index }).then((open) => {
+        if (gen !== openGen.current) return questionStartedAtIso.current;
+        if (isApiError(open) || !open.data?.openedAt) return null;
+        if (submittingRef.current) return open.data.openedAt;
+        return commitClock(open.data.openedAt, open.data.serverNow);
+      });
     },
-    [attemptId, dayKey, resetQuestionTimer],
+    [attemptId, dayKey, commitClock],
   );
 
   const loadGen = useRef(0);
@@ -216,20 +223,20 @@ const AdventQuiz = () => {
         setPhase("error");
         return;
       }
-      const seasonOpen = localPlay || Boolean(metaRes.data.active) || openingSavedDay;
-      const mePromise = localPlay ? null : adventFetchMe();
-      const startPromise = seasonOpen ? adventStartDay(resolvedDay) : null;
-      const metaMe = mePromise ? await mePromise : null;
-      const catchUp =
-        metaMe?.success && metaMe.data?.catchUpDayKey ? String(metaMe.data.catchUpDayKey) : null;
-      if (!localPlay && !metaRes.data.active && !catchUp && !openingSavedDay) {
-        setErrorTitle("Sezona nije aktivna");
-        setErrorMessage("Kviz je dostupan od 5. do 24. prosinca.");
-        setPhase("error");
-        return;
+      if (!localPlay && !metaRes.data.active && !openingSavedDay) {
+        const metaMe = await adventFetchMe();
+        if (gen !== loadGen.current) return;
+        const catchUp =
+          metaMe.success && metaMe.data?.catchUpDayKey ? String(metaMe.data.catchUpDayKey) : null;
+        if (!catchUp) {
+          setErrorTitle("Sezona nije aktivna");
+          setErrorMessage("Kviz je dostupan od 5. do 24. prosinca.");
+          setPhase("error");
+          return;
+        }
       }
 
-      const startRes = startPromise ? await startPromise : await adventStartDay(resolvedDay);
+      const startRes = await adventStartDay(resolvedDay);
       if (gen !== loadGen.current || feedbackLock.current) return;
       if (!startRes.success) {
         const playedSummary = (startRes as { data?: { summary?: AdventCompletePayload } }).data?.summary;
@@ -251,6 +258,11 @@ const AdventQuiz = () => {
       }
 
       const data = startRes.data;
+      if (!data?.questions?.length) {
+        setErrorMessage("Pitanja za ovaj dan nisu stigla. Pokušaj ponovno.");
+        setPhase("error");
+        return;
+      }
       setDayKey(data.dayKey);
       setDayNumber(data.dayNumber);
       setAttemptId(data.attemptId);
@@ -283,7 +295,11 @@ const AdventQuiz = () => {
         trackAdventQuizStarted(data.dayKey, data.dayNumber);
       }
       if (gen !== loadGen.current || feedbackLock.current) return;
-      void beginQuestionRef.current(next, { attemptId: data.attemptId, dayKey: data.dayKey });
+      void beginQuestionRef.current(next, {
+        attemptId: data.attemptId,
+        dayKey: data.dayKey,
+        openedAt: data.questionOpenedAt || undefined,
+      });
     } catch {
       setErrorMessage("Greška mreže. Pokušaj ponovo.");
       setPhase("error");
@@ -311,7 +327,7 @@ const AdventQuiz = () => {
 
   const submitConfirmed = async (timedOut = false, choiceId?: string) => {
     if (submittingRef.current) return;
-    if (!attemptId || !dayKey || !currentQuestion || !questionStartedAtIso.current) return;
+    if (!attemptId || !dayKey || !currentQuestion) return;
     const isChoice = currentQuestion.type !== "text" && currentQuestion.type !== "distance";
     const payload = isChoice ? choiceId || selectedId || "" : answerText.trim();
     if (!timedOut && !payload) return;
@@ -319,15 +335,37 @@ const AdventQuiz = () => {
     setSubmitError(null);
     setPhase("submitting");
     try {
+      let openedIso = await openWaitRef.current;
+      if (!openedIso) {
+        const again = await adventOpenQuestion({ attemptId, dayKey, questionIndex: currentIndex });
+        if (!isApiError(again) && again.data?.openedAt) {
+          openedIso = commitClock(again.data.openedAt, again.data.serverNow);
+          if (openedIso) openWaitRef.current = Promise.resolve(openedIso);
+        }
+      }
+      if (!openedIso) {
+        setSubmitError("Pitanje se nije otvorilo. Pokušaj ponovno.");
+        setPhase("playing");
+        return;
+      }
+      questionStartedAtIso.current = openedIso;
+      const elapsed = Date.now() - Date.parse(openedIso);
+      if (!timedOut && Number.isFinite(elapsed) && elapsed < ADVENT_MIN_DURATION_MS + 80) {
+        await new Promise((resolve) => window.setTimeout(resolve, ADVENT_MIN_DURATION_MS + 80 - elapsed));
+      }
       const res = await adventSubmitAnswer({
         attemptId,
         dayKey,
         questionIndex: currentIndex,
         selectedAnswer: payload,
-        questionStartedAt: questionStartedAtIso.current,
+        questionStartedAt: openedIso,
         timedOut,
       });
       if (isApiError(res) || !res.data) {
+        if (!res.success && res.code === "TOO_EARLY") {
+          setPhase("playing");
+          return;
+        }
         setSubmitError(res.success ? "Odgovor nije spremljen. Pokušaj ponovo." : res.message);
         setPhase(isChoice ? "playing" : "confirm");
         return;
@@ -478,17 +516,13 @@ const AdventQuiz = () => {
                   bonus={bonusApart && Boolean(currentQuestion.bonus)}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  {phase === "playing" && !questionArmed ? (
-                    <p className="text-xs font-semibold advent-text-muted">Pripremam pitanje…</p>
-                  ) : (
-                    <AdventQuizLiveTimer
-                      active={timerActive && questionArmed}
-                      startedAtMs={questionStartedAtMs}
-                      timeLimitSec={timeLimitSec}
-                      mode={timerMode}
-                      onExpire={expireQuizQuestion}
-                    />
-                  )}
+                  <AdventQuizLiveTimer
+                    active={timerActive}
+                    startedAtMs={questionStartedAtMs}
+                    timeLimitSec={timeLimitSec}
+                    mode={timerMode}
+                    onExpire={expireQuizQuestion}
+                  />
                 </div>
 
                 <AnimatePresence mode="wait">
@@ -509,7 +543,7 @@ const AdventQuiz = () => {
                         separateBonus={bonusApart}
                         selectedId={selectedId}
                         answerText={answerText}
-                        disabled={phase !== "playing" || !questionArmed}
+                        disabled={phase !== "playing"}
                         onSelect={(id) => {
                           setSelectedId(id);
                           void submitConfirmed(false, id);

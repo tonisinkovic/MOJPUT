@@ -413,6 +413,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
 
       const details = await getDayAttemptDetails(db, attemptId);
       const answered = (details?.answers || []).map(mapAnswerRow);
+      const openedMs = await getQuestionOpenedAtMs(db, attemptId, answered.length);
+      const pendingQuestionOpened = Number.isFinite(openedMs);
 
       return res.json({
         success: true,
@@ -424,7 +426,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           answered,
           completed: false,
           totalQuestions: questionCount,
-          pendingQuestionOpened: Number.isFinite(await getQuestionOpenedAtMs(db, attemptId, answered.length)),
+          pendingQuestionOpened,
+          questionOpenedAt: pendingQuestionOpened ? new Date(openedMs).toISOString() : null,
           serverNow: new Date().toISOString(),
         },
       });

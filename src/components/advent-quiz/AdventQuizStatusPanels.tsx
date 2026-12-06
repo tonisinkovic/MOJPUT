@@ -11,12 +11,7 @@ export function AdventQuizLoading() {
         className="h-6 w-6 animate-spin text-[hsl(var(--advent-gold))]"
         aria-hidden
       />
-      <p className="text-sm font-bold advent-text-muted">
-        Učitavam današnji kviz…
-      </p>
-      <p className="max-w-xs text-xs font-medium advent-text-muted">
-        Ako se poslužitelj budi, pričekaj još malo.
-      </p>
+      <p className="text-sm font-bold advent-text-muted">Učitavam današnji kviz…</p>
     </div>
   );
 }

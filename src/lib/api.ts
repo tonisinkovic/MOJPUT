@@ -17,8 +17,8 @@ export type ApiErr = { success: false; message: string; code?: string };
 export type ApiResponse<T> = ApiOk<T> | ApiErr;
 
 const API_FETCH_TIMEOUT_MS = 22_000;
-/** Render free tier često se budi 30–60 s. Prvi pokušaj ostaje kraći, drugi čeka buđenje. */
-const API_WAKE_TIMEOUT_MS = 60_000;
+/** Jedan pokušaj pokriva buđenje Rendera. Drugi zahtjev nakon prekida samo produži čekanje. */
+const API_WAKE_TIMEOUT_MS = 45_000;
 const API_HEALTH_TIMEOUT_MS = API_WAKE_TIMEOUT_MS;
 const API_SESSION_CHECK_TIMEOUT_MS = 8_000;
 
@@ -171,41 +171,46 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = API_
   }
 }
 
-/** Ako prvi poziv istekne jer se Render budi, pričeka još jednom. U devu nema drugog pokušaja. */
+/** U produkciji jedan duži rok. Brz odgovor i dalje stigne odmah; nema drugog kruga koji zatrpa server. */
 async function fetchApi(url: string, init: RequestInit, timeoutMs = API_FETCH_TIMEOUT_MS): Promise<Response> {
-  const firstMs = timeoutMs ?? API_FETCH_TIMEOUT_MS;
-  try {
-    return await fetchWithTimeout(url, init, firstMs);
-  } catch (err) {
-    if (import.meta.env.DEV || !isAbortError(err) || firstMs >= API_WAKE_TIMEOUT_MS) throw err;
-    return fetchWithTimeout(url, init, API_WAKE_TIMEOUT_MS);
-  }
+  const requested = timeoutMs ?? API_FETCH_TIMEOUT_MS;
+  const waitMs = import.meta.env.DEV ? requested : Math.max(requested, API_WAKE_TIMEOUT_MS);
+  return fetchWithTimeout(url, init, waitMs);
 }
 
 function networkErrorMessage(err: unknown): string {
   if (isAbortError(err)) {
-    return (
-      "API ne odgovara na vrijeme. Server na Renderu možda „spava” — pričekaj minutu i pokušaj ponovno. " +
-      "Ako se ponavlja, provjeri je li backend pokrenut na mojput.onrender.com."
-    );
+    return "API ne odgovara na vrijeme. Pričekaj trenutak i pokušaj ponovno.";
   }
   return "Server nije dostupan. Provjeri je li API pokrenut (mojput.onrender.com).";
 }
 
+const inflightGet = new Map<string, Promise<ApiResponse<unknown>>>();
+
 export async function apiGet<T>(url: string, options?: { timeoutMs?: number }): Promise<ApiResponse<T>> {
+  const existing = inflightGet.get(url);
+  if (existing) return existing as Promise<ApiResponse<T>>;
+  const request = (async (): Promise<ApiResponse<T>> => {
+    try {
+      const res = await fetchApi(
+        `${API_BASE_URL}${url}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: withAuthHeaders({ Accept: "application/json" }, url),
+        },
+        options?.timeoutMs,
+      );
+      return parseJson<T>(res, url);
+    } catch (err) {
+      return { success: false, message: networkErrorMessage(err), code: "NETWORK_ERROR" };
+    }
+  })();
+  inflightGet.set(url, request);
   try {
-    const res = await fetchApi(
-      `${API_BASE_URL}${url}`,
-      {
-        method: "GET",
-        credentials: "include",
-        headers: withAuthHeaders({ Accept: "application/json" }, url),
-      },
-      options?.timeoutMs,
-    );
-    return parseJson<T>(res, url);
-  } catch (err) {
-    return { success: false, message: networkErrorMessage(err), code: "NETWORK_ERROR" };
+    return await request;
+  } finally {
+    if (inflightGet.get(url) === request) inflightGet.delete(url);
   }
 }
 

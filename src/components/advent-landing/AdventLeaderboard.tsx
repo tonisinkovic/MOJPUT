@@ -224,7 +224,6 @@ export function AdventLeaderboard({
               <Loader2 className="h-5 w-5 animate-spin text-[hsl(var(--advent-gold))]" aria-hidden />
               <span>
                 Učitavam ljestvicu…
-                <span className="mt-1 block text-xs font-medium">Ako se ovo otegne, poslužitelj se budi.</span>
               </span>
             </div>
           ) : null}

@@ -35,6 +35,7 @@ export type AdventStartPayload = {
   completed: boolean;
   totalQuestions: number;
   pendingQuestionOpened?: boolean;
+  questionOpenedAt?: string | null;
   serverNow: string;
 };
 
