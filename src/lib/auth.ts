@@ -6,7 +6,6 @@ import {
   setStoredLastLoginEmail,
   type ApiResponse,
 } from "@/lib/api";
-import { claimAdventReferralAfterAuth } from "@/lib/adventLeagueReferral";
 
 export const AUTH_CHANGED = "mojput-auth-changed";
 
@@ -138,11 +137,12 @@ export async function authRegister(params: {
 
 /** `rememberAccountEmail` — nakon odjave ostaje predispunjen email na /prijava (bez lozinke). */
 export async function authLogout(rememberAccountEmail?: string | null): Promise<ApiResponse<unknown>> {
-  const res = await apiPost<unknown>("/api/auth/logout", {});
+  // Odmah makni Bearer — ne čekaj spor API, da UI ne ostane na starom računu.
   setStoredAuthToken(null);
   const em = String(rememberAccountEmail || "").trim().toLowerCase();
   if (em) setStoredLastLoginEmail(em);
-  if (res.success) notifyAuthChanged();
+  notifyAuthChanged();
+  const res = await apiPost<unknown>("/api/auth/logout", {});
   return res;
 }
 

@@ -74,43 +74,6 @@ const Prijava = () => {
   useEffect(() => {
     warmupApiHealth(true);
     let alive = true;
-    const verifiedFlag = searchParams.get("verified");
-    const verifyErr = searchParams.get("verify_error");
-    const pwdResetOk = searchParams.get("reset") === "ok";
-    const prefEmail = searchParams.get("email");
-
-    if (prefEmail) {
-      setLoginData((prev) => (prev.email ? prev : { ...prev, email: prefEmail }));
-      const next = new URLSearchParams(searchParams);
-      next.delete("email");
-      setSearchParams(next, { replace: true });
-    }
-
-    if (verifiedFlag === "1") {
-      setEmailVerifyUi({
-        kind: "success",
-        message: "Račun je potvrđen. Možeš se prijaviti s emailom i lozinkom.",
-      });
-      setSearchParams({}, { replace: true });
-    } else if (verifyErr === "expired") {
-      setEmailVerifyUi({
-        kind: "error",
-        message: "Kod za potvrdu je istekao. Registriraj se ponovno ili zatraži novi kod na stranici za potvrdu.",
-      });
-      setSearchParams({}, { replace: true });
-    } else if (verifyErr === "invalid" || verifyErr === "missing") {
-      setEmailVerifyUi({
-        kind: "error",
-        message: "Potvrda više nije linkom. Otvori stranicu za potvrdu i upiši email te kod iz pisma.",
-      });
-      setSearchParams({}, { replace: true });
-    }
-
-    if (pwdResetOk) {
-      setInfo("Lozinka je promijenjena. Prijavi se s novom lozinkom.");
-      setSearchParams({}, { replace: true });
-    }
-
     authMe()
       .then((res) => {
         if (!alive) return;
@@ -125,6 +88,46 @@ const Prijava = () => {
     return () => {
       alive = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const verifiedFlag = searchParams.get("verified");
+    const verifyErr = searchParams.get("verify_error");
+    const pwdResetOk = searchParams.get("reset") === "ok";
+    const prefEmail = searchParams.get("email");
+    if (!verifiedFlag && !verifyErr && !pwdResetOk && !prefEmail) return;
+
+    if (prefEmail) {
+      setLoginData((prev) => (prev.email ? prev : { ...prev, email: prefEmail }));
+    }
+
+    if (verifiedFlag === "1") {
+      setEmailVerifyUi({
+        kind: "success",
+        message: "Račun je potvrđen. Možeš se prijaviti s emailom i lozinkom.",
+      });
+    } else if (verifyErr === "expired") {
+      setEmailVerifyUi({
+        kind: "error",
+        message: "Kod za potvrdu je istekao. Registriraj se ponovno ili zatraži novi kod na stranici za potvrdu.",
+      });
+    } else if (verifyErr === "invalid" || verifyErr === "missing") {
+      setEmailVerifyUi({
+        kind: "error",
+        message: "Potvrda više nije linkom. Otvori stranicu za potvrdu i upiši email te kod iz pisma.",
+      });
+    }
+
+    if (pwdResetOk) {
+      setInfo("Lozinka je promijenjena. Prijavi se s novom lozinkom.");
+    }
+
+    const next = new URLSearchParams(searchParams);
+    next.delete("email");
+    next.delete("verified");
+    next.delete("verify_error");
+    next.delete("reset");
+    setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
   const handleLoginChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -466,7 +469,6 @@ const Prijava = () => {
                 <GoogleSignInButton
                   disabled={googleSubmitting || loginSubmitting}
                   busy={googleSubmitting}
-                  autoSelect
                   onCredential={handleGoogleCredential}
                   onError={setLoginError}
                 />

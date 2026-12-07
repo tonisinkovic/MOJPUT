@@ -104,30 +104,28 @@ const Navbar = () => {
 
   useEffect(() => {
     let alive = true;
-    authMe().then((res) => {
-      if (!alive) return;
-      setUser(userFromAuthMe(res));
-    });
+    let lastFetchAt = 0;
+    const refresh = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastFetchAt < 8_000) return;
+      lastFetchAt = now;
+      authMe().then((res) => {
+        if (!alive) return;
+        setUser(userFromAuthMe(res));
+      });
+    };
+    refresh(true);
+    const onVis = () => {
+      if (document.visibilityState === "visible") refresh(false);
+    };
+    const onAuth = () => refresh(true);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("mojput-auth-changed", onAuth);
     return () => {
       alive = false;
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("mojput-auth-changed", onAuth);
     };
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState !== "visible") return;
-      authMe().then((res) => setUser(userFromAuthMe(res)));
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
-
-  useEffect(() => {
-    const sync = () => {
-      authMe().then((res) => setUser(userFromAuthMe(res)));
-    };
-    window.addEventListener("mojput-auth-changed", sync);
-    return () => window.removeEventListener("mojput-auth-changed", sync);
   }, []);
 
   const handleLogout = async () => {

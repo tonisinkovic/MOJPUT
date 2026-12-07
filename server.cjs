@@ -559,13 +559,18 @@ function signToken(payload) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: "14d" });
 }
 
-/** Cookie (httpOnly) ili Authorization: Bearer — cross-site kolačići često padnu na mobitelu; token u headeru ostaje pouzdan. */
+/**
+ * Authorization: Bearer ima prednost nad cookiejem.
+ * Inače stari mojput_token cookie (npr. drugi račun) „pobijedi” novi JWT iz localStorage
+ * i navbar/kviz prikažu krivog korisnika nakon prijave.
+ * Cookie ostaje fallback kad Bearer nije poslan (npr. stari klijent).
+ */
 function getAuthTokenFromRequest(req) {
-  const fromCookie = req.cookies?.[TOKEN_COOKIE];
-  if (fromCookie && String(fromCookie).trim()) return String(fromCookie).trim();
   const raw = String(req.get("authorization") || req.get("Authorization") || "").trim();
   const m = raw.match(/^Bearer\s+(.+)$/i);
   if (m && m[1]) return m[1].trim();
+  const fromCookie = req.cookies?.[TOKEN_COOKIE];
+  if (fromCookie && String(fromCookie).trim()) return String(fromCookie).trim();
   return null;
 }
 
@@ -612,12 +617,17 @@ function setAuthCookie(res, token, req) {
 
 function clearAuthCookie(res, req) {
   const o = authCookieOptions(req);
-  res.clearCookie(TOKEN_COOKIE, {
-    httpOnly: o.httpOnly,
-    path: o.path,
-    sameSite: o.sameSite,
-    secure: o.secure,
-  });
+  // Briši s više SameSite/Secure kombinacija — inače stari cross-site cookie ostane
+  // i nakon odjave /api/auth/me opet prijavi prethodnog korisnika.
+  const variants = [
+    { httpOnly: true, path: "/", sameSite: o.sameSite, secure: o.secure },
+    { httpOnly: true, path: "/", sameSite: "none", secure: true },
+    { httpOnly: true, path: "/", sameSite: "lax", secure: true },
+    { httpOnly: true, path: "/", sameSite: "lax", secure: false },
+  ];
+  for (const v of variants) {
+    res.clearCookie(TOKEN_COOKIE, v);
+  }
 }
 
 function authMiddleware(db) {
@@ -1857,7 +1867,7 @@ async function main() {
         const pend = await db
           .prepare("SELECT password_hash FROM pending_registrations WHERE email = ?")
           .get(cleanEmail);
-        if (pend && bcrypt.compareSync(cleanPassword, pend.password_hash)) {
+        if (pend && (await bcrypt.compare(cleanPassword, pend.password_hash))) {
           return res.status(403).json({
             success: false,
             message: "Račun još nije aktiviran. Upiši 6-znamenkasti kod s pisma na stranici za potvrdu računa.",
@@ -1880,7 +1890,7 @@ async function main() {
         });
       }
 
-      const ok = bcrypt.compareSync(cleanPassword, row.password_hash);
+      const ok = await bcrypt.compare(cleanPassword, row.password_hash);
       if (!ok) {
         if (row.google_sub) {
           return res.status(401).json({
@@ -1939,7 +1949,7 @@ async function main() {
       }
 
       if (!row) {
-        const passwordHash = bcrypt.hashSync(crypto.randomBytes(32).toString("hex"), 12);
+        const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
         const requestedName = String(req.body?.username || "").trim();
         const username = displayNameFromGoogle(requestedName || profile.name, profile.email);
         const userType = normalizeUserType(req.body?.user_type);
