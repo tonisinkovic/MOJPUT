@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import { AlertCircle, ChevronRight, Loader2, Medal, Trophy } from "lucide-react";
 import { AdventConfetti } from "@/components/advent/AdventConfetti";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,8 @@ import { trackAdventCtaClick, trackAdventLeaderboardView } from "@/lib/adventLea
 import { ADVENT_DISPLAY_NAME_CHANGED } from "@/lib/adventDisplayName";
 
 const COMPACT_LIMIT = 8;
-const PAGE_STEP = 20;
+const PAGE_STEP = 40;
+const MAX_FETCH = 100;
 
 function rankBadgeClass(rank: number) {
   if (rank === 1) return "text-[hsl(var(--advent-gold))]";
@@ -33,38 +33,6 @@ type AdventLeaderboardProps = {
   celebrate?: boolean;
 };
 
-function prefersReducedMotion() {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function AnimatedScore({ value, delay }: { value: number; delay: number }) {
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      setShown(value);
-      return;
-    }
-    let raf = 0;
-    const startAt = performance.now() + delay * 1000;
-    const duration = 1100;
-    const tick = (now: number) => {
-      if (now < startAt) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-      const t = Math.min(1, (now - startAt) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setShown(Math.round(value * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, delay]);
-
-  return <>{shown}</>;
-}
-
 export function AdventLeaderboard({
   variant = "full",
   todayKey,
@@ -79,53 +47,82 @@ export function AdventLeaderboard({
   const [error, setError] = useState<string | null>(null);
   const lastViewTracked = useRef<string | null>(null);
   const loadInFlight = useRef(false);
+  const loadedCountRef = useRef(0);
+  const loadMoreBtnRef = useRef<HTMLButtonElement | null>(null);
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
 
   const pageLimit = variant === "compact" ? COMPACT_LIMIT : PAGE_STEP;
 
-  const load = useCallback(
-    async (offset = 0, append = false, quiet = false) => {
+  const applyPayload = useCallback((payload: AdventLeaderboardPayload, mode: "replace" | "append") => {
+    setData((prev) => {
+      if (mode === "append" && prev && prev.scope === payload.scope) {
+        const seen = new Set(prev.entries.map((row) => row.userId));
+        const extra = payload.entries.filter((row) => !seen.has(row.userId));
+        const entries = [...prev.entries, ...extra];
+        loadedCountRef.current = entries.length;
+        return { ...payload, entries, offset: 0, limit: entries.length };
+      }
+      // Tihi replace nikad ne smije skratiti listu ispod onoga što je korisnik već otvorio.
+      if (mode === "replace" && prev && prev.scope === payload.scope && prev.entries.length > payload.entries.length) {
+        return prev;
+      }
+      loadedCountRef.current = payload.entries.length;
+      return payload;
+    });
+  }, []);
+
+  const fetchPage = useCallback(
+    async (opts: { offset: number; limit: number; append?: boolean; quiet?: boolean }) => {
       if (scope === "day" && !todayKey) {
         setData(null);
         setError(null);
         setLoading(false);
+        loadedCountRef.current = 0;
         return;
       }
-      if (quiet && loadInFlight.current) return;
-      if (!append && !quiet) setLoading(true);
-      else if (append) setLoadingMore(true);
-      if (!quiet) setError(null);
+      if (opts.quiet && loadInFlight.current) return;
+      if (loadInFlight.current && opts.append) return;
+
+      if (!opts.append && !opts.quiet) setLoading(true);
+      if (opts.append) setLoadingMore(true);
+      if (!opts.quiet) setError(null);
       loadInFlight.current = true;
 
+      const scrollY = opts.append ? window.scrollY : null;
       const res = await adventFetchLeaderboard({
         scope,
         dayKey: scope === "day" ? todayKey : undefined,
-        limit: pageLimit,
-        offset,
+        limit: opts.limit,
+        offset: opts.offset,
       });
 
       loadInFlight.current = false;
-      if (!append) setLoading(false);
-      else setLoadingMore(false);
+      if (!opts.append) setLoading(false);
+      if (opts.append) setLoadingMore(false);
+
+      if (scopeRef.current !== scope) return;
 
       if (isApiError(res) || !res.data) {
-        if (!quiet) {
+        if (!opts.quiet) {
           setError(res.success ? "Ljestvica nije dostupna." : res.message);
-          if (!append) setData(null);
+          if (!opts.append) {
+            setData(null);
+            loadedCountRef.current = 0;
+          }
         }
         return;
       }
 
-      setData((prev) =>
-        append && prev
-          ? {
-              ...res.data,
-              entries: [...prev.entries, ...res.data.entries],
-              offset: prev.offset,
-            }
-          : res.data,
-      );
+      applyPayload(res.data, opts.append ? "append" : "replace");
 
-      if (!append) {
+      if (opts.append && scrollY != null) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: scrollY });
+        });
+      }
+
+      if (!opts.append && !opts.quiet) {
         const viewKey = `${variant}:${scope}`;
         if (lastViewTracked.current !== viewKey) {
           lastViewTracked.current = viewKey;
@@ -133,26 +130,30 @@ export function AdventLeaderboard({
         }
       }
     },
-    [pageLimit, scope, todayKey, variant],
+    [applyPayload, scope, todayKey, variant],
   );
 
+  // Samo promjena scope/dana/varijante radi potpuni reset — ne i tihi refresh.
   useEffect(() => {
-    void load(0, false);
-    const refresh = () => {
-      if (document.visibilityState === "visible") void load(0, false, true);
+    loadedCountRef.current = 0;
+    setData(null);
+    void fetchPage({ offset: 0, limit: pageLimit, quiet: false, append: false });
+  }, [fetchPage, pageLimit]);
+
+  useEffect(() => {
+    const quietRefresh = () => {
+      if (document.visibilityState !== "visible") return;
+      const keep = Math.min(MAX_FETCH, Math.max(pageLimit, loadedCountRef.current || pageLimit));
+      void fetchPage({ offset: 0, limit: keep, quiet: true, append: false });
     };
-    const timer = window.setInterval(refresh, 15_000);
-    const onName = () => void load(0, false, true);
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(quietRefresh, 60_000);
+    const onName = () => quietRefresh();
     window.addEventListener(ADVENT_DISPLAY_NAME_CHANGED, onName);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener("focus", refresh);
       window.removeEventListener(ADVENT_DISPLAY_NAME_CHANGED, onName);
     };
-  }, [load]);
+  }, [fetchPage, pageLimit]);
 
   const title = scope === "season" ? "Ukupna ljestvica" : "Dnevna ljestvica";
 
@@ -199,7 +200,7 @@ export function AdventLeaderboard({
         </div>
 
         <div className="p-4 sm:p-5">
-          {data?.self ? (
+          {data?.self && data.scope === scope ? (
             <div className="advent-glass-gold mb-4 rounded-xl px-3 py-3 sm:px-4">
               <p className="text-[10px] font-extrabold uppercase tracking-wide text-[hsl(var(--advent-gold))]">Tvoj rezultat</p>
               <p className="advent-text-ivory mt-1 text-sm font-bold">{data.self.username}</p>
@@ -219,20 +220,24 @@ export function AdventLeaderboard({
             </div>
           ) : null}
 
-          {loading ? (
+          {loading && !data ? (
             <div className="flex min-h-[140px] items-center justify-center gap-2 text-sm font-semibold text-[hsl(var(--advent-frost)/0.5)]">
               <Loader2 className="h-5 w-5 animate-spin text-[hsl(var(--advent-gold))]" aria-hidden />
-              <span>
-                Učitavam ljestvicu…
-              </span>
+              <span>Učitavam ljestvicu…</span>
             </div>
           ) : null}
 
-          {!loading && error ? (
+          {!loading && error && !data ? (
             <div className="advent-glass-frost flex flex-col items-center gap-2 rounded-xl px-4 py-6 text-center">
               <AlertCircle className="h-8 w-8 text-[hsl(var(--advent-cranberry))]" aria-hidden />
               <p className="text-sm font-semibold text-[hsl(var(--advent-frost)/0.5)]">{error}</p>
-              <Button type="button" size="sm" variant="outline" className="advent-btn-ghost font-bold" onClick={() => void load(0)}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="advent-btn-ghost font-bold"
+                onClick={() => void fetchPage({ offset: 0, limit: pageLimit })}
+              >
                 Pokušaj ponovo
               </Button>
             </div>
@@ -244,55 +249,34 @@ export function AdventLeaderboard({
             </p>
           ) : null}
 
-          {!loading && !error && data && data.entries.length === 0 ? (
+          {!loading && !error && data && data.scope === scope && data.entries.length === 0 ? (
             <p className="advent-glass-frost rounded-xl py-8 text-center text-sm font-medium text-[hsl(var(--advent-frost)/0.5)]">
               Još nema završenih kvizova za prikaz. Budi prvi/a na ljestvici!
             </p>
           ) : null}
 
-          {!loading && !error && data && data.entries.length > 0 ? (
+          {data && data.scope === scope && data.entries.length > 0 ? (
             <>
               <AdventConfetti trigger={celebrate} />
-              <ol className="space-y-2" aria-label="Ljestvica">
-                {data.entries.map((row, index) => {
-                  const delay = Math.min(index, 14) * 0.07;
-                  const reduce = prefersReducedMotion();
-                  return (
-                  <motion.li
-                    key={`${row.rank}-${row.username}-${row.totalScore}`}
-                    initial={reduce ? false : { opacity: 0, y: 18, scale: 0.96 }}
-                    animate={
-                      row.isYou && !reduce
-                        ? {
-                            opacity: 1,
-                            y: 0,
-                            scale: [1, 1.035, 1],
-                            boxShadow: [
-                              "0 0 0 hsl(43 96% 56% / 0)",
-                              "0 0 28px hsl(43 96% 56% / 0.55)",
-                              "0 0 14px hsl(43 96% 56% / 0.28)",
-                            ],
-                          }
-                        : { opacity: 1, y: 0, scale: 1 }
-                    }
-                    transition={{ delay, type: "spring", stiffness: 420, damping: 28 }}
+              <ol className="space-y-2" aria-label="Ljestvica" style={{ overflowAnchor: "none" }}>
+                {data.entries.map((row, index) => (
+                  <li
+                    key={row.userId}
+                    style={index === data.entries.length - 1 ? { overflowAnchor: "auto" } : undefined}
                     className={cn(
                       "flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 sm:px-4",
                       row.isYou ? "advent-row-self ring-2 ring-[hsl(var(--advent-gold)/0.7)]" : "advent-glass-frost",
                     )}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-                      <motion.span
+                      <span
                         className={cn(
                           "flex w-7 shrink-0 items-center justify-center font-mono text-sm font-extrabold tabular-nums",
                           rankBadgeClass(row.rank),
                         )}
-                        initial={reduce || row.rank > 3 ? false : { rotate: -18, scale: 0.6 }}
-                        animate={{ rotate: 0, scale: 1 }}
-                        transition={{ delay: delay + 0.05, type: "spring", stiffness: 500, damping: 16 }}
                       >
                         {row.rank <= 3 ? <Medal className="h-4 w-4" aria-hidden /> : row.rank}
-                      </motion.span>
+                      </span>
                       <span className="advent-text-ivory truncate text-sm font-bold">
                         {row.username}
                         {row.isYou ? (
@@ -301,25 +285,29 @@ export function AdventLeaderboard({
                       </span>
                     </div>
                     <div className="shrink-0 text-right">
-                      <p className="advent-text-ivory font-mono text-sm font-extrabold tabular-nums">
-                        <AnimatedScore value={row.totalScore} delay={delay + 0.12} />
-                      </p>
+                      <p className="advent-text-ivory font-mono text-sm font-extrabold tabular-nums">{row.totalScore}</p>
                       {scope === "season" && row.daysPlayed != null ? (
                         <p className="text-[10px] font-semibold text-[hsl(var(--advent-frost)/0.5)]">{row.daysPlayed} dana</p>
                       ) : null}
                     </div>
-                  </motion.li>
-                  );
-                })}
+                  </li>
+                ))}
               </ol>
 
               {variant === "full" && hasMoreLeaderboardPage(data) ? (
                 <Button
+                  ref={loadMoreBtnRef}
                   type="button"
                   variant="outline"
                   className="advent-btn-ghost mt-4 w-full font-bold"
                   disabled={loadingMore}
-                  onClick={() => void load(data.entries.length, true)}
+                  onClick={() =>
+                    void fetchPage({
+                      offset: data.entries.length,
+                      limit: pageLimit,
+                      append: true,
+                    })
+                  }
                 >
                   {loadingMore ? (
                     <>

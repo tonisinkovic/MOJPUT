@@ -322,12 +322,10 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         if (!dayKey || !isDayKeyInSeason(dayKey)) {
           return apiFail(res, 400, "Nedostaje ili je nevaljan dayKey za dnevnu ljestvicu.");
         }
-        const page = await getAdventDailyLeaderboard(db, dayKey, limit, offset);
-        let self = null;
-        if (viewerId) {
-          const standing = await getAdventDailyStandingForUser(db, viewerId, dayKey);
-          if (standing) self = { ...standing, isYou: true };
-        }
+        const [page, standing] = await Promise.all([
+          getAdventDailyLeaderboard(db, dayKey, limit, offset),
+          viewerId ? getAdventDailyStandingForUser(db, viewerId, dayKey) : Promise.resolve(null),
+        ]);
         return res.json({
           success: true,
           data: {
@@ -337,7 +335,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
             total: page.total,
             limit: page.limit,
             offset: page.offset,
-            self,
+            self: standing ? { ...standing, isYou: true } : null,
           },
         });
       }
@@ -346,12 +344,10 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         return apiFail(res, 400, "scope mora biti 'season' ili 'day'.");
       }
 
-      const page = await getAdventSeasonLeaderboard(db, limit, offset);
-      let self = null;
-      if (viewerId) {
-        const standing = await getAdventSeasonStandingForUser(db, viewerId);
-        if (standing) self = { ...standing, isYou: true };
-      }
+      const [page, standing] = await Promise.all([
+        getAdventSeasonLeaderboard(db, limit, offset),
+        viewerId ? getAdventSeasonStandingForUser(db, viewerId) : Promise.resolve(null),
+      ]);
 
       return res.json({
         success: true,
@@ -361,7 +357,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           total: page.total,
           limit: page.limit,
           offset: page.offset,
-          self,
+          self: standing ? { ...standing, isYou: true } : null,
         },
       });
     } catch (err) {

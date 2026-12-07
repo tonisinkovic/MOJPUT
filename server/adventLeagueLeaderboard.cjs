@@ -1,7 +1,7 @@
 "use strict";
 
 const DEFAULT_LIMIT = 20;
-const MAX_LIMIT = 50;
+const MAX_LIMIT = 100;
 
 function clampPaging(limit, offset) {
   const lim = Math.min(MAX_LIMIT, Math.max(1, Number(limit) || DEFAULT_LIMIT));
@@ -26,17 +26,17 @@ const SEASON_TO = "9999-12-31";
 const WEEKS = require("../src/data/advent-league/weeks.json");
 
 function rangeStandingsSql() {
+  // Samo igrači s barem jednim završenim danom — bez LEFT JOIN preko cijele users tablice.
   return `
   SELECT
     u.id AS id,
     u.username,
-    COALESCE(SUM(CASE WHEN a.completed THEN a.total_score ELSE 0 END), 0) AS total_score,
-    COALESCE(SUM(CASE WHEN a.completed THEN 1 ELSE 0 END), 0) AS days_played,
-    MAX(CASE WHEN a.completed THEN a.submitted_at END) AS last_submit
-  FROM users u
-  LEFT JOIN advent_day_attempts a
-    ON a.user_id = u.id AND a.day_key >= ? AND a.day_key <= ?
-  WHERE ${PLAYER_FILTER}
+    SUM(a.total_score) AS total_score,
+    COUNT(*) AS days_played,
+    MAX(a.submitted_at) AS last_submit
+  FROM advent_day_attempts a
+  INNER JOIN users u ON u.id = a.user_id
+  WHERE a.completed AND a.day_key >= ? AND a.day_key <= ? AND ${PLAYER_FILTER}
   GROUP BY u.id, u.username
   `;
 }
@@ -83,11 +83,16 @@ async function getAdventRangeLeaderboard(db, fromKey, toKey, limit, offset) {
     .prepare(
       `
     SELECT COUNT(*) AS c
-    FROM users u
-    WHERE ${PLAYER_FILTER}
+    FROM (
+      SELECT u.id
+      FROM advent_day_attempts a
+      INNER JOIN users u ON u.id = a.user_id
+      WHERE a.completed AND a.day_key >= ? AND a.day_key <= ? AND ${PLAYER_FILTER}
+      GROUP BY u.id
+    ) players
   `,
     )
-    .get();
+    .get(fromKey, toKey);
 
   const entries = rows.map((row, i) => ({
     rank: off + i + 1,
