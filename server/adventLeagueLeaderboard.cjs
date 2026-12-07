@@ -26,17 +26,18 @@ const SEASON_TO = "9999-12-31";
 const WEEKS = require("../src/data/advent-league/weeks.json");
 
 function rangeStandingsSql() {
-  // Samo igrači s barem jednim završenim danom — bez LEFT JOIN preko cijele users tablice.
+  // Svi računi na ljestvici (uključujući 0 bodova) — kao ranije ~svi sudionici.
   return `
   SELECT
     u.id AS id,
     u.username,
-    SUM(a.total_score) AS total_score,
-    COUNT(*) AS days_played,
-    MAX(a.submitted_at) AS last_submit
-  FROM advent_day_attempts a
-  INNER JOIN users u ON u.id = a.user_id
-  WHERE a.completed AND a.day_key >= ? AND a.day_key <= ? AND ${PLAYER_FILTER}
+    COALESCE(SUM(CASE WHEN a.completed THEN a.total_score ELSE 0 END), 0) AS total_score,
+    COALESCE(SUM(CASE WHEN a.completed THEN 1 ELSE 0 END), 0) AS days_played,
+    MAX(CASE WHEN a.completed THEN a.submitted_at END) AS last_submit
+  FROM users u
+  LEFT JOIN advent_day_attempts a
+    ON a.user_id = u.id AND a.day_key >= ? AND a.day_key <= ?
+  WHERE ${PLAYER_FILTER}
   GROUP BY u.id, u.username
   `;
 }
@@ -83,16 +84,11 @@ async function getAdventRangeLeaderboard(db, fromKey, toKey, limit, offset) {
     .prepare(
       `
     SELECT COUNT(*) AS c
-    FROM (
-      SELECT u.id
-      FROM advent_day_attempts a
-      INNER JOIN users u ON u.id = a.user_id
-      WHERE a.completed AND a.day_key >= ? AND a.day_key <= ? AND ${PLAYER_FILTER}
-      GROUP BY u.id
-    ) players
+    FROM users u
+    WHERE ${PLAYER_FILTER}
   `,
     )
-    .get(fromKey, toKey);
+    .get();
 
   const entries = rows.map((row, i) => ({
     rank: off + i + 1,

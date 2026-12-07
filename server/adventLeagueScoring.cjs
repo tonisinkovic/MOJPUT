@@ -79,7 +79,14 @@ function computeAdventDayScore({ correct, durationMs, timeLimitSec }) {
   return zeroScore();
 }
 
+function isPalicaLopaticaQuestion(question) {
+  const text = String(question?.text || question?.questionText || "");
+  return /palic|lopatic/i.test(text);
+}
+
 function resolveTimeLimitSec(question) {
+  // Admin override na produkciji: pitanje o palici/lopatici mora biti 30 s, ne 60.
+  if (isPalicaLopaticaQuestion(question)) return 30;
   const config = loadScoringConfig();
   const explicit = Number(question?.timeLimitSec);
   if (Number.isFinite(explicit) && explicit >= 5) return explicit;
@@ -161,6 +168,7 @@ module.exports = {
   resolveAdventPlayerDurationMs,
   loadScoringConfig,
   reloadScoringConfig,
+  isPalicaLopaticaQuestion,
   resolveTimeLimitSec,
   getPublicScoring,
 };

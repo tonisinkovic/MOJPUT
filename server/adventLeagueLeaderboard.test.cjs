@@ -122,11 +122,14 @@ describe("adventLeagueLeaderboard", () => {
 
   it("season leaderboard — sort by total score", async () => {
     const page = await getAdventSeasonLeaderboard(ctx.db, 10, 0);
-    assert.equal(page.total, 3);
+    assert.equal(page.total, 4);
     assert.equal(page.entries[0].username, "ana");
     assert.equal(page.entries[0].totalScore, 900);
     assert.equal(page.entries[0].daysPlayed, 2);
-    assert.ok(!page.entries.some((entry) => entry.username === "petar"));
+    const petar = page.entries.find((entry) => entry.username === "petar");
+    assert.equal(petar.totalScore, 0);
+    assert.equal(petar.daysPlayed, 0);
+    assert.equal(petar.rank, 4);
     assert.ok(!page.entries.some((entry) => entry.username.startsWith("uklonjeni-primjer-")));
   });
 
@@ -168,6 +171,9 @@ describe("adventLeagueLeaderboard", () => {
     assert.equal(ana.totalScore, 900);
     assert.equal(ana.ahead, null);
     const petar = await getAdventSeasonStandingForUser(ctx.db, ctx.ids.petar);
-    assert.equal(petar, null);
+    assert.equal(petar.rank, 4);
+    assert.equal(petar.totalScore, 0);
+    assert.equal(petar.ahead.username, "marko");
+    assert.equal(petar.ahead.gap, 900);
   });
 });

@@ -1391,6 +1391,9 @@ async function main() {
     if (hydrated?.applied) {
       console.log(`[advent] Učitano ${hydrated.applied} admin dana iz baze.`);
     }
+    if (hydrated?.fixed) {
+      console.log(`[advent] Ispravljen timeLimitSec na 30 s za ${hydrated.fixed} dana (palica/lopatica).`);
+    }
   } catch (err) {
     console.warn("[advent] hydrateAdventDaysFromDb:", err?.message || err);
   }
