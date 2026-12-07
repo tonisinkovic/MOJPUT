@@ -35,7 +35,9 @@ async function validateDayAttemptAccess(db, userId, dayKey) {
 async function getAttemptForUser(db, attemptId, userId) {
   const row = await qGet(
     db,
-    "SELECT id, user_id, day_key, completed, questions_answered FROM advent_day_attempts WHERE id = ?",
+    `SELECT id, user_id, day_key, completed, questions_answered, questions_correct,
+            total_score, total_duration_ms, started_at
+     FROM advent_day_attempts WHERE id = ?`,
     attemptId,
   );
   if (!row || Number(row.user_id) !== Number(userId)) return null;
@@ -43,6 +45,9 @@ async function getAttemptForUser(db, attemptId, userId) {
     ...row,
     completed: Boolean(row.completed),
     questions_answered: Number(row.questions_answered) || 0,
+    questions_correct: Number(row.questions_correct) || 0,
+    total_score: Number(row.total_score) || 0,
+    total_duration_ms: Number(row.total_duration_ms) || 0,
   };
 }
 
@@ -83,10 +88,15 @@ async function getOrCreateDayAttempt(db, userId, dayKey) {
 }
 
 /** Server-side sidro za mjerenje trajanja odgovora (pitanje 0 = početak pokušaja, inače prethodni answered_at). */
-async function getQuestionTimingAnchorMs(db, attemptId, questionIndex) {
-  const attempt = await qGet(db, "SELECT started_at FROM advent_day_attempts WHERE id = ?", attemptId);
-  if (!attempt?.started_at) return NaN;
-  const attemptMs = Date.parse(attempt.started_at);
+async function getQuestionTimingAnchorMs(db, attemptId, questionIndex, attemptRow = null) {
+  let attemptMs = NaN;
+  if (attemptRow?.started_at) {
+    attemptMs = Date.parse(attemptRow.started_at);
+  } else {
+    const attempt = await qGet(db, "SELECT started_at FROM advent_day_attempts WHERE id = ?", attemptId);
+    attemptMs = Date.parse(attempt?.started_at || "");
+  }
+  if (!Number.isFinite(attemptMs)) return NaN;
   if (!Number.isInteger(questionIndex) || questionIndex < 0) return NaN;
   if (questionIndex === 0) return attemptMs;
   const prev = await qGet(
@@ -106,20 +116,6 @@ async function saveQuestionAnswer(db, params) {
   }
 
   const { attemptId, userId, dayKey, questionIndex, selectedAnswer, isCorrect, score, durationMs } = params;
-
-  const existing = await qGet(
-    db,
-    "SELECT id FROM advent_question_answers WHERE attempt_id = ? AND question_index = ?",
-    attemptId,
-    questionIndex,
-  );
-
-  if (existing) {
-    const err = new Error(`Question ${questionIndex} already answered for this attempt.`);
-    err.code = "DUPLICATE_ANSWER";
-    throw err;
-  }
-
   const answeredAt = new Date().toISOString();
 
   let info;
@@ -150,7 +146,78 @@ async function saveQuestionAnswer(db, params) {
     throw err;
   }
 
-  return { id: extractInsertId(info), isCorrect, score };
+  return { id: extractInsertId(info), isCorrect, score, answeredAt };
+}
+
+/** Spremi odgovor i odmah nabumpaj napredak pokušaja — bez dodatnog agregatnog SELECT-a. */
+async function saveQuestionAnswerAndProgress(db, params) {
+  const {
+    attemptId,
+    userId,
+    dayKey,
+    questionIndex,
+    selectedAnswer,
+    isCorrect,
+    score,
+    durationMs,
+    prevAnswered = 0,
+    prevCorrect = 0,
+    prevTotalScore = 0,
+    prevTotalDuration = 0,
+  } = params || {};
+
+  if (Number(prevAnswered) !== Number(questionIndex)) {
+    const err = new Error("Odgovori na pitanja redom.");
+    err.code = "OUT_OF_ORDER";
+    throw err;
+  }
+
+  await saveQuestionAnswer(db, {
+    attemptId,
+    userId,
+    dayKey,
+    questionIndex,
+    selectedAnswer,
+    isCorrect,
+    score,
+    durationMs,
+  });
+
+  const answered = Number(prevAnswered) + 1;
+  const correct = Number(prevCorrect) + (isCorrect ? 1 : 0);
+  const totalScore = Number(prevTotalScore) + (Number(score) || 0);
+  const totalDuration = Number(prevTotalDuration) + (Number(durationMs) || 0);
+
+  const bump = await qRun(
+    db,
+    `
+    UPDATE advent_day_attempts
+    SET
+      questions_answered = ?,
+      questions_correct = ?,
+      total_score = ?,
+      total_duration_ms = ?
+    WHERE id = ? AND questions_answered = ? AND NOT completed
+  `,
+    answered,
+    correct,
+    totalScore,
+    totalDuration,
+    attemptId,
+    questionIndex,
+  );
+
+  if (bump && bump.changes != null && bump.changes === 0) {
+    // Rijetka utrka: odgovor je spremljen, napredak već pomaknut.
+    return updateDayAttemptProgress(db, attemptId);
+  }
+
+  return {
+    answered,
+    correct,
+    totalScore,
+    totalDuration,
+  };
 }
 
 async function getQuestionAnswerRow(db, attemptId, questionIndex) {
@@ -402,6 +469,7 @@ module.exports = {
   getQuestionTimingAnchorMs,
   isUniqueConstraintError,
   saveQuestionAnswer,
+  saveQuestionAnswerAndProgress,
   getQuestionAnswerRow,
   applyAcceptedSuggestion,
   updateDayAttemptProgress,

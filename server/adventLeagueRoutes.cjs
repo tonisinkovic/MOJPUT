@@ -17,6 +17,7 @@ const {
   getOrCreateDayAttempt,
   getQuestionTimingAnchorMs,
   saveQuestionAnswer,
+  saveQuestionAnswerAndProgress,
   updateDayAttemptProgress,
   reopenDayAttempt,
   completeDayAttempt,
@@ -449,12 +450,18 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!attemptId || !dayKey || !Number.isInteger(questionIndex)) {
         return apiFail(res, 400, "Nedostaju podaci pitanja.");
       }
-      const openDay = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
-      if (!openDay) return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
+      if (dayKey !== todayKey) {
+        const openDay = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
+        if (!openDay) return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
+      } else if (!isDayKeyQuizDay(dayKey)) {
+        return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
+      }
       const questionCount = questionTotalForDay(dayKey);
       if (!questionCount || questionIndex < 0 || questionIndex >= questionCount) {
         return apiFail(res, 400, "Nevaljan indeks pitanja.");
       }
+      const question = getFullQuestion(dayKey, questionIndex);
+      if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
       const attempt = await getAttemptForUser(db, attemptId, req.user.id);
       if (!attempt) return apiFail(res, 403, "Pokušaj nije pronađen.");
       if (attempt.day_key !== dayKey) return apiFail(res, 400, "Dan ne odgovara pokušaju.");
@@ -462,8 +469,6 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (questionIndex !== attempt.questions_answered) {
         return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
       }
-      const question = getFullQuestion(dayKey, questionIndex);
-      if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
       let openedAt;
       try {
         openedAt = await openAdventQuestion(db, attemptId, questionIndex);
@@ -504,8 +509,13 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!attemptId || !dayKey || !Number.isInteger(questionIndex)) {
         return apiFail(res, 400, "Nedostaju podaci odgovora.");
       }
-      const openAnswer = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
-      if (!openAnswer) {
+      // Današnji dan: bez DB catch-up upita. Ostali dani: referral nadoknada.
+      if (dayKey !== todayKey) {
+        const openAnswer = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
+        if (!openAnswer) {
+          return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
+        }
+      } else if (!isDayKeyQuizDay(dayKey)) {
         return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
       }
       if (!localFirst && dayKey === todayKey && !devTodayOverrideActive() && !isQuizDayUnlockedNow(dayKey)) {
@@ -516,7 +526,13 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         return apiFail(res, 400, "Nevaljan indeks pitanja.");
       }
 
-      const attempt = await getAttemptForUser(db, attemptId, req.user.id);
+      const question = getFullQuestion(dayKey, questionIndex);
+      if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
+
+      const [attempt, openedMs] = await Promise.all([
+        getAttemptForUser(db, attemptId, req.user.id),
+        getQuestionOpenedAtMs(db, attemptId, questionIndex),
+      ]);
       if (!attempt) return apiFail(res, 403, "Pokušaj nije pronađen.");
       if (attempt.day_key !== dayKey) return apiFail(res, 400, "Dan ne odgovara pokušaju.");
       if (attempt.completed) {
@@ -526,13 +542,9 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
       }
 
-      const question = getFullQuestion(dayKey, questionIndex);
-      if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
-
-      const openedMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
       const fallbackMs = Number.isFinite(openedMs)
         ? NaN
-        : await getQuestionTimingAnchorMs(db, attemptId, questionIndex);
+        : await getQuestionTimingAnchorMs(db, attemptId, questionIndex, attempt);
       const serverAnchorMs = Number.isFinite(openedMs) ? openedMs : fallbackMs;
       if (!Number.isFinite(serverAnchorMs)) {
         return apiFail(res, 400, "Prethodno pitanje nije odgovoreno.", "OUT_OF_ORDER");
@@ -574,8 +586,9 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const isCorrect = graded.correct;
       const breakdown = graded.breakdown;
 
+      let progress;
       try {
-        await saveQuestionAnswer(db, {
+        progress = await saveQuestionAnswerAndProgress(db, {
           attemptId,
           userId: req.user.id,
           dayKey,
@@ -584,15 +597,20 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           isCorrect,
           score: breakdown.totalScore,
           durationMs,
+          prevAnswered: attempt.questions_answered,
+          prevCorrect: attempt.questions_correct,
+          prevTotalScore: attempt.total_score,
+          prevTotalDuration: attempt.total_duration_ms,
         });
       } catch (err) {
         if (err?.code === "DUPLICATE_ANSWER") {
           return apiFail(res, 409, "Na ovo pitanje je već odgovoreno.", "DUPLICATE_ANSWER");
         }
+        if (err?.code === "OUT_OF_ORDER") {
+          return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
+        }
         throw err;
       }
-
-      const progress = await updateDayAttemptProgress(db, attemptId);
 
       return res.json({
         success: true,
@@ -612,7 +630,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           timedOut: Boolean(graded.timedOut),
           progress: {
             answered: progress.answered,
-            total: questionTotalForDay(dayKey),
+            total: questionCount,
             correctCount: progress.correct,
             totalScore: progress.totalScore,
           },
