@@ -288,6 +288,27 @@ export function warmupApiHealth(force = false): void {
   });
 }
 
+let lastAdventWarmAt = 0;
+const ADVENT_WARM_COOLDOWN_MS = 12_000;
+
+/**
+ * Probudi Render + Postgres (za razliku od /api/health koji ne dira bazu).
+ * Tijekom kviza sprječava 5–10 s „hladni” answer.
+ */
+export function warmupAdventDb(force = false): void {
+  if (import.meta.env.DEV) return;
+  const now = Date.now();
+  if (!force && now - lastAdventWarmAt < ADVENT_WARM_COOLDOWN_MS) return;
+  lastAdventWarmAt = now;
+  void fetchApi(
+    `${API_BASE_URL}/api/advent/warm`,
+    { method: "GET", credentials: "omit" },
+    API_HEALTH_TIMEOUT_MS,
+  ).catch(() => {
+    /* tiho */
+  });
+}
+
 export async function apiDelete<T>(url: string): Promise<ApiResponse<T>> {
   try {
     const res = await fetchApi(`${API_BASE_URL}${url}`, {

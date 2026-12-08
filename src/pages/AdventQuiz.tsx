@@ -45,7 +45,7 @@ import { adventSlideLeft } from "@/lib/adventMotion";
 import { runAdventReferralCapture } from "@/lib/adventLeagueReferral";
 import { ADVENT_MIN_DURATION_MS } from "@/lib/adventLeagueScoring";
 import { authMe, userFromAuthMe } from "@/lib/auth";
-import { warmupApiHealth } from "@/lib/api";
+import { warmupAdventDb } from "@/lib/api";
 import { trackAdventQuizCompleted, trackAdventQuizStarted } from "@/lib/adventLeagueAnalytics";
 
 function getDayNumberFromKey(dayKey: string): number {
@@ -105,11 +105,20 @@ const AdventQuiz = () => {
     void runAdventReferralCapture(location.search, location.pathname);
   }, [location.pathname, location.search]);
 
-  // Drži Render budnim dok traje kviz — inače answer nakon pauze ide u sekunde.
+  // Drži Render + Postgres budnima dok traje kviz (health ne dira bazu → answer inače 5–10 s).
   useEffect(() => {
-    if (phase !== "playing" && phase !== "confirm" && phase !== "submitting" && phase !== "feedback") return;
-    warmupApiHealth(true);
-    const id = window.setInterval(() => warmupApiHealth(true), 15_000);
+    if (
+      phase !== "integrityNotice" &&
+      phase !== "ready" &&
+      phase !== "playing" &&
+      phase !== "confirm" &&
+      phase !== "submitting" &&
+      phase !== "feedback"
+    ) {
+      return;
+    }
+    warmupAdventDb(true);
+    const id = window.setInterval(() => warmupAdventDb(true), 12_000);
     return () => window.clearInterval(id);
   }, [phase]);
 
@@ -160,7 +169,7 @@ const AdventQuiz = () => {
         openWaitRef.current = Promise.resolve(ids.openedAt);
         return;
       }
-      // Lokalni sat odmah — ne čekaj Render round-trip prije nego igrač vidi timer.
+      // Lokalni sat odmah — odbrojavanje kreće kad igrač stvarno vidi pitanje.
       const localNow = Date.now();
       const localIso = new Date(localNow).toISOString();
       displayedAtRef.current = localIso;
@@ -170,7 +179,16 @@ const AdventQuiz = () => {
       openWaitRef.current = adventOpenQuestion({ attemptId: attempt, dayKey: day, questionIndex: index }).then((open) => {
         if (gen !== openGen.current) return questionStartedAtIso.current;
         if (isApiError(open) || !open.data?.openedAt) return questionStartedAtIso.current;
-        // Server sidro uskladi u pozadini; bodovi i dalje koriste questionShownAt/answeredAt s klijenta.
+        const serverOpenMs = Date.parse(open.data.openedAt);
+        const localMs = Date.parse(questionStartedAtIso.current || "");
+        // Nikad ne pomiči sat unatrag (stari opened_at krade sekunde i onemogućuje pune bodove).
+        if (
+          Number.isFinite(serverOpenMs) &&
+          Number.isFinite(localMs) &&
+          serverOpenMs < localMs - 250
+        ) {
+          return open.data.openedAt;
+        }
         if (!submittingRef.current) commitClock(open.data.openedAt, open.data.serverNow);
         return open.data.openedAt;
       });
@@ -400,11 +418,6 @@ const AdventQuiz = () => {
       setLastFeedback(res.data);
       feedbackLock.current = true;
       setPhase("feedback");
-      // Prefetch open za sljedeće pitanje dok igrač čita feedback.
-      const nextIndex = currentIndex + 1;
-      if (nextIndex < questions.length) {
-        void adventOpenQuestion({ attemptId, dayKey, questionIndex: nextIndex }).catch(() => null);
-      }
     } catch {
       const isChoice = currentQuestion?.type !== "text" && currentQuestion?.type !== "distance";
       setSubmitError("Greška mreže. Odgovor nije spremljen — pokušaj ponovo.");

@@ -1022,6 +1022,15 @@ function createPgDriver(connectionString) {
 
   const pool = new Pool(poolConfig);
 
+  // Drži Postgres budnim dok Render proces živi (Neon/Render free inače „zaspe” → prvi answer 5–10 s).
+  const pgKeepAliveMs = Math.max(10_000, Number(process.env.MOJPUT_PG_KEEPALIVE_MS) || 25_000);
+  const pgKeepAlive = setInterval(() => {
+    pool.query("SELECT 1").catch(() => {
+      /* tiho — sljedeći pravi upit će ponovno pokušati */
+    });
+  }, pgKeepAliveMs);
+  if (typeof pgKeepAlive.unref === "function") pgKeepAlive.unref();
+
   const driver = {
     isPostgres: true,
     pool,

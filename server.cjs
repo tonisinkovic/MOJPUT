@@ -1489,9 +1489,15 @@ async function main() {
   }
 
   const productionCorsOrigins = collectAllowedCorsOrigins();
+  /** maxAge: browser cacheira OPTIONS — bez toga svaki answer ide preflight + POST (često 4s+4s na free tieru). */
+  const corsShared = {
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Accept", "Authorization"],
+    maxAge: 86400,
+  };
   const productionCorsOptions =
     productionCorsOrigins.length === 1
-      ? { origin: productionCorsOrigins[0], credentials: true, allowedHeaders: ["Content-Type", "Accept", "Authorization"] }
+      ? { origin: productionCorsOrigins[0], ...corsShared }
       : {
           origin(origin, cb) {
             if (!origin) return cb(null, true);
@@ -1499,14 +1505,13 @@ async function main() {
             console.warn("[cors] odbijen origin:", origin, "| dopušteno:", productionCorsOrigins.join(", "));
             cb(null, false);
           },
-          credentials: true,
-          allowedHeaders: ["Content-Type", "Accept", "Authorization"],
+          ...corsShared,
         };
 
   app.use(
     process.env.NODE_ENV === "production"
       ? cors(productionCorsOptions)
-      : cors({ origin: true, credentials: true, allowedHeaders: ["Content-Type", "Accept", "Authorization"] }),
+      : cors({ origin: true, ...corsShared }),
   );
   app.use(express.json({ limit: "2mb" }));
   app.use(cookieParser());

@@ -261,6 +261,17 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
     }
   });
 
+  /** Lagani ping koji dira Postgres — drži bazu budnom tijekom kviza (za razliku od /api/health). */
+  app.get("/api/advent/warm", async (_req, res) => {
+    try {
+      await db.prepare("SELECT 1 AS ok").get();
+      return res.status(200).json({ success: true, data: { ok: true, serverNow: new Date().toISOString() } });
+    } catch (err) {
+      console.error("[advent/warm]", err);
+      return apiFail(res, 503, "Baza nije spremna.");
+    }
+  });
+
   app.get("/api/advent/me", authMiddleware, async (req, res) => {
     try {
       const progress = await getUserAdventProgress(db, req.user.id);
@@ -520,6 +531,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
 
   app.post("/api/advent/answer", quizPlayer, async (req, res) => {
     const receivedAtMs = Date.now();
+    let saveMs = 0;
     try {
       const attemptId = Number(req.body?.attemptId);
       const dayKey = String(req.body?.dayKey || "").trim();
@@ -610,6 +622,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const breakdown = graded.breakdown;
 
       let progress;
+      const saveStarted = Date.now();
       try {
         progress = await saveQuestionAnswerAndProgress(db, {
           attemptId,
@@ -634,8 +647,13 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         }
         throw err;
       }
+      saveMs = Date.now() - saveStarted;
       invalidateAdventLeaderboardCache();
 
+      res.setHeader(
+        "Server-Timing",
+        `total;dur=${Date.now() - receivedAtMs}, save;dur=${saveMs}`,
+      );
       return res.json({
         success: true,
         data: {

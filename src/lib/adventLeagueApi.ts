@@ -218,7 +218,12 @@ export async function adventSubmitAnswer(params: {
   answeredAt?: string | null;
   timedOut?: boolean;
 }) {
-  return apiPost<AdventAnswerResult>("/api/advent/answer", params);
+  // Kviz odgovor: ne čekaj Render wake timeout (45s) — brži fail/feedback.
+  return apiPost<AdventAnswerResult>("/api/advent/answer", params, { timeoutMs: 18_000 });
+}
+
+export async function adventWarmDb() {
+  return apiGet<{ ok: boolean; serverNow: string }>("/api/advent/warm", { timeoutMs: 8_000 });
 }
 
 export async function adventCompleteDay(params: { attemptId: number; dayKey: string }) {
