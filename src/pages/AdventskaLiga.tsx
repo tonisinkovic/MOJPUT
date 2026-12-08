@@ -100,7 +100,7 @@ const AdventskaLiga = () => {
       });
     };
     pull();
-    const timer = window.setInterval(pull, 20_000);
+    const timer = window.setInterval(pull, 45_000);
     return () => {
       alive = false;
       window.clearInterval(timer);

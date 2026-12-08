@@ -55,8 +55,29 @@ export function userFromAuthMe(res: ApiResponse<{ user: AuthUser }>): AuthUser |
   return r.user ?? r.data?.user ?? null;
 }
 
+let authMeInflight: Promise<ApiResponse<{ user: AuthUser }>> | null = null;
+let authMeCache: { at: number; res: ApiResponse<{ user: AuthUser }> } | null = null;
+const AUTH_ME_TTL_MS = 6_000;
+
+function clearAuthMeCache() {
+  authMeCache = null;
+  authMeInflight = null;
+}
+
+/** Jedan dijeljeni /api/auth/me — Navbar + landing + kviz ne šalju 3 paralelna poziva. */
 export async function authMe(): Promise<ApiResponse<{ user: AuthUser }>> {
-  return apiGet<{ user: AuthUser }>("/api/auth/me", { timeoutMs: API_SESSION_CHECK_TIMEOUT_MS });
+  const now = Date.now();
+  if (authMeCache && now - authMeCache.at < AUTH_ME_TTL_MS) return authMeCache.res;
+  if (authMeInflight) return authMeInflight;
+  authMeInflight = apiGet<{ user: AuthUser }>("/api/auth/me", { timeoutMs: API_SESSION_CHECK_TIMEOUT_MS })
+    .then((res) => {
+      authMeCache = { at: Date.now(), res };
+      return res;
+    })
+    .finally(() => {
+      authMeInflight = null;
+    });
+  return authMeInflight;
 }
 
 function rememberAuthResponse(
@@ -69,6 +90,13 @@ function rememberAuthResponse(
   const fromUser = String((res as unknown as { user?: AuthUser }).user?.email || "").trim().toLowerCase();
   const em = fromUser || String(fallbackEmail || "").trim().toLowerCase();
   if (em) setStoredLastLoginEmail(em);
+  clearAuthMeCache();
+  if (res.success) {
+    authMeCache = {
+      at: Date.now(),
+      res: { success: true, user: (res as { user?: AuthUser }).user } as ApiResponse<{ user: AuthUser }>,
+    };
+  }
   notifyAuthChanged();
 }
 
@@ -139,6 +167,7 @@ export async function authRegister(params: {
 export async function authLogout(rememberAccountEmail?: string | null): Promise<ApiResponse<unknown>> {
   // Odmah makni Bearer — ne čekaj spor API, da UI ne ostane na starom računu.
   setStoredAuthToken(null);
+  clearAuthMeCache();
   const em = String(rememberAccountEmail || "").trim().toLowerCase();
   if (em) setStoredLastLoginEmail(em);
   notifyAuthChanged();

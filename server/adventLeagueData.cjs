@@ -42,62 +42,36 @@ function reloadAdventLeagueData() {
 function applyDayPackageToCache(day) {
   if (!day?.dayKey) return;
   const map = loadAdventDaysByKey();
-  const { day: normalized } = normalizeDayPackageTimeLimits(JSON.parse(JSON.stringify(day)));
-  map.set(String(day.dayKey), normalized);
-}
-
-function normalizeDayPackageTimeLimits(day) {
-  if (!day || !Array.isArray(day.questions)) return { day, changed: false };
-  let changed = false;
-  const questions = day.questions.map((q) => {
-    const text = String(q?.text || "");
-    const isTarget =
-      /palic|lopatic/i.test(text) ||
-      (String(day.dayKey) === "2026-12-08" && Number(q?.index) === 8);
-    if (!isTarget) return q;
-    if (Number(q.timeLimitSec) === 30) return q;
-    changed = true;
-    return { ...q, timeLimitSec: 30 };
-  });
-  return { day: changed ? { ...day, questions } : day, changed };
+  // Admin paket iz baze ima prednost — ne prepisuj timeLimit ni tekst.
+  map.set(String(day.dayKey), JSON.parse(JSON.stringify(day)));
 }
 
 async function hydrateAdventDaysFromDb(db) {
-  if (!db) return { applied: 0, fixed: 0 };
+  if (!db) return { applied: 0 };
   let rows;
   try {
     rows = await db.all("SELECT day_key, payload FROM advent_day_packages");
   } catch (err) {
     const msg = String(err?.message || err || "").toLowerCase();
-    if (msg.includes("no such table") || msg.includes("does not exist")) return { applied: 0, fixed: 0 };
+    if (msg.includes("no such table") || msg.includes("does not exist")) return { applied: 0 };
     throw err;
   }
-  if (!Array.isArray(rows) || !rows.length) return { applied: 0, fixed: 0 };
+  if (!Array.isArray(rows) || !rows.length) return { applied: 0 };
   const map = loadAdventDaysByKey();
   let applied = 0;
-  let fixed = 0;
   for (const row of rows) {
     try {
       const payload = typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload;
       if (!payload || typeof payload !== "object") continue;
       const dayKey = String(row.day_key || payload.dayKey || "").trim();
       if (!dayKey) continue;
-      const { day: normalized, changed } = normalizeDayPackageTimeLimits({ ...payload, dayKey });
-      map.set(dayKey, normalized);
+      map.set(dayKey, { ...payload, dayKey });
       applied += 1;
-      if (changed) {
-        fixed += 1;
-        try {
-          await persistAdventDayPackage(db, normalized);
-        } catch (err) {
-          console.warn("[advent] normalize timeLimit persist:", err?.message || err);
-        }
-      }
     } catch {
       /* skip broken row */
     }
   }
-  return { applied, fixed };
+  return { applied };
 }
 
 async function persistAdventDayPackage(db, day) {

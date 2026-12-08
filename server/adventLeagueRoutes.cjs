@@ -97,6 +97,7 @@ const {
   getAdventSeasonStandingForUser,
   getAdventDailyStandingForUser,
   publicEntry,
+  invalidateAdventLeaderboardCache,
   DEFAULT_LIMIT,
   MAX_LIMIT,
 } = require("./adventLeagueLeaderboard.cjs");
@@ -607,6 +608,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         }
         throw err;
       }
+      invalidateAdventLeaderboardCache();
 
       return res.json({
         success: true,
@@ -754,6 +756,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         }
         throw err;
       }
+      invalidateAdventLeaderboardCache();
 
       const details = await getDayAttemptDetails(db, attemptId);
       return res.json({

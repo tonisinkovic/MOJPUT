@@ -1399,10 +1399,7 @@ async function main() {
     const { hydrateAdventDaysFromDb } = require("./server/adventLeagueData.cjs");
     const hydrated = await hydrateAdventDaysFromDb(db);
     if (hydrated?.applied) {
-      console.log(`[advent] Učitano ${hydrated.applied} admin dana iz baze.`);
-    }
-    if (hydrated?.fixed) {
-      console.log(`[advent] Ispravljen timeLimitSec na 30 s za ${hydrated.fixed} dana (palica/lopatica).`);
+      console.log(`[advent] Učitano ${hydrated.applied} admin dana iz baze (admin override ima prednost).`);
     }
   } catch (err) {
     console.warn("[advent] hydrateAdventDaysFromDb:", err?.message || err);

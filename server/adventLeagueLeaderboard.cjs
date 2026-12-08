@@ -61,12 +61,42 @@ function standingShape(row) {
   };
 }
 
+/** Kratki cache — ista ljestvica se često zove s landinga, navbara i „Učitaj više”. */
+const rangeLeaderboardCache = new Map();
+const RANGE_LB_TTL_MS = 5_000;
+
+function readRangeLbCache(key) {
+  const hit = rangeLeaderboardCache.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > RANGE_LB_TTL_MS) {
+    rangeLeaderboardCache.delete(key);
+    return null;
+  }
+  return hit.value;
+}
+
+function writeRangeLbCache(key, value) {
+  rangeLeaderboardCache.set(key, { at: Date.now(), value });
+  if (rangeLeaderboardCache.size > 40) {
+    const oldest = rangeLeaderboardCache.keys().next().value;
+    if (oldest != null) rangeLeaderboardCache.delete(oldest);
+  }
+}
+
+function invalidateAdventLeaderboardCache() {
+  rangeLeaderboardCache.clear();
+}
+
 async function getAdventRangeLeaderboard(db, fromKey, toKey, limit, offset) {
   const { limit: lim, offset: off } = clampPaging(limit, offset);
+  const cacheKey = `${fromKey}|${toKey}|${lim}|${off}`;
+  const cached = readRangeLbCache(cacheKey);
+  if (cached) return cached;
 
-  const rows = await db
-    .prepare(
-      `
+  const [rows, countRow] = await Promise.all([
+    db
+      .prepare(
+        `
     SELECT id AS user_id, username, total_score, days_played, last_submit
     FROM (
       ${rangeStandingsSql()}
@@ -77,18 +107,18 @@ async function getAdventRangeLeaderboard(db, fromKey, toKey, limit, offset) {
       id ASC
     LIMIT ? OFFSET ?
   `,
-    )
-    .all(fromKey, toKey, lim, off);
-
-  const countRow = await db
-    .prepare(
-      `
+      )
+      .all(fromKey, toKey, lim, off),
+    db
+      .prepare(
+        `
     SELECT COUNT(*) AS c
     FROM users u
     WHERE ${PLAYER_FILTER}
   `,
-    )
-    .get();
+      )
+      .get(),
+  ]);
 
   const entries = rows.map((row, i) => ({
     rank: off + i + 1,
@@ -98,12 +128,14 @@ async function getAdventRangeLeaderboard(db, fromKey, toKey, limit, offset) {
     daysPlayed: Number(row.days_played) || 0,
   }));
 
-  return {
+  const page = {
     entries,
     total: Number(countRow?.c) || 0,
     limit: lim,
     offset: off,
   };
+  writeRangeLbCache(cacheKey, page);
+  return page;
 }
 
 async function getAdventSeasonLeaderboard(db, limit, offset) {
@@ -281,6 +313,7 @@ module.exports = {
   getAdventSeasonStandingForUser,
   getAdventWeekStandingForUser,
   getAdventDailyStandingForUser,
+  invalidateAdventLeaderboardCache,
   adventWeekById,
   WEEKS,
 };
