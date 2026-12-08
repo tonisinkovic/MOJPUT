@@ -362,6 +362,7 @@ function confirmCsvImport(csvText, options = {}) {
   let imported = 0;
   let skipped = 0;
   const errors = [];
+  const touchedDayKeys = new Set();
 
   for (let i = 0; i < table.length - 1; i += 1) {
     const lineNumber = i + 2;
@@ -433,11 +434,12 @@ function confirmCsvImport(csvText, options = {}) {
       day.questions.push(question);
     }
     day.questions.sort((a, b) => a.index - b.index);
+    touchedDayKeys.add(dayKey);
     imported += 1;
   }
 
   data.days.sort((a, b) => a.dayKey.localeCompare(b.dayKey));
-  if (imported > 0) saveAdventDays(data);
+  if (imported > 0) saveAdventDays(data, { touchDayKeys: [...touchedDayKeys] });
 
   return {
     ok: true,

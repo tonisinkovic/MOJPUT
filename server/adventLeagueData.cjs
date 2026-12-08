@@ -11,14 +11,26 @@ const DAYS_PATH = path.join(DATA_DIR, "advent-days.json");
 
 let cachedSeason = null;
 let cachedDaysByKey = null;
+/** Admin / DB paketi — ostaju i nakon reload JSON-a. Admin je izvor istine. */
+const adminDayPackagesByKey = new Map();
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
+function cloneDay(day) {
+  return JSON.parse(JSON.stringify(day));
+}
+
 function loadAdventSeason() {
   if (!cachedSeason) cachedSeason = readJson(SEASON_PATH);
   return cachedSeason;
+}
+
+function applyAdminPackagesToMap(map) {
+  for (const [dayKey, day] of adminDayPackagesByKey.entries()) {
+    map.set(dayKey, cloneDay(day));
+  }
 }
 
 function loadAdventDaysByKey() {
@@ -28,6 +40,7 @@ function loadAdventDaysByKey() {
     for (const day of raw.days || []) {
       map.set(day.dayKey, day);
     }
+    applyAdminPackagesToMap(map);
     cachedDaysByKey = map;
   }
   return cachedDaysByKey;
@@ -41,9 +54,20 @@ function reloadAdventLeagueData() {
 
 function applyDayPackageToCache(day) {
   if (!day?.dayKey) return;
+  const key = String(day.dayKey);
+  const copy = cloneDay({ ...day, dayKey: key });
+  adminDayPackagesByKey.set(key, copy);
   const map = loadAdventDaysByKey();
-  // Admin paket iz baze ima prednost — ne prepisuj timeLimit ni tekst.
-  map.set(String(day.dayKey), JSON.parse(JSON.stringify(day)));
+  map.set(key, cloneDay(copy));
+}
+
+function listAdminDayPackageKeys() {
+  return [...adminDayPackagesByKey.keys()].sort();
+}
+
+function clearAdminDayPackagesForTests() {
+  adminDayPackagesByKey.clear();
+  cachedDaysByKey = null;
 }
 
 async function hydrateAdventDaysFromDb(db) {
@@ -57,7 +81,7 @@ async function hydrateAdventDaysFromDb(db) {
     throw err;
   }
   if (!Array.isArray(rows) || !rows.length) return { applied: 0 };
-  const map = loadAdventDaysByKey();
+  loadAdventDaysByKey();
   let applied = 0;
   for (const row of rows) {
     try {
@@ -65,7 +89,7 @@ async function hydrateAdventDaysFromDb(db) {
       if (!payload || typeof payload !== "object") continue;
       const dayKey = String(row.day_key || payload.dayKey || "").trim();
       if (!dayKey) continue;
-      map.set(dayKey, { ...payload, dayKey });
+      applyDayPackageToCache({ ...payload, dayKey });
       applied += 1;
     } catch {
       /* skip broken row */
@@ -156,6 +180,8 @@ module.exports = {
   loadAdventDaysByKey,
   reloadAdventLeagueData,
   applyDayPackageToCache,
+  listAdminDayPackageKeys,
+  clearAdminDayPackagesForTests,
   hydrateAdventDaysFromDb,
   persistAdventDayPackage,
   isDayKeyInSeason,

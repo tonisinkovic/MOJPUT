@@ -32,10 +32,22 @@ function loadAdventSeasonForAdmin() {
 
 function loadAdventDaysForAdmin() {
   ensureDataDir();
-  if (!fs.existsSync(DAYS_PATH)) {
-    return { days: [] };
+  const file = fs.existsSync(DAYS_PATH) ? readJson(DAYS_PATH) : { days: [] };
+  const byKey = new Map();
+  for (const day of file.days || []) {
+    if (day?.dayKey) byKey.set(String(day.dayKey), day);
   }
-  return readJson(DAYS_PATH);
+  try {
+    const { listAdminDayPackageKeys, getDayPackage } = require("./adventLeagueData.cjs");
+    for (const dayKey of listAdminDayPackageKeys()) {
+      const pkg = getDayPackage(dayKey);
+      if (pkg) byKey.set(String(dayKey), JSON.parse(JSON.stringify(pkg)));
+    }
+  } catch (err) {
+    console.warn("[adventLeagueAdmin] merge admin packages:", err?.message || err);
+  }
+  const days = [...byKey.values()].sort((a, b) => String(a.dayKey).localeCompare(String(b.dayKey)));
+  return { days };
 }
 
 function saveAdventSeason(season) {
@@ -43,12 +55,18 @@ function saveAdventSeason(season) {
   writeJson(SEASON_PATH, season);
 }
 
-function saveAdventDays(daysData) {
+function saveAdventDays(daysData, options = {}) {
   ensureDataDir();
   writeJson(DAYS_PATH, daysData);
   try {
-    const { reloadAdventLeagueData } = require("./adventLeagueData.cjs");
+    const { reloadAdventLeagueData, applyDayPackageToCache } = require("./adventLeagueData.cjs");
+    // Reload JSON, ali zadrži postojeće admin pakete iz baze/memorije.
     reloadAdventLeagueData();
+    const touchKeys = Array.isArray(options.touchDayKeys) ? options.touchDayKeys : [];
+    for (const dayKey of touchKeys) {
+      const day = (daysData?.days || []).find((d) => d.dayKey === dayKey);
+      if (day) applyDayPackageToCache(day);
+    }
   } catch (err) {
     console.warn("[adventLeagueAdmin] reloadAdventLeagueData:", err?.message || err);
   }
@@ -148,8 +166,16 @@ function normalizeQuestion(q) {
 }
 
 function getDayByKey(dayKey) {
+  const key = String(dayKey || "").trim();
+  try {
+    const { getDayPackage } = require("./adventLeagueData.cjs");
+    const pkg = getDayPackage(key);
+    if (pkg) return JSON.parse(JSON.stringify(pkg));
+  } catch {
+    /* fallback na merge */ 
+  }
   const data = loadAdventDaysForAdmin();
-  return data.days.find((d) => d.dayKey === dayKey) || null;
+  return data.days.find((d) => d.dayKey === key) || null;
 }
 
 function upsertDay(params) {
@@ -176,7 +202,7 @@ function upsertDay(params) {
     if (typeof active === "boolean") day.active = active;
   }
   data.days.sort((a, b) => a.dayKey.localeCompare(b.dayKey));
-  saveAdventDays(data);
+  saveAdventDays(data, { touchDayKeys: [dayKey] });
   return { day, created: isNew };
 }
 
@@ -200,7 +226,7 @@ function upsertQuestion(dayKey, questionData) {
     day.questions[idx] = questionData;
   }
   day.questions.sort((a, b) => a.index - b.index);
-  saveAdventDays(data);
+  saveAdventDays(data, { touchDayKeys: [dayKey] });
   return { question: questionData, created: isNew, day };
 }
 
@@ -212,7 +238,7 @@ function deleteQuestion(dayKey, questionIndex) {
   day.questions = day.questions.filter((q) => q.index !== questionIndex);
   const after = day.questions.length;
   if (before === after) throw new Error(`Pitanje s indexom ${questionIndex} nije pronađeno.`);
-  saveAdventDays(data);
+  saveAdventDays(data, { touchDayKeys: [dayKey] });
   return { deleted: before - after, day };
 }
 
@@ -496,6 +522,6 @@ function rememberTextAnswer(dayKey, questionIndex, rawAnswer) {
   const { textMatches } = require("./adventLeagueGrading.cjs");
   if (textMatches(text, list)) return { added: false };
   question.acceptedAnswers = [...list, text];
-  saveAdventDays(data);
+  saveAdventDays(data, { touchDayKeys: [dayKey] });
   return { added: true, answer: text };
 }

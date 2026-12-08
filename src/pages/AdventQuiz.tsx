@@ -102,11 +102,11 @@ const AdventQuiz = () => {
     void runAdventReferralCapture(location.search, location.pathname);
   }, [location.pathname, location.search]);
 
-  // Drži Render budnim dok traje kviz — inače prvi answer nakon pauze ide 1–2 s.
+  // Drži Render budnim dok traje kviz — inače answer nakon pauze ide u sekunde.
   useEffect(() => {
     if (phase !== "playing" && phase !== "confirm" && phase !== "submitting" && phase !== "feedback") return;
     warmupApiHealth(true);
-    const id = window.setInterval(() => warmupApiHealth(true), 40_000);
+    const id = window.setInterval(() => warmupApiHealth(true), 15_000);
     return () => window.clearInterval(id);
   }, [phase]);
 
@@ -351,6 +351,11 @@ const AdventQuiz = () => {
     setSubmitError(null);
     setPhase("submitting");
     try {
+      // Kratko pričekaj open (do 200 ms) da server cache ima sidro — ne blokiraj dulje.
+      await Promise.race([
+        openWaitRef.current.catch(() => null),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 200)),
+      ]);
       const shownIso = displayedAtRef.current || new Date().toISOString();
       const shownMs = Date.parse(shownIso);
       let answeredMs = Date.now();
@@ -391,6 +396,11 @@ const AdventQuiz = () => {
       setLastFeedback(res.data);
       feedbackLock.current = true;
       setPhase("feedback");
+      // Prefetch open za sljedeće pitanje dok igrač čita feedback.
+      const nextIndex = currentIndex + 1;
+      if (nextIndex < questions.length) {
+        void adventOpenQuestion({ attemptId, dayKey, questionIndex: nextIndex }).catch(() => null);
+      }
     } catch {
       const isChoice = currentQuestion?.type !== "text" && currentQuestion?.type !== "distance";
       setSubmitError("Greška mreže. Odgovor nije spremljen — pokušaj ponovo.");
@@ -557,6 +567,11 @@ const AdventQuiz = () => {
                         onAnswerText={setAnswerText}
                         onContinueToConfirm={() => setPhase("confirm")}
                       />
+                    ) : null}
+                    {phase === "submitting" &&
+                    currentQuestion.type !== "text" &&
+                    currentQuestion.type !== "distance" ? (
+                      <p className="mt-3 text-sm font-semibold text-[hsl(var(--advent-gold))]">Provjeravam odgovor…</p>
                     ) : null}
                     {phase === "playing" && submitError ? (
                       <p className="mt-3 text-sm font-semibold text-[hsl(0,70%,70%)]">{submitError}</p>

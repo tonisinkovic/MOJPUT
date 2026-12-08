@@ -3,6 +3,147 @@
 const { computeAdventDayScore } = require("./adventLeagueScoring.cjs");
 const { gradeAdventAnswer } = require("./adventLeagueGrading.cjs");
 
+/** Kratki in-memory cache aktivnog pokušaja — answer/open bez Postgres round-tripa po kliku. */
+const ATTEMPT_LIVE_TTL_MS = 15 * 60 * 1000;
+/** @type {Map<number, {
+ *   at: number,
+ *   userId: number,
+ *   dayKey: string,
+ *   completed: boolean,
+ *   questions_answered: number,
+ *   questions_correct: number,
+ *   total_score: number,
+ *   total_duration_ms: number,
+ *   started_at: string,
+ *   opens: Map<number, number>,
+ *   lastAnsweredAtMs: number,
+ * }>} */
+const attemptLiveById = new Map();
+
+function pruneAttemptLiveCache() {
+  if (attemptLiveById.size <= 400) return;
+  const now = Date.now();
+  for (const [id, entry] of attemptLiveById) {
+    if (now - entry.at > ATTEMPT_LIVE_TTL_MS) attemptLiveById.delete(id);
+  }
+  while (attemptLiveById.size > 400) {
+    const oldest = attemptLiveById.keys().next().value;
+    if (oldest == null) break;
+    attemptLiveById.delete(oldest);
+  }
+}
+
+function invalidateAttemptLiveCache(attemptId) {
+  const id = Number(attemptId);
+  if (Number.isFinite(id)) attemptLiveById.delete(id);
+}
+
+function rememberAttemptLive(row) {
+  if (!row || row.id == null) return null;
+  const id = Number(row.id);
+  const prev = attemptLiveById.get(id);
+  const entry = {
+    at: Date.now(),
+    userId: Number(row.user_id),
+    dayKey: String(row.day_key || ""),
+    completed: Boolean(row.completed),
+    questions_answered: Number(row.questions_answered) || 0,
+    questions_correct: Number(row.questions_correct) || 0,
+    total_score: Number(row.total_score) || 0,
+    total_duration_ms: Number(row.total_duration_ms) || 0,
+    started_at: String(row.started_at || ""),
+    opens: prev?.opens instanceof Map ? prev.opens : new Map(),
+    lastAnsweredAtMs: Number.isFinite(prev?.lastAnsweredAtMs) ? prev.lastAnsweredAtMs : NaN,
+  };
+  attemptLiveById.set(id, entry);
+  pruneAttemptLiveCache();
+  return entry;
+}
+
+function readAttemptLive(attemptId, userId) {
+  const id = Number(attemptId);
+  const entry = attemptLiveById.get(id);
+  if (!entry) return null;
+  if (Date.now() - entry.at > ATTEMPT_LIVE_TTL_MS) {
+    attemptLiveById.delete(id);
+    return null;
+  }
+  if (Number(entry.userId) !== Number(userId)) return null;
+  entry.at = Date.now();
+  return {
+    id,
+    user_id: entry.userId,
+    day_key: entry.dayKey,
+    completed: entry.completed,
+    questions_answered: entry.questions_answered,
+    questions_correct: entry.questions_correct,
+    total_score: entry.total_score,
+    total_duration_ms: entry.total_duration_ms,
+    started_at: entry.started_at,
+  };
+}
+
+function rememberQuestionOpenedMs(attemptId, questionIndex, openedMs) {
+  const id = Number(attemptId);
+  const idx = Number(questionIndex);
+  if (!Number.isFinite(id) || !Number.isInteger(idx) || !Number.isFinite(openedMs)) return;
+  let entry = attemptLiveById.get(id);
+  if (!entry) {
+    entry = {
+      at: Date.now(),
+      userId: 0,
+      dayKey: "",
+      completed: false,
+      questions_answered: 0,
+      questions_correct: 0,
+      total_score: 0,
+      total_duration_ms: 0,
+      started_at: "",
+      opens: new Map(),
+      lastAnsweredAtMs: NaN,
+    };
+    attemptLiveById.set(id, entry);
+  }
+  entry.opens.set(idx, openedMs);
+  entry.at = Date.now();
+}
+
+function getCachedQuestionOpenedAtMs(attemptId, questionIndex) {
+  const entry = attemptLiveById.get(Number(attemptId));
+  if (!entry) return NaN;
+  if (Date.now() - entry.at > ATTEMPT_LIVE_TTL_MS) {
+    attemptLiveById.delete(Number(attemptId));
+    return NaN;
+  }
+  const ms = entry.opens.get(Number(questionIndex));
+  return Number.isFinite(ms) ? ms : NaN;
+}
+
+function getCachedLastAnsweredAtMs(attemptId) {
+  const entry = attemptLiveById.get(Number(attemptId));
+  if (!entry) return NaN;
+  if (Date.now() - entry.at > ATTEMPT_LIVE_TTL_MS) return NaN;
+  return Number.isFinite(entry.lastAnsweredAtMs) ? entry.lastAnsweredAtMs : NaN;
+}
+
+function bumpAttemptLiveAfterAnswer(attemptId, progress, answeredAtMs) {
+  const entry = attemptLiveById.get(Number(attemptId));
+  if (!entry) return;
+  entry.questions_answered = Number(progress.answered) || entry.questions_answered;
+  entry.questions_correct = Number(progress.correct) || entry.questions_correct;
+  entry.total_score = Number(progress.totalScore) || entry.total_score;
+  entry.total_duration_ms = Number(progress.totalDuration) || entry.total_duration_ms;
+  if (Number.isFinite(answeredAtMs)) entry.lastAnsweredAtMs = answeredAtMs;
+  entry.at = Date.now();
+}
+
+function seedAttemptLiveLastAnswered(attemptId, answeredAtMs) {
+  const entry = attemptLiveById.get(Number(attemptId));
+  if (!entry || !Number.isFinite(answeredAtMs)) return;
+  entry.lastAnsweredAtMs = answeredAtMs;
+  entry.at = Date.now();
+}
+
 async function qGet(db, sql, ...params) {
   return db.prepare(sql).get(...params);
 }
@@ -33,6 +174,8 @@ async function validateDayAttemptAccess(db, userId, dayKey) {
 }
 
 async function getAttemptForUser(db, attemptId, userId) {
+  const cached = readAttemptLive(attemptId, userId);
+  if (cached) return cached;
   const row = await qGet(
     db,
     `SELECT id, user_id, day_key, completed, questions_answered, questions_correct,
@@ -41,7 +184,7 @@ async function getAttemptForUser(db, attemptId, userId) {
     attemptId,
   );
   if (!row || Number(row.user_id) !== Number(userId)) return null;
-  return {
+  const normalized = {
     ...row,
     completed: Boolean(row.completed),
     questions_answered: Number(row.questions_answered) || 0,
@@ -49,6 +192,8 @@ async function getAttemptForUser(db, attemptId, userId) {
     total_score: Number(row.total_score) || 0,
     total_duration_ms: Number(row.total_duration_ms) || 0,
   };
+  rememberAttemptLive(normalized);
+  return normalized;
 }
 
 function isUniqueConstraintError(err) {
@@ -99,6 +244,8 @@ async function getQuestionTimingAnchorMs(db, attemptId, questionIndex, attemptRo
   if (!Number.isFinite(attemptMs)) return NaN;
   if (!Number.isInteger(questionIndex) || questionIndex < 0) return NaN;
   if (questionIndex === 0) return attemptMs;
+  const cachedPrev = getCachedLastAnsweredAtMs(attemptId);
+  if (Number.isFinite(cachedPrev)) return cachedPrev;
   const prev = await qGet(
     db,
     "SELECT answered_at FROM advent_question_answers WHERE attempt_id = ? AND question_index = ?",
@@ -177,8 +324,73 @@ async function saveQuestionAnswerAndProgress(db, params) {
   const totalScore = Number(prevTotalScore) + (Number(score) || 0);
   const totalDuration = Number(prevTotalDuration) + (Number(durationMs) || 0);
   const answeredAt = new Date().toISOString();
+  const answeredAtMs = Date.parse(answeredAt);
+  const progress = { answered, correct, totalScore, totalDuration };
 
-  // Jedna transakcija = manje round-tripova do Postgresa dok igrač čeka feedback.
+  const finishOk = (result) => {
+    bumpAttemptLiveAfterAnswer(attemptId, result, answeredAtMs);
+    return result;
+  };
+
+  // Postgres: jedan statement (CTE) umjesto BEGIN+INSERT+UPDATE+COMMIT = 4 RTT-a.
+  if (db && db.isPostgres) {
+    try {
+      const row = await qGet(
+        db,
+        `
+        WITH bump AS (
+          UPDATE advent_day_attempts
+          SET
+            questions_answered = ?,
+            questions_correct = ?,
+            total_score = ?,
+            total_duration_ms = ?
+          WHERE id = ? AND questions_answered = ? AND NOT completed
+          RETURNING id
+        ), ins AS (
+          INSERT INTO advent_question_answers
+            (attempt_id, user_id, day_key, question_index, selected_answer, is_correct, score, duration_ms, answered_at)
+          SELECT ?, ?, ?, ?, ?, CASE WHEN ? <> 0 THEN TRUE ELSE FALSE END, ?, ?, ?
+          FROM bump
+          RETURNING id
+        )
+        SELECT
+          (SELECT COUNT(*)::int FROM bump) AS bumped,
+          (SELECT id FROM ins) AS answer_id
+      `,
+        answered,
+        correct,
+        totalScore,
+        totalDuration,
+        attemptId,
+        questionIndex,
+        attemptId,
+        userId,
+        dayKey,
+        questionIndex,
+        selectedAnswer,
+        isCorrect ? 1 : 0,
+        score,
+        durationMs,
+        answeredAt,
+      );
+      if (!row || Number(row.bumped) === 0) {
+        const err = new Error("Odgovori na pitanja redom.");
+        err.code = "OUT_OF_ORDER";
+        throw err;
+      }
+      return finishOk(progress);
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        const dup = new Error(`Question ${questionIndex} already answered for this attempt.`);
+        dup.code = "DUPLICATE_ANSWER";
+        throw dup;
+      }
+      throw err;
+    }
+  }
+
+  // SQLite / fallback: jedna lokalna transakcija (jeftina).
   if (typeof db.withTransaction === "function") {
     try {
       await db.withTransaction(async (tx) => {
@@ -223,7 +435,7 @@ async function saveQuestionAnswerAndProgress(db, params) {
           throw err;
         }
       });
-      return { answered, correct, totalScore, totalDuration };
+      return finishOk(progress);
     } catch (err) {
       if (isUniqueConstraintError(err)) {
         const dup = new Error(`Question ${questionIndex} already answered for this attempt.`);
@@ -266,15 +478,11 @@ async function saveQuestionAnswerAndProgress(db, params) {
 
   if (bump && bump.changes != null && bump.changes === 0) {
     // Rijetka utrka: odgovor je spremljen, napredak već pomaknut.
-    return updateDayAttemptProgress(db, attemptId);
+    const recovered = await updateDayAttemptProgress(db, attemptId);
+    return finishOk(recovered);
   }
 
-  return {
-    answered,
-    correct,
-    totalScore,
-    totalDuration,
-  };
+  return finishOk(progress);
 }
 
 async function getQuestionAnswerRow(db, attemptId, questionIndex) {
@@ -357,6 +565,7 @@ async function reopenDayAttempt(db, attemptId) {
   `,
     attemptId,
   );
+  invalidateAttemptLiveCache(attemptId);
 }
 
 async function completeDayAttempt(db, attemptId, submittedAt = new Date().toISOString()) {
@@ -377,7 +586,9 @@ async function completeDayAttempt(db, attemptId, submittedAt = new Date().toISOS
     throw err;
   }
 
-  return updateDayAttemptProgress(db, attemptId);
+  const progress = await updateDayAttemptProgress(db, attemptId);
+  invalidateAttemptLiveCache(attemptId);
+  return progress;
 }
 
 async function getDayAttemptDetails(db, attemptId) {
@@ -472,6 +683,8 @@ function validateQuestionAnswer(question, selectedAnswer) {
 }
 
 async function getQuestionOpenedAtMs(db, attemptId, questionIndex) {
+  const cached = getCachedQuestionOpenedAtMs(attemptId, questionIndex);
+  if (Number.isFinite(cached)) return cached;
   try {
     const row = await qGet(
       db,
@@ -480,6 +693,7 @@ async function getQuestionOpenedAtMs(db, attemptId, questionIndex) {
       questionIndex,
     );
     const ms = Date.parse(row?.opened_at || "");
+    if (Number.isFinite(ms)) rememberQuestionOpenedMs(attemptId, questionIndex, ms);
     return Number.isFinite(ms) ? ms : NaN;
   } catch (err) {
     if (isMissingTableError(err)) return NaN;
@@ -488,10 +702,12 @@ async function getQuestionOpenedAtMs(db, attemptId, questionIndex) {
 }
 
 async function openAdventQuestion(db, attemptId, questionIndex) {
-  const existingMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
-  if (Number.isFinite(existingMs)) return new Date(existingMs).toISOString();
+  const cachedMs = getCachedQuestionOpenedAtMs(attemptId, questionIndex);
+  if (Number.isFinite(cachedMs)) return new Date(cachedMs).toISOString();
   const openedAt = new Date().toISOString();
+  const openedMs = Date.parse(openedAt);
   try {
+    // INSERT prvi (bez SELECT-a) — tipičan put je jedno pisanje, ne dva round-tripa.
     await qRun(
       db,
       "INSERT INTO advent_question_opens (attempt_id, question_index, opened_at) VALUES (?, ?, ?)",
@@ -499,6 +715,7 @@ async function openAdventQuestion(db, attemptId, questionIndex) {
       questionIndex,
       openedAt,
     );
+    rememberQuestionOpenedMs(attemptId, questionIndex, openedMs);
     return openedAt;
   } catch (err) {
     if (isUniqueConstraintError(err)) {
@@ -540,6 +757,10 @@ module.exports = {
   computeQuestionScore,
   computeQuestionScoreBreakdown,
   getQuestionOpenedAtMs,
+  getCachedQuestionOpenedAtMs,
   openAdventQuestion,
+  rememberAttemptLive,
+  seedAttemptLiveLastAnswered,
+  invalidateAttemptLiveCache,
   isMissingTableError,
 };

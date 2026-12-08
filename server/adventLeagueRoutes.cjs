@@ -25,6 +25,8 @@ const {
   getUserAdventProgress,
   getQuestionOpenedAtMs,
   openAdventQuestion,
+  rememberAttemptLive,
+  seedAttemptLiveLastAnswered,
   isMissingTableError,
   getQuestionAnswerRow,
   applyAcceptedSuggestion,
@@ -412,9 +414,18 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       }
 
       const details = await getDayAttemptDetails(db, attemptId);
-      const answered = (details?.answers || []).map(mapAnswerRow);
+      const rawAnswers = details?.answers || [];
+      const answered = rawAnswers.map(mapAnswerRow);
       const openedMs = await getQuestionOpenedAtMs(db, attemptId, answered.length);
       const pendingQuestionOpened = Number.isFinite(openedMs);
+      // Zagrij cache odmah na startu — prvi answer ne ide po Postgres za attempt red.
+      const startedAttempt = await getAttemptForUser(db, attemptId, req.user.id);
+      if (startedAttempt) {
+        rememberAttemptLive(startedAttempt);
+        const lastRaw = rawAnswers[rawAnswers.length - 1];
+        const lastMs = Date.parse(String(lastRaw?.answered_at || ""));
+        if (Number.isFinite(lastMs)) seedAttemptLiveLastAnswered(attemptId, lastMs);
+      }
 
       return res.json({
         success: true,
@@ -526,10 +537,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const question = getFullQuestion(dayKey, questionIndex);
       if (!question) return apiFail(res, 404, "Pitanje nije pronađeno.");
 
-      const [attempt, openedMs] = await Promise.all([
-        getAttemptForUser(db, attemptId, req.user.id),
-        getQuestionOpenedAtMs(db, attemptId, questionIndex),
-      ]);
+      // Cache-first: nakon start/open nema SELECT na attempt/opens prije save-a.
+      const attempt = await getAttemptForUser(db, attemptId, req.user.id);
       if (!attempt) return apiFail(res, 403, "Pokušaj nije pronađen.");
       if (attempt.day_key !== dayKey) return apiFail(res, 400, "Dan ne odgovara pokušaju.");
       if (attempt.completed) {
@@ -539,10 +548,11 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
       }
 
-      const fallbackMs = Number.isFinite(openedMs)
-        ? NaN
+      // Cache hit = 0 RTT; inače jedan SELECT na opens (npr. resume / test bez /question-open).
+      const openedMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
+      const serverAnchorMs = Number.isFinite(openedMs)
+        ? openedMs
         : await getQuestionTimingAnchorMs(db, attemptId, questionIndex, attempt);
-      const serverAnchorMs = Number.isFinite(openedMs) ? openedMs : fallbackMs;
       if (!Number.isFinite(serverAnchorMs)) {
         return apiFail(res, 400, "Prethodno pitanje nije odgovoreno.", "OUT_OF_ORDER");
       }

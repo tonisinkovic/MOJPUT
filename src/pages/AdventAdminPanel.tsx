@@ -891,8 +891,8 @@ export default function AdventAdminPanel() {
             <h1 className="text-3xl font-extrabold">Admin Panel — Adventska Liga</h1>
             <p className="mt-1 text-sm text-muted-foreground">Upravljanje sezonom, danima i pitanjima</p>
             <p className="mt-2 max-w-xl text-xs text-muted-foreground">
-              Spremanje piše JSON na disk ovog poslužitelja. Na produkciji se te izmjene gube pri sljedećem deployu —
-              vrati ih u git (`advent-days.json`, `scoring.json`, `prizes-partners.json`) prije redeploya.
+              Spremanje dana i pitanja ima prednost nad datotekom u gitu: ide u bazu (`advent_day_packages`) i ostaje
+              nakon redeploya. Kviz sutra prikazuje admin paket, ne staru verziju iz `advent-days.json`.
             </p>
           </div>
           <div className="flex items-center gap-2">
