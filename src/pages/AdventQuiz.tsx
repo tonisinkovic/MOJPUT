@@ -118,7 +118,7 @@ const AdventQuiz = () => {
       return;
     }
     warmupAdventDb(true);
-    const id = window.setInterval(() => warmupAdventDb(true), 12_000);
+    const id = window.setInterval(() => warmupAdventDb(true), 5_000);
     return () => window.clearInterval(id);
   }, [phase]);
 
@@ -373,11 +373,7 @@ const AdventQuiz = () => {
     setSubmitError(null);
     setPhase("submitting");
     try {
-      // Kratko pričekaj open (do 200 ms) da server cache ima sidro — ne blokiraj dulje.
-      await Promise.race([
-        openWaitRef.current.catch(() => null),
-        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 200)),
-      ]);
+      // Ne čekaj question-open — bodovi idu po questionShownAt; open ne smije kočiti feedback.
       const shownIso = displayedAtRef.current || new Date().toISOString();
       const shownMs = Date.parse(shownIso);
       let answeredMs = Date.now();

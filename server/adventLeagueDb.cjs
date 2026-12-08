@@ -761,6 +761,7 @@ module.exports = {
   openAdventQuestion,
   rememberAttemptLive,
   seedAttemptLiveLastAnswered,
+  bumpAttemptLiveAfterAnswer,
   invalidateAttemptLiveCache,
   isMissingTableError,
 };

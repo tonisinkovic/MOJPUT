@@ -239,6 +239,43 @@ export async function apiPost<T>(
   }
 }
 
+/**
+ * Kviz POST bez CORS preflighta: text/plain + __token u bodyju (bez Authorization headera).
+ * Na Render free tieru OPTIONS inače često traje 3–10 s po odgovoru.
+ */
+export async function apiPostAdventFast<T>(
+  url: string,
+  body: unknown,
+  options?: { timeoutMs?: number },
+): Promise<ApiResponse<T>> {
+  if (import.meta.env.DEV) {
+    return apiPost<T>(url, body, options);
+  }
+  try {
+    const token = getStoredAuthToken();
+    const payload =
+      token && body && typeof body === "object" && !Array.isArray(body)
+        ? { ...(body as Record<string, unknown>), __token: token }
+        : body;
+    const res = await fetchWithTimeout(
+      `${API_BASE_URL}${url}`,
+      {
+        method: "POST",
+        credentials: "omit",
+        headers: {
+          "Content-Type": "text/plain;charset=UTF-8",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload ?? {}),
+      },
+      options?.timeoutMs ?? 18_000,
+    );
+    return parseJson<T>(res, url);
+  } catch (err) {
+    return { success: false, message: networkErrorMessage(err), code: "NETWORK_ERROR" };
+  }
+}
+
 export async function apiPatch<T>(url: string, body: unknown): Promise<ApiResponse<T>> {
   try {
     const res = await fetchApi(`${API_BASE_URL}${url}`, {
@@ -289,7 +326,7 @@ export function warmupApiHealth(force = false): void {
 }
 
 let lastAdventWarmAt = 0;
-const ADVENT_WARM_COOLDOWN_MS = 12_000;
+const ADVENT_WARM_COOLDOWN_MS = 4_000;
 
 /**
  * Probudi Render + Postgres (za razliku od /api/health koji ne dira bazu).

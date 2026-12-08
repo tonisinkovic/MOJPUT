@@ -24,13 +24,33 @@ const {
   getDayAttemptDetails,
   getUserAdventProgress,
   getQuestionOpenedAtMs,
+  getCachedQuestionOpenedAtMs,
   openAdventQuestion,
   rememberAttemptLive,
   seedAttemptLiveLastAnswered,
+  bumpAttemptLiveAfterAnswer,
+  invalidateAttemptLiveCache,
   isMissingTableError,
   getQuestionAnswerRow,
   applyAcceptedSuggestion,
 } = require("./adventLeagueDb.cjs");
+
+/** Serijski persist po attemptu — feedback ide odmah, DB ne blokira UI. */
+const answerPersistByAttempt = new Map();
+
+function enqueueAnswerPersist(attemptId, task) {
+  const prev = answerPersistByAttempt.get(attemptId) || Promise.resolve();
+  const next = prev
+    .then(task, task)
+    .catch((err) => {
+      console.error("[advent/answer:persist]", err);
+    })
+    .finally(() => {
+      if (answerPersistByAttempt.get(attemptId) === next) answerPersistByAttempt.delete(attemptId);
+    });
+  answerPersistByAttempt.set(attemptId, next);
+  return next;
+}
 const {
   validateAdventClientQuestionStart,
   resolveAdventPlayerDurationMs,
@@ -576,8 +596,11 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
       }
 
-      // Cache hit = 0 RTT; inače jedan SELECT na opens (npr. resume / test bez /question-open).
-      const openedMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
+      // Cache / klijentski prikaz — izbjegni SELECT na opens dok igrač čeka feedback.
+      let openedMs = getCachedQuestionOpenedAtMs(attemptId, questionIndex);
+      if (!Number.isFinite(openedMs) && !req.body?.questionShownAt) {
+        openedMs = await getQuestionOpenedAtMs(db, attemptId, questionIndex);
+      }
       const serverAnchorMs = Number.isFinite(openedMs)
         ? openedMs
         : await getQuestionTimingAnchorMs(db, attemptId, questionIndex, attempt);
@@ -621,39 +644,51 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const isCorrect = graded.correct;
       const breakdown = graded.breakdown;
 
-      let progress;
-      const saveStarted = Date.now();
-      try {
-        progress = await saveQuestionAnswerAndProgress(db, {
-          attemptId,
-          userId: req.user.id,
-          dayKey,
-          questionIndex,
-          selectedAnswer,
-          isCorrect,
-          score: breakdown.totalScore,
-          durationMs,
-          prevAnswered: attempt.questions_answered,
-          prevCorrect: attempt.questions_correct,
-          prevTotalScore: attempt.total_score,
-          prevTotalDuration: attempt.total_duration_ms,
-        });
-      } catch (err) {
-        if (err?.code === "DUPLICATE_ANSWER") {
-          return apiFail(res, 409, "Na ovo pitanje je već odgovoreno.", "DUPLICATE_ANSWER");
-        }
-        if (err?.code === "OUT_OF_ORDER") {
-          return apiFail(res, 400, "Odgovori na pitanja redom.", "OUT_OF_ORDER");
-        }
-        throw err;
-      }
-      saveMs = Date.now() - saveStarted;
-      invalidateAdventLeaderboardCache();
+      const progress = {
+        answered: Number(attempt.questions_answered) + 1,
+        correct: Number(attempt.questions_correct) + (isCorrect ? 1 : 0),
+        totalScore: Number(attempt.total_score) + (Number(breakdown.totalScore) || 0),
+        totalDuration: Number(attempt.total_duration_ms) + (Number(durationMs) || 0),
+      };
+      // Optimistički bump cachea — sljedeće pitanje ne čeka Postgres.
+      bumpAttemptLiveAfterAnswer(attemptId, progress, receivedAtMs);
 
-      res.setHeader(
-        "Server-Timing",
-        `total;dur=${Date.now() - receivedAtMs}, save;dur=${saveMs}`,
-      );
+      const saveParams = {
+        attemptId,
+        userId: req.user.id,
+        dayKey,
+        questionIndex,
+        selectedAnswer,
+        isCorrect,
+        score: breakdown.totalScore,
+        durationMs,
+        prevAnswered: attempt.questions_answered,
+        prevCorrect: attempt.questions_correct,
+        prevTotalScore: attempt.total_score,
+        prevTotalDuration: attempt.total_duration_ms,
+      };
+
+      // Persist u pozadini (serijski po attemptu). Feedback ide odmah — DB wake više ne drži UI 5–10 s.
+      enqueueAnswerPersist(attemptId, async () => {
+        const saveStarted = Date.now();
+        try {
+          await saveQuestionAnswerAndProgress(db, saveParams);
+          invalidateAdventLeaderboardCache();
+          saveMs = Date.now() - saveStarted;
+        } catch (err) {
+          if (err?.code === "DUPLICATE_ANSWER" || err?.code === "OUT_OF_ORDER") return;
+          try {
+            await saveQuestionAnswerAndProgress(db, saveParams);
+            invalidateAdventLeaderboardCache();
+          } catch (err2) {
+            console.error("[advent/answer:persist:retry]", err2);
+            invalidateAttemptLiveCache(attemptId);
+            throw err2;
+          }
+        }
+      });
+
+      res.setHeader("Server-Timing", `total;dur=${Date.now() - receivedAtMs}, save;dur=0;desc="async"`);
       return res.json({
         success: true,
         data: {
@@ -767,6 +802,8 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const todayKey = localFirst ? dayKey : resolveTodayDayKey(getChatDayKey);
 
       if (!attemptId || !dayKey) return apiFail(res, 400, "Nedostaju podaci.");
+      // Pričekaj pozadinski persist odgovora prije finalnog zbrajanja.
+      await (answerPersistByAttempt.get(attemptId) || Promise.resolve());
       const openComplete = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
       if (!openComplete) {
         return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");

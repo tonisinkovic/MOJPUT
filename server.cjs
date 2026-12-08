@@ -569,6 +569,17 @@ function getAuthTokenFromRequest(req) {
   const raw = String(req.get("authorization") || req.get("Authorization") || "").trim();
   const m = raw.match(/^Bearer\s+(.+)$/i);
   if (m && m[1]) return m[1].trim();
+
+  // text/plain kviz POST (bez Authorization) — izbjegava CORS preflight (~3–10 s na Renderu).
+  // Cookie namjerno NE čitamo za text/plain (CSRF na simple request); samo token iz bodyja.
+  const contentType = String(req.get("content-type") || "").toLowerCase();
+  const textPlain = contentType.includes("text/plain");
+  if (textPlain) {
+    const fromBody = req.adventClientToken || req.body?.__token || req.body?.clientToken;
+    if (fromBody && String(fromBody).trim()) return String(fromBody).trim();
+    return null;
+  }
+
   const fromCookie = req.cookies?.[TOKEN_COOKIE];
   if (fromCookie && String(fromCookie).trim()) return String(fromCookie).trim();
   return null;
@@ -1513,8 +1524,27 @@ async function main() {
       ? cors(productionCorsOptions)
       : cors({ origin: true, ...corsShared }),
   );
-  app.use(express.json({ limit: "2mb" }));
   app.use(cookieParser());
+  app.use(express.json({ limit: "2mb" }));
+  // Simple-request body za kviz (Content-Type: text/plain) — bez CORS preflighta.
+  app.use(express.text({ type: "text/plain", limit: "2mb" }));
+  app.use((req, _res, next) => {
+    if (typeof req.body === "string" && req.body.trim()) {
+      try {
+        const parsed = JSON.parse(req.body);
+        if (parsed && typeof parsed === "object") req.body = parsed;
+      } catch {
+        /* ostavi string */
+      }
+    }
+    if (req.body && typeof req.body === "object") {
+      const t = req.body.__token || req.body.clientToken;
+      if (t) req.adventClientToken = String(t).trim();
+      delete req.body.__token;
+      delete req.body.clientToken;
+    }
+    next();
+  });
 
   const giveawayFile = path.join(__dirname, "data", "giveaway-entries.json");
   app.post("/api/giveaway", authMiddleware(db), (req, res) => {

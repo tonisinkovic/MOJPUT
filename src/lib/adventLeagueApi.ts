@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPatch, apiPost, type ApiResponse } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPostAdventFast, type ApiResponse } from "@/lib/api";
 import type { AdventLeaderboardEntry } from "@/lib/adventLeagueLeaderboard";
 
 export const ADVENT_QUESTIONS_PER_DAY = 10;
@@ -194,9 +194,10 @@ export async function adventStartDay(dayKey: string) {
 }
 
 export async function adventOpenQuestion(params: { attemptId: number; dayKey: string; questionIndex: number }) {
-  return apiPost<{ openedAt: string; serverNow: string; timeLimitSec: number; questionIndex: number }>(
+  return apiPostAdventFast<{ openedAt: string; serverNow: string; timeLimitSec: number; questionIndex: number }>(
     "/api/advent/question-open",
     params,
+    { timeoutMs: 12_000 },
   );
 }
 
@@ -205,7 +206,9 @@ export async function adventAcceptSuggestion(params: {
   dayKey: string;
   questionIndex: number;
 }) {
-  return apiPost<AdventAnswerResult>("/api/advent/answer/accept-suggestion", params);
+  return apiPostAdventFast<AdventAnswerResult>("/api/advent/answer/accept-suggestion", params, {
+    timeoutMs: 18_000,
+  });
 }
 
 export async function adventSubmitAnswer(params: {
@@ -218,8 +221,7 @@ export async function adventSubmitAnswer(params: {
   answeredAt?: string | null;
   timedOut?: boolean;
 }) {
-  // Kviz odgovor: ne čekaj Render wake timeout (45s) — brži fail/feedback.
-  return apiPost<AdventAnswerResult>("/api/advent/answer", params, { timeoutMs: 18_000 });
+  return apiPostAdventFast<AdventAnswerResult>("/api/advent/answer", params, { timeoutMs: 18_000 });
 }
 
 export async function adventWarmDb() {
