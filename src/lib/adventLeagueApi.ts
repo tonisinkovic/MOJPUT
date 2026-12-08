@@ -26,6 +26,13 @@ export type AdventAnsweredQuestion = {
   reportStatus?: "open" | "accepted" | "rejected" | null;
 };
 
+export type AdventIntegrityReviewNotice = {
+  title: string;
+  message: string;
+  threshold?: number;
+  totalScore?: number;
+};
+
 export type AdventStartPayload = {
   attemptId: number;
   dayKey: string;
@@ -36,6 +43,7 @@ export type AdventStartPayload = {
   totalQuestions: number;
   pendingQuestionOpened?: boolean;
   questionOpenedAt?: string | null;
+  integrityReviewNotice?: AdventIntegrityReviewNotice | null;
   serverNow: string;
 };
 

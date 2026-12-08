@@ -156,6 +156,10 @@ const {
   getUserLeagueJoinDayKey,
 } = require("./adventLeagueCatchUp.cjs");
 const {
+  INTEGRITY_REVIEW_DAY_KEY,
+  buildIntegrityReviewNotice,
+} = require("./adventLeagueIntegrity.cjs");
+const {
   getDrawStatusForUser,
   enterPrizeDraw,
   getDrawStats,
@@ -427,6 +431,17 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         if (Number.isFinite(lastMs)) seedAttemptLiveLastAnswered(attemptId, lastMs);
       }
 
+      const alreadyStarted = answered.length > 0 || pendingQuestionOpened;
+      let integrityReviewNotice = null;
+      if (!alreadyStarted && dayKey === INTEGRITY_REVIEW_DAY_KEY) {
+        const progress = await getUserAdventProgress(db, req.user.id);
+        integrityReviewNotice = buildIntegrityReviewNotice({
+          dayKey,
+          totalScore: progress.totalScore,
+          alreadyStarted: false,
+        });
+      }
+
       return res.json({
         success: true,
         data: {
@@ -439,6 +454,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
           totalQuestions: questionCount,
           pendingQuestionOpened,
           questionOpenedAt: pendingQuestionOpened ? new Date(openedMs).toISOString() : null,
+          integrityReviewNotice,
           serverNow: new Date().toISOString(),
         },
       });

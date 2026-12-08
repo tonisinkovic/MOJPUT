@@ -6,6 +6,7 @@ import { AdventPageSeo } from "@/components/advent/AdventPageSeo";
 import { AdventThemeWrapper } from "@/components/advent/AdventThemeWrapper";
 import { AdventQuizConfirmPanel } from "@/components/advent-quiz/AdventQuizConfirmPanel";
 import { AdventQuizReadyCard } from "@/components/advent-quiz/AdventQuizReadyCard";
+import { AdventQuizIntegrityNotice } from "@/components/advent-quiz/AdventQuizIntegrityNotice";
 import { AdventQuizDayResults } from "@/components/advent-quiz/AdventQuizDayResults";
 import { AdventQuizFeedbackCard } from "@/components/advent-quiz/AdventQuizFeedbackCard";
 import { AdventQuizProgress } from "@/components/advent-quiz/AdventQuizProgress";
@@ -28,6 +29,7 @@ import {
   type AdventAnswerResult,
   type AdventClientQuestion,
   type AdventCompletePayload,
+  type AdventIntegrityReviewNotice,
 } from "@/lib/adventLeagueApi";
 import {
   allQuestionsAnswered,
@@ -73,6 +75,7 @@ const AdventQuiz = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [loginRequired, setLoginRequired] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
+  const [integrityNotice, setIntegrityNotice] = useState<AdventIntegrityReviewNotice | null>(null);
 
   const [dayKey, setDayKey] = useState<string | null>(null);
   const [dayNumber, setDayNumber] = useState(1);
@@ -285,6 +288,7 @@ const AdventQuiz = () => {
       setQuestions(data.questions);
       const merged = mergeAnsweredFromServer(data.answered);
       setAnsweredMap(merged);
+      setIntegrityNotice(data.integrityReviewNotice || null);
 
       const total = data.questions.length || data.totalQuestions || ADVENT_QUESTIONS_PER_DAY;
       if (data.completed || allQuestionsAnswered(merged, total)) {
@@ -303,7 +307,7 @@ const AdventQuiz = () => {
       const next = firstUnansweredIndex(merged, total);
       if (next === 0 && !data.pendingQuestionOpened) {
         setCurrentIndex(0);
-        setPhase("ready");
+        setPhase(data.integrityReviewNotice ? "integrityNotice" : "ready");
         return;
       }
       if (!quizStartedTracked.current) {
@@ -494,6 +498,17 @@ const AdventQuiz = () => {
             </div>
 
             {phase === "loading" || phase === "completing" ? <AdventQuizLoading /> : null}
+
+            {phase === "integrityNotice" && integrityNotice ? (
+              <AdventQuizIntegrityNotice
+                title={integrityNotice.title}
+                message={integrityNotice.message}
+                onContinue={() => {
+                  setIntegrityNotice(null);
+                  setPhase("ready");
+                }}
+              />
+            ) : null}
 
             {phase === "ready" && dayKey ? (
               <AdventQuizReadyCard
