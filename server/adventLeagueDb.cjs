@@ -172,6 +172,68 @@ async function saveQuestionAnswerAndProgress(db, params) {
     throw err;
   }
 
+  const answered = Number(prevAnswered) + 1;
+  const correct = Number(prevCorrect) + (isCorrect ? 1 : 0);
+  const totalScore = Number(prevTotalScore) + (Number(score) || 0);
+  const totalDuration = Number(prevTotalDuration) + (Number(durationMs) || 0);
+  const answeredAt = new Date().toISOString();
+
+  // Jedna transakcija = manje round-tripova do Postgresa dok igrač čeka feedback.
+  if (typeof db.withTransaction === "function") {
+    try {
+      await db.withTransaction(async (tx) => {
+        await qRun(
+          tx,
+          `
+          INSERT INTO advent_question_answers
+            (attempt_id, user_id, day_key, question_index, selected_answer, is_correct, score, duration_ms, answered_at)
+          VALUES (?, ?, ?, ?, ?, CASE WHEN ? <> 0 THEN TRUE ELSE FALSE END, ?, ?, ?)
+        `,
+          attemptId,
+          userId,
+          dayKey,
+          questionIndex,
+          selectedAnswer,
+          isCorrect ? 1 : 0,
+          score,
+          durationMs,
+          answeredAt,
+        );
+        const bump = await qRun(
+          tx,
+          `
+          UPDATE advent_day_attempts
+          SET
+            questions_answered = ?,
+            questions_correct = ?,
+            total_score = ?,
+            total_duration_ms = ?
+          WHERE id = ? AND questions_answered = ? AND NOT completed
+        `,
+          answered,
+          correct,
+          totalScore,
+          totalDuration,
+          attemptId,
+          questionIndex,
+        );
+        if (bump && bump.changes != null && bump.changes === 0) {
+          const err = new Error("Odgovori na pitanja redom.");
+          err.code = "OUT_OF_ORDER";
+          throw err;
+        }
+      });
+      return { answered, correct, totalScore, totalDuration };
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        const dup = new Error(`Question ${questionIndex} already answered for this attempt.`);
+        dup.code = "DUPLICATE_ANSWER";
+        throw dup;
+      }
+      throw err;
+    }
+  }
+
   await saveQuestionAnswer(db, {
     attemptId,
     userId,
@@ -182,11 +244,6 @@ async function saveQuestionAnswerAndProgress(db, params) {
     score,
     durationMs,
   });
-
-  const answered = Number(prevAnswered) + 1;
-  const correct = Number(prevCorrect) + (isCorrect ? 1 : 0);
-  const totalScore = Number(prevTotalScore) + (Number(score) || 0);
-  const totalDuration = Number(prevTotalDuration) + (Number(durationMs) || 0);
 
   const bump = await qRun(
     db,

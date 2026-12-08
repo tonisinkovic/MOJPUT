@@ -630,12 +630,44 @@ function clearAuthCookie(res, req) {
   }
 }
 
+/** Kratki cache auth retka — kviz šalje answer/open svako pitanje; bez ovoga svaki klik ide u Postgres. */
+const AUTH_USER_CACHE_TTL_MS = 45_000;
+/** @type {Map<string, { at: number, user: object }>} */
+const authUserByToken = new Map();
+
+function readCachedAuthUser(token) {
+  const hit = authUserByToken.get(token);
+  if (!hit) return null;
+  if (Date.now() - hit.at > AUTH_USER_CACHE_TTL_MS) {
+    authUserByToken.delete(token);
+    return null;
+  }
+  return hit.user;
+}
+
+function writeCachedAuthUser(token, user) {
+  authUserByToken.set(token, { at: Date.now(), user });
+  if (authUserByToken.size > 500) {
+    const oldest = authUserByToken.keys().next().value;
+    if (oldest != null) authUserByToken.delete(oldest);
+  }
+}
+
+function clearCachedAuthUser(token) {
+  if (token) authUserByToken.delete(token);
+}
+
 function authMiddleware(db) {
   return async (req, res, next) => {
     const token = getAuthTokenFromRequest(req);
     if (!token) return res.status(401).json({ success: false, message: "Nisi prijavljen." });
 
     try {
+      const cached = readCachedAuthUser(token);
+      if (cached) {
+        req.user = cached;
+        return next();
+      }
       const decoded = jwt.verify(token, JWT_SECRET);
       const user = await db
         .prepare(
@@ -650,9 +682,11 @@ function authMiddleware(db) {
           code: "EMAIL_NOT_VERIFIED",
         });
       }
+      writeCachedAuthUser(token, user);
       req.user = user;
       next();
     } catch {
+      clearCachedAuthUser(token);
       return res.status(401).json({ success: false, message: "Sesija je istekla ili nije važeća." });
     }
   };
@@ -1980,6 +2014,7 @@ async function main() {
   });
 
   app.post("/api/auth/logout", (req, res) => {
+    clearCachedAuthUser(getAuthTokenFromRequest(req));
     clearAuthCookie(res, req);
     return res.json({ success: true });
   });

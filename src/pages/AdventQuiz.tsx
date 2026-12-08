@@ -43,6 +43,7 @@ import { adventSlideLeft } from "@/lib/adventMotion";
 import { runAdventReferralCapture } from "@/lib/adventLeagueReferral";
 import { ADVENT_MIN_DURATION_MS } from "@/lib/adventLeagueScoring";
 import { authMe, userFromAuthMe } from "@/lib/auth";
+import { warmupApiHealth } from "@/lib/api";
 import { trackAdventQuizCompleted, trackAdventQuizStarted } from "@/lib/adventLeagueAnalytics";
 
 function getDayNumberFromKey(dayKey: string): number {
@@ -101,6 +102,14 @@ const AdventQuiz = () => {
     void runAdventReferralCapture(location.search, location.pathname);
   }, [location.pathname, location.search]);
 
+  // Drži Render budnim dok traje kviz — inače prvi answer nakon pauze ide 1–2 s.
+  useEffect(() => {
+    if (phase !== "playing" && phase !== "confirm" && phase !== "submitting" && phase !== "feedback") return;
+    warmupApiHealth(true);
+    const id = window.setInterval(() => warmupApiHealth(true), 40_000);
+    return () => window.clearInterval(id);
+  }, [phase]);
+
   const answeredCount = useMemo(() => Object.keys(answeredMap).length, [answeredMap]);
   const bonusApart = quizCountsBonusApart(dayKey);
   const scoredTotal = scoredQuestionTotal(dayKey, questions);
@@ -148,14 +157,19 @@ const AdventQuiz = () => {
         openWaitRef.current = Promise.resolve(ids.openedAt);
         return;
       }
-      setClockReady(false);
-      setQuestionStartedAtMs(null);
-      questionStartedAtIso.current = null;
+      // Lokalni sat odmah — ne čekaj Render round-trip prije nego igrač vidi timer.
+      const localNow = Date.now();
+      const localIso = new Date(localNow).toISOString();
+      displayedAtRef.current = localIso;
+      setQuestionStartedAtMs(localNow);
+      questionStartedAtIso.current = localIso;
+      setClockReady(true);
       openWaitRef.current = adventOpenQuestion({ attemptId: attempt, dayKey: day, questionIndex: index }).then((open) => {
         if (gen !== openGen.current) return questionStartedAtIso.current;
-        if (isApiError(open) || !open.data?.openedAt) return null;
-        if (submittingRef.current) return open.data.openedAt;
-        return commitClock(open.data.openedAt, open.data.serverNow);
+        if (isApiError(open) || !open.data?.openedAt) return questionStartedAtIso.current;
+        // Server sidro uskladi u pozadini; bodovi i dalje koriste questionShownAt/answeredAt s klijenta.
+        if (!submittingRef.current) commitClock(open.data.openedAt, open.data.serverNow);
+        return open.data.openedAt;
       });
     },
     [attemptId, dayKey, commitClock],

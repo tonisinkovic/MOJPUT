@@ -1105,6 +1105,49 @@ function createPgDriver(connectionString) {
         [userId, day],
       );
     },
+    async withTransaction(fn) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const tx = {
+          prepare(sql) {
+            return {
+              get: async (...params) => {
+                const r = await client.query(toPgSql(sql), params);
+                return r.rows[0] ?? null;
+              },
+              all: async (...params) => {
+                const r = await client.query(toPgSql(sql), params);
+                return r.rows;
+              },
+              run: async (...params) => {
+                assertNoDestructiveUsersSql(sql, "postgres.tx.run");
+                let text = toPgSql(sql);
+                if (needsReturningId(sql)) text = `${text.trim()} RETURNING id`;
+                const r = await client.query(text, params);
+                const id = r.rows[0]?.id;
+                return {
+                  lastInsertRowid: id != null ? Number(id) : 0,
+                  changes: r.rowCount ?? 0,
+                };
+              },
+            };
+          },
+        };
+        const out = await fn(tx);
+        await client.query("COMMIT");
+        return out;
+      } catch (err) {
+        try {
+          await client.query("ROLLBACK");
+        } catch {
+          /* ignore */
+        }
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
   };
 
   return wrapPrepare(driver);
