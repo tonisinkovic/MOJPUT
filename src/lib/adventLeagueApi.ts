@@ -229,7 +229,8 @@ export async function adventWarmDb() {
 }
 
 export async function adventCompleteDay(params: { attemptId: number; dayKey: string }) {
-  return apiPost<AdventCompletePayload>("/api/advent/complete", params);
+  // Ista brza putanja kao answer — bez CORS preflighta koji na Renderu često uspori završetak.
+  return apiPostAdventFast<AdventCompletePayload>("/api/advent/complete", params, { timeoutMs: 25_000 });
 }
 
 export async function adventReportAnswer(answerId: number) {

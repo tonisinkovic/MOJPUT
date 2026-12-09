@@ -41,15 +41,23 @@ const answerPersistByAttempt = new Map();
 function enqueueAnswerPersist(attemptId, task) {
   const prev = answerPersistByAttempt.get(attemptId) || Promise.resolve();
   const next = prev
-    .then(task, task)
-    .catch((err) => {
-      console.error("[advent/answer:persist]", err);
-    })
+    .catch(() => null)
+    .then(task)
     .finally(() => {
       if (answerPersistByAttempt.get(attemptId) === next) answerPersistByAttempt.delete(attemptId);
     });
   answerPersistByAttempt.set(attemptId, next);
   return next;
+}
+
+async function flushAnswerPersists(attemptId) {
+  const pending = answerPersistByAttempt.get(attemptId);
+  if (!pending) return;
+  try {
+    await pending;
+  } catch (err) {
+    console.error("[advent/complete:flush]", err);
+  }
 }
 const {
   validateAdventClientQuestionStart,
@@ -805,8 +813,14 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       const todayKey = localFirst ? dayKey : resolveTodayDayKey(getChatDayKey);
 
       if (!attemptId || !dayKey) return apiFail(res, 400, "Nedostaju podaci.");
-      // Pričekaj pozadinski persist odgovora prije finalnog zbrajanja.
-      await (answerPersistByAttempt.get(attemptId) || Promise.resolve());
+      const questionCount = questionTotalForDay(dayKey);
+      if (!questionCount) return apiFail(res, 500, "Pitanja za ovaj dan nisu dostupna.");
+
+      // Flush async answer persist, pa provjeri DB (ne in-memory cache) — inače complete
+      // može proći dok zadnji INSERT još nije upisan i bodovi nestanu.
+      await flushAnswerPersists(attemptId);
+      invalidateAttemptLiveCache(attemptId);
+
       const openComplete = await isDayKeyPlayableForUser(db, req.user.id, dayKey, todayKey);
       if (!openComplete) {
         return apiFail(res, 403, "Kviz nije otvoren za ovaj dan.", "DAY_NOT_OPEN");
@@ -815,15 +829,22 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         return apiFail(res, 403, "Današnji kviz još nije otvoren.", "DAY_NOT_OPEN");
       }
 
-      const attempt = await getAttemptForUser(db, attemptId, req.user.id);
+      let attempt = await getAttemptForUser(db, attemptId, req.user.id);
       if (!attempt) return apiFail(res, 403, "Pokušaj nije pronađen.");
       if (attempt.day_key !== dayKey) return apiFail(res, 400, "Dan ne odgovara pokušaju.");
 
       if (attempt.completed) {
         return apiFail(res, 409, "Kviz je već završen.", "ALREADY_COMPLETED");
       }
-      const questionCount = questionTotalForDay(dayKey);
-      if (attempt.questions_answered < questionCount) {
+
+      let progress = await updateDayAttemptProgress(db, attemptId);
+      for (let retry = 0; retry < 4 && progress.answered < questionCount; retry += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        await flushAnswerPersists(attemptId);
+        invalidateAttemptLiveCache(attemptId);
+        progress = await updateDayAttemptProgress(db, attemptId);
+      }
+      if (progress.answered < questionCount) {
         return apiFail(
           res,
           400,
@@ -841,6 +862,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         throw err;
       }
       invalidateAdventLeaderboardCache();
+      invalidateAttemptLiveCache(attemptId);
 
       const details = await getDayAttemptDetails(db, attemptId);
       return res.json({
