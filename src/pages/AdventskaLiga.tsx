@@ -33,6 +33,7 @@ import { listQuizDayKeys } from "@/lib/adventSeasonConfig";
 import season from "@/data/advent-league/season.json";
 import { trackAdventCtaClick, trackAdventLandingView } from "@/lib/adventLeagueAnalytics";
 import { runAdventReferralCapture } from "@/lib/adventLeagueReferral";
+import { warmupAdventDb } from "@/lib/api";
 
 const AdventskaLiga = () => {
   const navigate = useNavigate();
@@ -70,6 +71,12 @@ const AdventskaLiga = () => {
   useEffect(() => {
     void runAdventReferralCapture(location.search, location.pathname);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    warmupAdventDb(true);
+    const id = window.setInterval(() => warmupAdventDb(true), 45_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   useEffect(() => {
     trackAdventLandingView({ logged_in: Boolean(user), season_phase: phase });

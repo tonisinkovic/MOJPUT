@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { warmupApiHealth } from "@/lib/api";
+import { warmupAdventDb, warmupApiHealth } from "@/lib/api";
 import { startJuniorCloudSync } from "@/lib/juniorCloud";
 import Index from "./pages/Index";
 import ScrollToTop from "./components/ScrollToTop";
@@ -85,6 +85,7 @@ const AnalyticsPageTracker = () => {
 
 const ApiWarmup = () => {
   const location = useLocation();
+  const onAdvent = /^\/adventska-liga(\/|$)/.test(location.pathname);
 
   useEffect(() => {
     warmupApiHealth();
@@ -94,7 +95,17 @@ const ApiWarmup = () => {
     if (/^\/(prijava|registracija|zaboravljena-lozinka|verify|adventska-liga)(\/|$)/.test(location.pathname)) {
       warmupApiHealth(true);
     }
-  }, [location.pathname]);
+    if (onAdvent) {
+      warmupAdventDb(true);
+    }
+  }, [location.pathname, onAdvent]);
+
+  // Dok je korisnik na advent ligi, dira Postgres (Neon free inače zaspi nakon 5 min).
+  useEffect(() => {
+    if (!onAdvent) return;
+    const id = window.setInterval(() => warmupAdventDb(true), 45_000);
+    return () => window.clearInterval(id);
+  }, [onAdvent]);
 
   return null;
 };

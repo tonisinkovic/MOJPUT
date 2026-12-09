@@ -1022,14 +1022,30 @@ function createPgDriver(connectionString) {
 
   const pool = new Pool(poolConfig);
 
-  // Drži Postgres budnim dok Render proces živi (Neon/Render free inače „zaspe” → prvi answer 5–10 s).
-  const pgKeepAliveMs = Math.max(10_000, Number(process.env.MOJPUT_PG_KEEPALIVE_MS) || 25_000);
-  const pgKeepAlive = setInterval(() => {
-    pool.query("SELECT 1").catch(() => {
-      /* tiho — sljedeći pravi upit će ponovno pokušati */
-    });
-  }, pgKeepAliveMs);
+  // Drži Neon budnim dok Render Starter proces živi (Free Neon scale-to-zero = 5 min).
+  // Interval < 5 min; default 90 s da ne spamamo CU, a baza ne stigne zaspati.
+  const pgKeepAliveMs = Math.max(30_000, Number(process.env.MOJPUT_PG_KEEPALIVE_MS) || 90_000);
+  let pgKeepAliveFails = 0;
+  const pingPg = () => {
+    pool
+      .query("SELECT 1")
+      .then(() => {
+        if (pgKeepAliveFails > 0) {
+          console.log("[config] Postgres keepalive opet OK nakon", pgKeepAliveFails, "failova");
+        }
+        pgKeepAliveFails = 0;
+      })
+      .catch((err) => {
+        pgKeepAliveFails += 1;
+        if (pgKeepAliveFails === 1 || pgKeepAliveFails % 5 === 0) {
+          console.warn("[config] Postgres keepalive fail:", err?.message || err);
+        }
+      });
+  };
+  pingPg();
+  const pgKeepAlive = setInterval(pingPg, pgKeepAliveMs);
   if (typeof pgKeepAlive.unref === "function") pgKeepAlive.unref();
+  console.log(`[config] Postgres keepalive svakih ${Math.round(pgKeepAliveMs / 1000)}s`);
 
   const driver = {
     isPostgres: true,
