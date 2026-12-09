@@ -181,11 +181,12 @@ const AdventQuiz = () => {
         if (isApiError(open) || !open.data?.openedAt) return questionStartedAtIso.current;
         const serverOpenMs = Date.parse(open.data.openedAt);
         const localMs = Date.parse(questionStartedAtIso.current || "");
-        // Nikad ne pomiči sat unatrag (stari opened_at krade sekunde i onemogućuje pune bodove).
+        // Lokalni prikaz je istina. Ne pomiči sat naprijed (kasni open krade sekunde)
+        // niti unatrag (stari opened_at). Server sidro ostaje samo za fallback bodovanja.
         if (
           Number.isFinite(serverOpenMs) &&
           Number.isFinite(localMs) &&
-          serverOpenMs < localMs - 250
+          Math.abs(serverOpenMs - localMs) > 250
         ) {
           return open.data.openedAt;
         }

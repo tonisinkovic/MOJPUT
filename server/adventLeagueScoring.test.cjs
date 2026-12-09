@@ -83,11 +83,12 @@ describe("adventLeagueScoring", () => {
   });
 
   describe("validateAdventClientQuestionStart", () => {
-    it("odbija početak prije server sidra", () => {
+    it("dopušta lokalni start do 60s prije server opena (Render RTT)", () => {
       const submit = Date.now();
       const anchor = submit - 4000;
       assert.equal(validateAdventClientQuestionStart(anchor, anchor, submit), null);
-      assert.ok(validateAdventClientQuestionStart(anchor - 20_000, anchor, submit));
+      assert.equal(validateAdventClientQuestionStart(anchor - 20_000, anchor, submit), null);
+      assert.ok(validateAdventClientQuestionStart(anchor - 90_000, anchor, submit));
     });
   });
 

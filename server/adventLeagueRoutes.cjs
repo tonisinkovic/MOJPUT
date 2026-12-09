@@ -607,8 +607,11 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
       if (!Number.isFinite(serverAnchorMs)) {
         return apiFail(res, 400, "Prethodno pitanje nije odgovoreno.", "OUT_OF_ORDER");
       }
+      const shownAtMs = parseIsoMs(req.body?.questionShownAt);
       const clientStartedMs = parseIsoMs(questionStartedAt);
-      const clientTimingError = validateAdventClientQuestionStart(clientStartedMs, serverAnchorMs, receivedAtMs);
+      // Preferiraj trenutak prikaza na klijentu — lokalni timer kreće prije question-open RTT-a.
+      const timingBaseMs = Number.isFinite(shownAtMs) ? shownAtMs : clientStartedMs;
+      const clientTimingError = validateAdventClientQuestionStart(timingBaseMs, serverAnchorMs, receivedAtMs);
       if (clientTimingError) return apiFail(res, 400, clientTimingError, "INVALID_TIMING");
 
       const limitMs = resolveTimeLimitSec(question) * 1000;
@@ -616,7 +619,7 @@ function registerAdventLeagueRoutes(app, db, { authMiddleware, optionalAuthMiddl
         resolveAdventPlayerDurationMs({
           openedAtMs: serverAnchorMs,
           receivedAtMs,
-          shownAtMs: parseIsoMs(req.body?.questionShownAt),
+          shownAtMs,
           answeredAtMs: parseIsoMs(req.body?.answeredAt),
           limitMs,
           timedOut,

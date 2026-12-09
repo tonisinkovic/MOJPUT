@@ -7,6 +7,8 @@ const ADVENT_DURATION_CAP_MS = 120_000;
 const ADVENT_MIN_DURATION_MS = 500;
 const ADVENT_MAX_START_AGE_MS = 15 * 60 * 1000;
 const ADVENT_CLIENT_CLOCK_SKEW_MS = 5_000;
+/** Lokalni timer kreće prije nego question-open stigne s Rendera (cold start često 5–20 s). */
+const ADVENT_CLIENT_OPEN_RTT_SLACK_MS = 60_000;
 const SCORING_PATH = path.join(__dirname, "..", "src", "data", "advent-league", "scoring.json");
 
 const DEFAULT_CONFIG = {
@@ -98,7 +100,8 @@ function validateAdventSubmitTiming(startedAtMs, submittedAtMs) {
 function validateAdventClientQuestionStart(clientStartedMs, serverAnchorMs, submittedAtMs) {
   if (!Number.isFinite(clientStartedMs)) return null;
   if (!Number.isFinite(serverAnchorMs)) return "Nedostaje referentno vrijeme pitanja.";
-  if (clientStartedMs < serverAnchorMs - ADVENT_CLIENT_CLOCK_SKEW_MS) {
+  // Klijent smije biti ranije od server opena — open RTT na free tieru nije greška igrača.
+  if (clientStartedMs < serverAnchorMs - ADVENT_CLIENT_OPEN_RTT_SLACK_MS) {
     return "Nevaljano vrijeme početka pitanja.";
   }
   if (clientStartedMs > submittedAtMs + ADVENT_CLIENT_CLOCK_SKEW_MS) {
@@ -153,6 +156,7 @@ module.exports = {
   ADVENT_MIN_DURATION_MS,
   ADVENT_MAX_START_AGE_MS,
   ADVENT_CLIENT_CLOCK_SKEW_MS,
+  ADVENT_CLIENT_OPEN_RTT_SLACK_MS,
   ADVENT_QUESTIONS_PER_DAY: 10,
   capAdventDurationMs,
   computeAdventDayScore,
