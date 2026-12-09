@@ -190,7 +190,8 @@ export async function adventFetchProfile() {
 }
 
 export async function adventStartDay(dayKey: string) {
-  return apiPost<AdventStartPayload>("/api/advent/start", { dayKey });
+  // Bez CORS preflighta — start inače čeka OPTIONS+POST na Renderu.
+  return apiPostAdventFast<AdventStartPayload>("/api/advent/start", { dayKey }, { timeoutMs: 25_000 });
 }
 
 export async function adventOpenQuestion(params: { attemptId: number; dayKey: string; questionIndex: number }) {
