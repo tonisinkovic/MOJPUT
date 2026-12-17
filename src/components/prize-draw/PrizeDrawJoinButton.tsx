@@ -80,7 +80,7 @@ export function PrizeDrawJoinButton({
   const copy = (
     <span className="min-w-0">
       <span className="block text-sm font-extrabold leading-tight sm:text-base">
-        {entered ? "Prijavljen/a si u nagradnu igru" : "Sudjeluj u nagradnoj igri"}
+        {entered ? "Prijavljen/a si u nagradnu igru (dres)" : "Sudjeluj u nagradnoj igri za dres"}
       </span>
       <span className="mt-0.5 block text-xs font-semibold leading-snug text-[hsl(28_45%_12%/0.75)]">
         {message || "Jedan klik sprema tvoj MojPut račun u listu sudionika. Ne donosi bodove."}

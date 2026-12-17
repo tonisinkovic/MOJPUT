@@ -284,6 +284,8 @@ export type AdventAdminDrawWinner = {
 
 export type AdventAdminDrawStats = {
   entrantCount: number;
+  /** Zbroj ulaza u bubnju (ponderirano bodovima lige). */
+  ticketPoolSize?: number;
   recentWinners: AdventAdminDrawWinner[];
 };
 

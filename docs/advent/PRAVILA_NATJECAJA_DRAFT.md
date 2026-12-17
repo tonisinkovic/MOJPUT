@@ -134,7 +134,7 @@ Predložena struktura (uskladiti s partnerima i stvarnim nagradama):
 |-----------|------------------|
 | Ukupna ljestvica sezone | Najviši zbroj bodova na kraju sezone među kvalificiranim sudionicima |
 | Dnevna ljestvica | Najbolji rezultat određenog dana [ako postoje dnevne nagrade] |
-| Nagradno izvlačenje | Među svim sudionicima koji ispunjavaju uvjete [npr. završili min. X dana] — **[PRAVNO DOVRŠITI mehanizam izvlačenja]** |
+| Nagradno izvlačenje (potpisani dres) | Među svim sudionicima **prijavljenima u nagradnu igru**. Dobitnik se bira nasumično iz bubnja. Broj ulaza ovisi o ukupnim bodovima lige (zbroj završenih dana): **1** ulaz (zadano); **više od 5000** → 2 ulaza; **više od 10 000** → 3; **više od 13 000** → 4; **više od 15 000** → 6 ulaza. Nagradna igra ne dodaje bodove na ljestvicu. |
 
 Sudionik mora biti **kvalificiran**: račun u dobrom stanju, bez diskvalifikacije, nagrade nisu demo — **[dopuniti listu uvjeta]**.
 
@@ -163,7 +163,13 @@ Nema nasumičnog ždrijeba pri rangiranju na ljestvici.
 ## 10. Nagrade
 
 - Opis nagrada objavljen je na `/adventska-liga` (sekcija nagrada i partnera), upravljiv kroz admin sustav.
-- **Trenutno stanje sustava:** mogući **demo** podaci označeni kao takvi dok organizator ne unese stvarne nagrade i partnere.
+- **Glavna nagrada nagradne igre:** potpisani dres Hrvatske nogometne reprezentacije — može se osvojiti **samo** sudjelovanjem u nagradnoj igri (prijava na ligi / početnoj).
+- **Ulazi u bubanj** (za prijavljene sudionike), prema ukupnim bodovima lige:
+  - do 5000 (uključivo) → **1** ulaz
+  - više od 5000 → **2** ulaza
+  - više od 10 000 → **3** ulaza
+  - više od 13 000 → **4** ulaza
+  - više od 15 000 → **6** ulaza
 - **[PRAVNO DOVRŠITI]** Vrijednost nagrada, PDV, prijava ministarstvu / porezna, rok isporuke.
 - Nagrade nisu zamjenjive za gotovinu osim ako organizator izričito ne navede drugačije.
 - Partneri koji dodjeljuju nagrade navedeni su uz nagradu (logo, link) kad je dostupno.

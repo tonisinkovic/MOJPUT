@@ -155,6 +155,7 @@ export const ADVENT_RULES_SHORT = [
   "Kalendar 1.–31. 12.: kviz 5.–24. (zadnji dan Badnjak), 25. 12. Božić (nema kviza), 26. 12. objava konačne ljestvice.",
   "Došao preko referral linka? Možeš jednom nadoknaditi najraniji propušteni dan nakon prijave.",
   "Za igru trebaš prijavljen i potvrđen MojPut račun.",
+  "Potpisani dres možeš dobiti samo putem nagradne igre (prijava). Broj ulaza u bubanj ovisi o ukupnim bodovima u ligi — detaljna tablica je na stranici lige i ispod u pravilima.",
 ] as const;
 
 export { adventSeason as adventSeasonMeta };

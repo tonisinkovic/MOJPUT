@@ -51,7 +51,8 @@ export function AdventPrizeDrawAdmin() {
           Nagradna igra (izvlačenje)
         </CardTitle>
         <CardDescription>
-          Korisnici se prijavljuju na landing stranici. Bodovi ljestvice nisu povezani — samo lista sudionika.
+          Prijava na ligi / početnoj. Potpisani dres ide iz bubnja: 1 ulaz, ili 2 (&gt;5000 bodova), 3 (&gt;10k), 4
+          (&gt;13k), 6 (&gt;15k). Bodovi ne dolaze iz nagradne igre — samo višestruki ulazi.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -61,6 +62,12 @@ export function AdventPrizeDrawAdmin() {
           <>
             <p className="text-sm">
               Prijavljeno: <span className="text-lg font-extrabold">{stats.entrantCount}</span>
+              {typeof stats.ticketPoolSize === "number" ? (
+                <>
+                  {" "}
+                  · ulaza u bubnju: <span className="text-lg font-extrabold">{stats.ticketPoolSize}</span>
+                </>
+              ) : null}
             </p>
             <Button type="button" className="rounded-xl" disabled={picking || stats.entrantCount < 1} onClick={() => void onPick()}>
               {picking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Shuffle className="mr-2 h-4 w-4" />}

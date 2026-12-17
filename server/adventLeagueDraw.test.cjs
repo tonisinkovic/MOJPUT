@@ -3,7 +3,11 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const Database = require("better-sqlite3");
-const { enterPrizeDraw, getDrawStatusForUser } = require("./adventLeagueDraw.cjs");
+const {
+  enterPrizeDraw,
+  getDrawStatusForUser,
+  drawTicketCountForSeasonScore,
+} = require("./adventLeagueDraw.cjs");
 
 function memoryDb() {
   const raw = new Database(":memory:");
@@ -51,5 +55,17 @@ describe("nagradna igra — spremanje prijava", () => {
       rows.map((row) => row.user_id),
       [4, 9],
     );
+  });
+
+  it("broj ulaza u bubanj raste s bodovima lige", () => {
+    assert.equal(drawTicketCountForSeasonScore(0), 1);
+    assert.equal(drawTicketCountForSeasonScore(5000), 1);
+    assert.equal(drawTicketCountForSeasonScore(5001), 2);
+    assert.equal(drawTicketCountForSeasonScore(10000), 2);
+    assert.equal(drawTicketCountForSeasonScore(10001), 3);
+    assert.equal(drawTicketCountForSeasonScore(13000), 3);
+    assert.equal(drawTicketCountForSeasonScore(13001), 4);
+    assert.equal(drawTicketCountForSeasonScore(15000), 4);
+    assert.equal(drawTicketCountForSeasonScore(15001), 6);
   });
 });
