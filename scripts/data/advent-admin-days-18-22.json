@@ -1,0 +1,690 @@
+{
+  "days": [
+    {
+      "dayKey": "2026-12-18",
+      "dayNumber": 14,
+      "title": "Adventski kviz — dan 14",
+      "active": true,
+      "questions": [
+        {
+          "index": 0,
+          "type": "text",
+          "text": "Koji hrvatski nacionalni park poznat je po slapovima i „mliječnoj” boji vode od sedre?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Plitvička jezera", "Plitvice", "NP Plitvička jezera"],
+          "explanation": "Plitvička jezera poznata su po slapovima i sedri."
+        },
+        {
+          "index": 1,
+          "type": "choice",
+          "text": "Koja europska metropola leži na dva kontinenta?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Atena" },
+            { "id": "b", "text": "Istanbul" },
+            { "id": "c", "text": "Moskva" },
+            { "id": "d", "text": "Lisabon" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Istanbul leži i u Europi i u Aziji, uz Bospor."
+        },
+        {
+          "index": 2,
+          "type": "text",
+          "text": "U kojem romanu Hercule Poirot istražuje ubojstvo u vlaku?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Ubojstvo u Orijent expressu",
+            "Ubojstvo u Orijent ekspresu",
+            "Murder on the Orient Express",
+            "Orijent express",
+            "Orijent ekspres"
+          ],
+          "explanation": "Agatha Christie: „Ubojstvo u Orijent expressu”."
+        },
+        {
+          "index": 3,
+          "type": "text",
+          "text": "Koji plin iz balona čini da glas zvuči smiješno visoko?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Helij", "He", "helium"],
+          "explanation": "Helij mijenja gustoću zraka u glasnicama."
+        },
+        {
+          "index": 4,
+          "type": "choice",
+          "text": "Koja pjesma počinje: „Is this the real life? Is this just fantasy?”",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Stairway to Heaven" },
+            { "id": "b", "text": "Bohemian Rhapsody" },
+            { "id": "c", "text": "Imagine" },
+            { "id": "d", "text": "Hotel California" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "To je uvod u Queenovu „Bohemian Rhapsody”."
+        },
+        {
+          "index": 5,
+          "type": "text",
+          "text": "Jedan sat kasni 15 min, drugi žuri 10. Kolika je razlika između njih (u minutama)?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["25", "25 minuta", "dvadeset pet"],
+          "explanation": "15 + 10 = 25 minuta."
+        },
+        {
+          "index": 6,
+          "type": "text",
+          "text": "Nastavi niz: 1, 1, 2, 3, 5, 8, __?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["13"],
+          "explanation": "Fibonaccijev niz: 5 + 8 = 13."
+        },
+        {
+          "index": 7,
+          "type": "choice",
+          "text": "U ladici su 3 crvene i 2 plave čarape. Koliko ih najmanje treba izvući da sigurno imaš par iste boje?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "2" },
+            { "id": "b", "text": "3" },
+            { "id": "c", "text": "4" },
+            { "id": "d", "text": "5" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Najgore: 1 crvena + 1 plava; treća nužno zatvara par — dakle 3."
+        },
+        {
+          "index": 8,
+          "type": "text",
+          "text": "Koja morska životinja ima tri srca?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Hobotnica", "Liganj", "Sipa", "Octopus"],
+          "explanation": "Hobotnica (i srodni glavonošci) imaju tri srca."
+        },
+        {
+          "index": 9,
+          "type": "text",
+          "text": "Koliko je crvenih loptica u snookeru na početku partije?",
+          "category": "Sport",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["15", "petnaest"],
+          "explanation": "Na početku stoji 15 crvenih loptica."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Od brojeva 0, 1, 6, 8 i 9 — koliko ih izgleda isto kad se okrene naopačke?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["3", "tri"],
+          "explanation": "Isto izgledaju 0, 1 i 8 (tri broja); 6 i 9 zamijene se.",
+          "bonus": true
+        }
+      ]
+    },
+    {
+      "dayKey": "2026-12-19",
+      "dayNumber": 15,
+      "title": "Adventski kviz — dan 15",
+      "active": true,
+      "questions": [
+        {
+          "index": 0,
+          "type": "choice",
+          "text": "Koja država ima više fjordova i glavni grad Oslo?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Švedska" },
+            { "id": "b", "text": "Norveška" },
+            { "id": "c", "text": "Danska" },
+            { "id": "d", "text": "Finska" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Oslo je glavni grad Norveške."
+        },
+        {
+          "index": 1,
+          "type": "text",
+          "text": "U kojem gradu stoji katedrala Sagrada Família?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Barcelona", "Barceloni"],
+          "explanation": "Sagrada Família nalazi se u Barceloni."
+        },
+        {
+          "index": 2,
+          "type": "text",
+          "text": "Tko je napisao bajku o djevojčici u crvenoj kapici — braća ...?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Grimm", "braća Grimm", "Grimmovi", "Jacob i Wilhelm Grimm"],
+          "explanation": "„Crvenkapicu” (među inačicama) popularizirala su braća Grimm."
+        },
+        {
+          "index": 3,
+          "type": "choice",
+          "text": "Što se dogodi s vodom na 0 °C pri normalnom tlaku?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Ispari" },
+            { "id": "b", "text": "Zakipi" },
+            { "id": "c", "text": "Smrzava se / topi (ravnoteža leda i vode)" },
+            { "id": "d", "text": "Postaje plin odmah" }
+          ],
+          "correctAnswer": "c",
+          "explanation": "Na 0 °C je talište/leđište vode pri normalnom tlaku."
+        },
+        {
+          "index": 4,
+          "type": "text",
+          "text": "Tko je skladao „Za Elizu” (Für Elise)?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Beethoven", "Ludwig van Beethoven", "L. van Beethoven"],
+          "explanation": "„Za Elizu” skladao je Ludwig van Beethoven."
+        },
+        {
+          "index": 5,
+          "type": "text",
+          "text": "U trgovini je cijena 80 €, popust 25 %. Koliko plaćaš?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["60", "60 eura", "60€", "60 €"],
+          "explanation": "25 % od 80 je 20; 80 − 20 = 60."
+        },
+        {
+          "index": 6,
+          "type": "choice",
+          "text": "Koji organ proizvodi inzulin?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Jetra" },
+            { "id": "b", "text": "Gušterača" },
+            { "id": "c", "text": "Slezena" },
+            { "id": "d", "text": "Bubreg" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Inzulin proizvodi gušterača."
+        },
+        {
+          "index": 7,
+          "type": "text",
+          "text": "Koliko tipki ima standardni klavir (bijele + crne)?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["88", "osamdeset osam"],
+          "explanation": "Standardni klavir ima 88 tipki."
+        },
+        {
+          "index": 8,
+          "type": "text",
+          "text": "U kojoj zemlji je izgrađen Taj Mahal?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Indija", "India", "Republika Indija"],
+          "explanation": "Taj Mahal nalazi se u Agra, Indija."
+        },
+        {
+          "index": 9,
+          "type": "choice",
+          "text": "U kojem sportu postoji „hat-trick” za tri gola jednog igrača u utakmici?",
+          "category": "Sport",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Šah" },
+            { "id": "b", "text": "Nogomet" },
+            { "id": "c", "text": "Golf" },
+            { "id": "d", "text": "Curling" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Hat-trick je pojam iz nogometa (i hokeja), ovdje za tri gola."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Ako 5 mašina napravi 5 gadgeta u 5 minuta, koliko treba 100 mašina za 100 gadgeta? (u minutama)",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["5", "5 minuta", "pet"],
+          "explanation": "Svaka mašina radi istim ritmom: 1 gadget / 5 min → 100 mašina = 100 gadgeta u 5 min.",
+          "bonus": true
+        }
+      ]
+    },
+    {
+      "dayKey": "2026-12-20",
+      "dayNumber": 16,
+      "title": "Adventski kviz — dan 16",
+      "active": true,
+      "questions": [
+        {
+          "index": 0,
+          "type": "text",
+          "text": "Koji je grčki otok mitološki povezan s labirintom i Minotaurom?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Kreta", "Crete"],
+          "explanation": "Labirint Minotaura veže se uz Kretu."
+        },
+        {
+          "index": 1,
+          "type": "text",
+          "text": "Koja rijeka teče kroz Pariz?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Seine", "Seina", "rijeka Seine"],
+          "explanation": "Kroz Pariz teče Seine (Seina)."
+        },
+        {
+          "index": 2,
+          "type": "choice",
+          "text": "Tko je napisao „Romea i Juliju”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Dante" },
+            { "id": "b", "text": "Shakespeare" },
+            { "id": "c", "text": "Goethe" },
+            { "id": "d", "text": "Molière" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Tragediju je napisao William Shakespeare."
+        },
+        {
+          "index": 3,
+          "type": "text",
+          "text": "Koji kemijski element u periodnom sustavu ima atomski broj 1?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Vodik", "H", "Hydrogen"],
+          "explanation": "Element s atomskim brojem 1 je vodik (H)."
+        },
+        {
+          "index": 4,
+          "type": "text",
+          "text": "Koji hrvatski skladatelj napisao je operu „Ero s onoga svijeta”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Jakov Gotovac", "Gotovac"],
+          "explanation": "Operu je napisao Jakov Gotovac."
+        },
+        {
+          "index": 5,
+          "type": "text",
+          "text": "Pizza se dijeli na 8 jednakih komada. Pojedeš 3. Koliki je postotak pojeden?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["37.5", "37,5", "37.5%", "37,5%", "37.5 posto"],
+          "explanation": "3/8 = 0,375 = 37,5 %."
+        },
+        {
+          "index": 6,
+          "type": "choice",
+          "text": "Koja planeta ima poznate prstenove vidljive već malim teleskopom?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Mars" },
+            { "id": "b", "text": "Venera" },
+            { "id": "c", "text": "Saturn" },
+            { "id": "d", "text": "Merkur" }
+          ],
+          "correctAnswer": "c",
+          "explanation": "Saturn je poznat po spektakularnim prstenovima."
+        },
+        {
+          "index": 7,
+          "type": "text",
+          "text": "Kako se zove znanost o fosilima?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Paleontologija", "paleontologija"],
+          "explanation": "Paleontologija proučava fosile."
+        },
+        {
+          "index": 8,
+          "type": "text",
+          "text": "Unutrašnji kutovi trokuta zbrajaju se na koliko stupnjeva?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["180", "180 stupnjeva", "sto osamdeset"],
+          "explanation": "Zbroj unutrašnjih kutova trokuta je 180°."
+        },
+        {
+          "index": 9,
+          "type": "choice",
+          "text": "U kojem sportu sudac pokazuje žuti i crveni karton?",
+          "category": "Sport",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Plivanje" },
+            { "id": "b", "text": "Nogomet" },
+            { "id": "c", "text": "Skijanje" },
+            { "id": "d", "text": "Streličarstvo" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Žuti i crveni karton tipični su za nogomet."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Koja je jedina parna prosti broj?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["2", "dva"],
+          "explanation": "Jedini parni prosti broj je 2.",
+          "bonus": true
+        }
+      ]
+    },
+    {
+      "dayKey": "2026-12-21",
+      "dayNumber": 17,
+      "title": "Adventski kviz — dan 17",
+      "active": true,
+      "questions": [
+        {
+          "index": 0,
+          "type": "choice",
+          "text": "Koji ocean razdvaja Europu i Sjevernu Ameriku?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Tihi" },
+            { "id": "b", "text": "Indijski" },
+            { "id": "c", "text": "Atlantski" },
+            { "id": "d", "text": "Južni" }
+          ],
+          "correctAnswer": "c",
+          "explanation": "Između Europe i Sjeverne Amerike je Atlantski ocean."
+        },
+        {
+          "index": 1,
+          "type": "text",
+          "text": "U kojem poljskom gradu stoji slavni srednjovjekovni trg s „sukiennicama” i tornjem Marijine crkve?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Krakov", "Kraków", "Cracow", "Krakow"],
+          "explanation": "Riječ je o Krakovu (Glavni trg / Rynek)."
+        },
+        {
+          "index": 2,
+          "type": "text",
+          "text": "Tko je napisao „Malog princa”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": [
+            "Saint-Exupéry",
+            "Antoine de Saint-Exupéry",
+            "Exupery",
+            "Saint Exupery"
+          ],
+          "explanation": "Napisao ga je Antoine de Saint-Exupéry."
+        },
+        {
+          "index": 3,
+          "type": "text",
+          "text": "Koji kemijski simbol ima zlato?",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Au"],
+          "explanation": "Zlato je Au (od lat. aurum)."
+        },
+        {
+          "index": 4,
+          "type": "choice",
+          "text": "Koji instrument ima tipke, pedale i cijevi u crkvi?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Harfa" },
+            { "id": "b", "text": "Orgulje" },
+            { "id": "c", "text": "Ksilofon" },
+            { "id": "d", "text": "Trombon" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Crkvene orgulje imaju tipke, pedale i cijevi."
+        },
+        {
+          "index": 5,
+          "type": "text",
+          "text": "Koliko je √144?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["12", "dvanaest"],
+          "explanation": "12 × 12 = 144."
+        },
+        {
+          "index": 6,
+          "type": "text",
+          "text": "Nastavi niz: 2, 6, 12, 20, 30, __?",
+          "category": "Logika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["42"],
+          "explanation": "Razlike: +4, +6, +8, +10, +12 → 30+12 = 42 (ili n(n+1))."
+        },
+        {
+          "index": 7,
+          "type": "choice",
+          "text": "Koja krvna grupa se smatra univerzalnim davateljem?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "AB+" },
+            { "id": "b", "text": "A-" },
+            { "id": "c", "text": "0-" },
+            { "id": "d", "text": "B+" }
+          ],
+          "correctAnswer": "c",
+          "explanation": "0− tradicionalno je univerzalni davatelj."
+        },
+        {
+          "index": 8,
+          "type": "text",
+          "text": "Koliko je zvjezdica na zastavi Europske unije?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["12", "dvanaest"],
+          "explanation": "Zastava EU ima 12 zvjezdica."
+        },
+        {
+          "index": 9,
+          "type": "text",
+          "text": "Koliko igrača jedne odbojkaške momčadi istodobno igra na terenu?",
+          "category": "Sport",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["6", "šest"],
+          "explanation": "Na terenu je 6 igrača jedne odbojkaške momčadi."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Koji je rimski broj za 100?",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["C", "c"],
+          "explanation": "Rimski broj za 100 je C.",
+          "bonus": true
+        }
+      ]
+    },
+    {
+      "dayKey": "2026-12-22",
+      "dayNumber": 18,
+      "title": "Adventski kviz — dan 18",
+      "active": true,
+      "questions": [
+        {
+          "index": 0,
+          "type": "text",
+          "text": "Koja je danska prijestolnica poznata po kipu Male sirene?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Kopenhagen", "Copenhagen", "København"],
+          "explanation": "Mala sirena stoji u Kopenhagenu."
+        },
+        {
+          "index": 1,
+          "type": "choice",
+          "text": "Koja je najveća pustinja na Zemlji ako uračunamo i polarne?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Sahara" },
+            { "id": "b", "text": "Gobi" },
+            { "id": "c", "text": "Antarktika" },
+            { "id": "d", "text": "Kalahari" }
+          ],
+          "correctAnswer": "c",
+          "explanation": "Antarktika je najveća (polarna) pustinja."
+        },
+        {
+          "index": 2,
+          "type": "text",
+          "text": "Tko je napisao „Gospodara prstenova”?",
+          "category": "Književnost",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Tolkien", "J. R. R. Tolkien", "JRR Tolkien"],
+          "explanation": "Autor je J. R. R. Tolkien."
+        },
+        {
+          "index": 3,
+          "type": "choice",
+          "text": "Što nastaje kad se natrij baci u vodu? (najuočljiviji efekt)",
+          "category": "Kemija",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Ništa" },
+            { "id": "b", "text": "Burna reakcija / plamen / vodik" },
+            { "id": "c", "text": "Smrzavanje vode" },
+            { "id": "d", "text": "Voda postaje ulje" }
+          ],
+          "correctAnswer": "b",
+          "explanation": "Natrij burno reagira s vodom (oslobađa se vodik, može planuti)."
+        },
+        {
+          "index": 4,
+          "type": "text",
+          "text": "Tko je skladao „Malu noćnu muziku”?",
+          "category": "Glazba",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Mozart", "Wolfgang Amadeus Mozart", "W. A. Mozart"],
+          "explanation": "Skladao ju je Wolfgang Amadeus Mozart."
+        },
+        {
+          "index": 5,
+          "type": "text",
+          "text": "Pravokutnik ima stranice 9 i 4. Koliki je opseg?",
+          "category": "Matematika",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["26", "26 cm", "dvadeset šest"],
+          "explanation": "Opseg = 2×(9+4) = 26."
+        },
+        {
+          "index": 6,
+          "type": "text",
+          "text": "Koji vitamin nastaje u koži uz sunčevu svjetlost?",
+          "category": "Biologija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["D", "vitamin D", "D3"],
+          "explanation": "Uz UV svjetlost nastaje vitamin D."
+        },
+        {
+          "index": 7,
+          "type": "choice",
+          "text": "Koji je službeni jezik Brazila?",
+          "category": "Opće znanje",
+          "timeLimitSec": 30,
+          "options": [
+            { "id": "a", "text": "Španjolski" },
+            { "id": "b", "text": "Engleski" },
+            { "id": "c", "text": "Portugalski" },
+            { "id": "d", "text": "Francuski" }
+          ],
+          "correctAnswer": "c",
+          "explanation": "U Brazilu je službeni portugalski."
+        },
+        {
+          "index": 8,
+          "type": "text",
+          "text": "Koliko igrača jedne košarkaške petorke istodobno igra?",
+          "category": "Sport",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["5", "pet"],
+          "explanation": "Na parketu je 5 igrača jedne momčadi."
+        },
+        {
+          "index": 9,
+          "type": "text",
+          "text": "Koji je najviši vrh Hrvatske?",
+          "category": "Geografija",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["Dinara", "Sinjal", "Dinara Sinjal"],
+          "explanation": "Najviši vrh je Dinara (Sinjal)."
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Imam dva novčića. Zbroj je 30 lipa, a jedan nije nikl od 10 lipa. Koji su? (upiši iznose, npr. 20 i 10)",
+          "category": "Bonus",
+          "timeLimitSec": 30,
+          "options": [],
+          "acceptedAnswers": ["20 i 10", "10 i 20", "20, 10", "10, 20", "20 lipa i 10 lipa"],
+          "explanation": "Jedan nije nikl od 10 — ali drugi jest: 20 + 10 = 30.",
+          "bonus": true
+        }
+      ]
+    }
+  ]
+}

@@ -2798,1230 +2798,1065 @@
     {
       "dayKey": "2026-12-18",
       "dayNumber": 14,
+      "title": "Adventski kviz — dan 14",
+      "active": true,
       "questions": [
         {
           "index": 0,
-          "text": "Dan 18, pitanje 1: Testno pitanje za advent kviz (q171)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q171"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q171"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q171"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q171 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 171 na dan 18."
+          "type": "text",
+          "text": "Koji hrvatski nacionalni park poznat je po slapovima i „mliječnoj” boji vode od sedre?",
+          "category": "Geografija",
+          "explanation": "Plitvička jezera poznata su po slapovima i sedri.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Plitvička jezera",
+            "Plitvice",
+            "NP Plitvička jezera"
+          ]
         },
         {
           "index": 1,
-          "text": "Dan 18, pitanje 2: Testno pitanje za advent kviz (q172)",
+          "type": "choice",
+          "text": "Koja europska metropola leži na dva kontinenta?",
+          "category": "Geografija",
+          "explanation": "Istanbul leži i u Europi i u Aziji, uz Bospor.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q172 (tocno)"
+              "text": "Atena"
             },
             {
               "id": "b",
-              "text": "Opcija B za q172"
+              "text": "Istanbul"
             },
             {
               "id": "c",
-              "text": "Opcija C za q172"
+              "text": "Moskva"
             },
             {
               "id": "d",
-              "text": "Opcija D za q172"
+              "text": "Lisabon"
             }
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 172 na dan 18."
+          "correctAnswer": "b"
         },
         {
           "index": 2,
-          "text": "Dan 18, pitanje 3: Testno pitanje za advent kviz (q173)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q173"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q173 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q173"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q173"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 173 na dan 18."
+          "type": "text",
+          "text": "U kojem romanu Hercule Poirot istražuje ubojstvo u vlaku?",
+          "category": "Književnost",
+          "explanation": "Agatha Christie: „Ubojstvo u Orijent expressu”.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Ubojstvo u Orijent expressu",
+            "Ubojstvo u Orijent ekspresu",
+            "Murder on the Orient Express",
+            "Orijent express",
+            "Orijent ekspres"
+          ]
         },
         {
           "index": 3,
-          "text": "Dan 18, pitanje 4: Testno pitanje za advent kviz (q174)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q174"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q174"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q174 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q174"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 174 na dan 18."
+          "type": "text",
+          "text": "Koji plin iz balona čini da glas zvuči smiješno visoko?",
+          "category": "Kemija",
+          "explanation": "Helij mijenja gustoću zraka u glasnicama.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Helij",
+            "He",
+            "helium"
+          ]
         },
         {
           "index": 4,
-          "text": "Dan 18, pitanje 5: Testno pitanje za advent kviz (q175)",
+          "type": "choice",
+          "text": "Koja pjesma počinje: „Is this the real life? Is this just fantasy?”",
+          "category": "Glazba",
+          "explanation": "To je uvod u Queenovu „Bohemian Rhapsody”.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q175"
+              "text": "Stairway to Heaven"
             },
             {
               "id": "b",
-              "text": "Opcija B za q175"
+              "text": "Bohemian Rhapsody"
             },
             {
               "id": "c",
-              "text": "Opcija C za q175"
+              "text": "Imagine"
             },
             {
               "id": "d",
-              "text": "Opcija D za q175 (tocno)"
+              "text": "Hotel California"
             }
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 175 na dan 18."
+          "correctAnswer": "b"
         },
         {
           "index": 5,
-          "text": "Dan 18, pitanje 6: Testno pitanje za advent kviz (q176)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q176 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q176"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q176"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q176"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 176 na dan 18."
+          "type": "text",
+          "text": "Jedan sat kasni 15 min, drugi žuri 10. Kolika je razlika između njih (u minutama)?",
+          "category": "Matematika",
+          "explanation": "15 + 10 = 25 minuta.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "25",
+            "25 minuta",
+            "dvadeset pet"
+          ]
         },
         {
           "index": 6,
-          "text": "Dan 18, pitanje 7: Testno pitanje za advent kviz (q177)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q177"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q177 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q177"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q177"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 177 na dan 18."
+          "type": "text",
+          "text": "Nastavi niz: 1, 1, 2, 3, 5, 8, __?",
+          "category": "Matematika",
+          "explanation": "Fibonaccijev niz: 5 + 8 = 13.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "13"
+          ]
         },
         {
           "index": 7,
-          "text": "Dan 18, pitanje 8: Testno pitanje za advent kviz (q178)",
+          "type": "choice",
+          "text": "U ladici su 3 crvene i 2 plave čarape. Koliko ih najmanje treba izvući da sigurno imaš par iste boje?",
+          "category": "Logika",
+          "explanation": "Najgore: 1 crvena + 1 plava; treća nužno zatvara par — dakle 3.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q178"
+              "text": "2"
             },
             {
               "id": "b",
-              "text": "Opcija B za q178"
+              "text": "3"
             },
             {
               "id": "c",
-              "text": "Opcija C za q178 (tocno)"
+              "text": "4"
             },
             {
               "id": "d",
-              "text": "Opcija D za q178"
+              "text": "5"
             }
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 178 na dan 18."
+          "correctAnswer": "b"
         },
         {
           "index": 8,
-          "text": "Dan 18, pitanje 9: Testno pitanje za advent kviz (q179)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q179"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q179"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q179"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q179 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 179 na dan 18."
+          "type": "text",
+          "text": "Koja morska životinja ima tri srca?",
+          "category": "Biologija",
+          "explanation": "Hobotnica (i srodni glavonošci) imaju tri srca.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Hobotnica",
+            "Liganj",
+            "Sipa",
+            "Octopus"
+          ]
         },
         {
           "index": 9,
-          "text": "Dan 18, pitanje 10: Testno pitanje za advent kviz (q180)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q180 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q180"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q180"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q180"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 180 na dan 18."
+          "type": "text",
+          "text": "Koliko je crvenih loptica u snookeru na početku partije?",
+          "category": "Sport",
+          "explanation": "Na početku stoji 15 crvenih loptica.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "15",
+            "petnaest"
+          ]
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Od brojeva 0, 1, 6, 8 i 9 — koliko ih izgleda isto kad se okrene naopačke?",
+          "category": "Bonus",
+          "explanation": "Isto izgledaju 0, 1 i 8 (tri broja); 6 i 9 zamijene se.",
+          "timeLimitSec": 30,
+          "bonus": true,
+          "options": [],
+          "acceptedAnswers": [
+            "3",
+            "tri"
+          ]
         }
       ]
     },
     {
       "dayKey": "2026-12-19",
       "dayNumber": 15,
+      "title": "Adventski kviz — dan 15",
+      "active": true,
       "questions": [
         {
           "index": 0,
-          "text": "Dan 19, pitanje 1: Testno pitanje za advent kviz (q181)",
+          "type": "choice",
+          "text": "Koja država ima više fjordova i glavni grad Oslo?",
+          "category": "Geografija",
+          "explanation": "Oslo je glavni grad Norveške.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q181"
+              "text": "Švedska"
             },
             {
               "id": "b",
-              "text": "Opcija B za q181 (tocno)"
+              "text": "Norveška"
             },
             {
               "id": "c",
-              "text": "Opcija C za q181"
+              "text": "Danska"
             },
             {
               "id": "d",
-              "text": "Opcija D za q181"
+              "text": "Finska"
             }
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 181 na dan 19."
+          "correctAnswer": "b"
         },
         {
           "index": 1,
-          "text": "Dan 19, pitanje 2: Testno pitanje za advent kviz (q182)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q182"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q182"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q182 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q182"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 182 na dan 19."
+          "type": "text",
+          "text": "U kojem gradu stoji katedrala Sagrada Família?",
+          "category": "Geografija",
+          "explanation": "Sagrada Família nalazi se u Barceloni.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Barcelona",
+            "Barceloni"
+          ]
         },
         {
           "index": 2,
-          "text": "Dan 19, pitanje 3: Testno pitanje za advent kviz (q183)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q183"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q183"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q183"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q183 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 183 na dan 19."
+          "type": "text",
+          "text": "Tko je napisao bajku o djevojčici u crvenoj kapici — braća ...?",
+          "category": "Književnost",
+          "explanation": "„Crvenkapicu” (među inačicama) popularizirala su braća Grimm.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Grimm",
+            "braća Grimm",
+            "Grimmovi",
+            "Jacob i Wilhelm Grimm"
+          ]
         },
         {
           "index": 3,
-          "text": "Dan 19, pitanje 4: Testno pitanje za advent kviz (q184)",
+          "type": "choice",
+          "text": "Što se dogodi s vodom na 0 °C pri normalnom tlaku?",
+          "category": "Kemija",
+          "explanation": "Na 0 °C je talište/leđište vode pri normalnom tlaku.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q184 (tocno)"
+              "text": "Ispari"
             },
             {
               "id": "b",
-              "text": "Opcija B za q184"
+              "text": "Zakipi"
             },
             {
               "id": "c",
-              "text": "Opcija C za q184"
+              "text": "Smrzava se / topi (ravnoteža leda i vode)"
             },
             {
               "id": "d",
-              "text": "Opcija D za q184"
+              "text": "Postaje plin odmah"
             }
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 184 na dan 19."
+          "correctAnswer": "c"
         },
         {
           "index": 4,
-          "text": "Dan 19, pitanje 5: Testno pitanje za advent kviz (q185)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q185"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q185 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q185"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q185"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 185 na dan 19."
+          "type": "text",
+          "text": "Tko je skladao „Za Elizu” (Für Elise)?",
+          "category": "Glazba",
+          "explanation": "„Za Elizu” skladao je Ludwig van Beethoven.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Beethoven",
+            "Ludwig van Beethoven",
+            "L. van Beethoven"
+          ]
         },
         {
           "index": 5,
-          "text": "Dan 19, pitanje 6: Testno pitanje za advent kviz (q186)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q186"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q186"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q186 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q186"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 186 na dan 19."
+          "type": "text",
+          "text": "U trgovini je cijena 80 €, popust 25 %. Koliko plaćaš?",
+          "category": "Matematika",
+          "explanation": "25 % od 80 je 20; 80 − 20 = 60.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "60",
+            "60 eura",
+            "60€",
+            "60 €"
+          ]
         },
         {
           "index": 6,
-          "text": "Dan 19, pitanje 7: Testno pitanje za advent kviz (q187)",
+          "type": "choice",
+          "text": "Koji organ proizvodi inzulin?",
+          "category": "Biologija",
+          "explanation": "Inzulin proizvodi gušterača.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q187"
+              "text": "Jetra"
             },
             {
               "id": "b",
-              "text": "Opcija B za q187"
+              "text": "Gušterača"
             },
             {
               "id": "c",
-              "text": "Opcija C za q187"
+              "text": "Slezena"
             },
             {
               "id": "d",
-              "text": "Opcija D za q187 (tocno)"
+              "text": "Bubreg"
             }
           ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 187 na dan 19."
+          "correctAnswer": "b"
         },
         {
           "index": 7,
-          "text": "Dan 19, pitanje 8: Testno pitanje za advent kviz (q188)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q188 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q188"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q188"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q188"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 188 na dan 19."
+          "type": "text",
+          "text": "Koliko tipki ima standardni klavir (bijele + crne)?",
+          "category": "Opće znanje",
+          "explanation": "Standardni klavir ima 88 tipki.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "88",
+            "osamdeset osam"
+          ]
         },
         {
           "index": 8,
-          "text": "Dan 19, pitanje 9: Testno pitanje za advent kviz (q189)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q189"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q189 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q189"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q189"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 189 na dan 19."
+          "type": "text",
+          "text": "U kojoj zemlji je izgrađen Taj Mahal?",
+          "category": "Geografija",
+          "explanation": "Taj Mahal nalazi se u Agra, Indija.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Indija",
+            "India",
+            "Republika Indija"
+          ]
         },
         {
           "index": 9,
-          "text": "Dan 19, pitanje 10: Testno pitanje za advent kviz (q190)",
+          "type": "choice",
+          "text": "U kojem sportu postoji „hat-trick” za tri gola jednog igrača u utakmici?",
+          "category": "Sport",
+          "explanation": "Hat-trick je pojam iz nogometa (i hokeja), ovdje za tri gola.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q190"
+              "text": "Šah"
             },
             {
               "id": "b",
-              "text": "Opcija B za q190"
+              "text": "Nogomet"
             },
             {
               "id": "c",
-              "text": "Opcija C za q190 (tocno)"
+              "text": "Golf"
             },
             {
               "id": "d",
-              "text": "Opcija D za q190"
+              "text": "Curling"
             }
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 190 na dan 19."
+          "correctAnswer": "b"
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Ako 5 mašina napravi 5 gadgeta u 5 minuta, koliko treba 100 mašina za 100 gadgeta? (u minutama)",
+          "category": "Bonus",
+          "explanation": "Svaka mašina radi istim ritmom: 1 gadget / 5 min → 100 mašina = 100 gadgeta u 5 min.",
+          "timeLimitSec": 30,
+          "bonus": true,
+          "options": [],
+          "acceptedAnswers": [
+            "5",
+            "5 minuta",
+            "pet"
+          ]
         }
       ]
     },
     {
       "dayKey": "2026-12-20",
       "dayNumber": 16,
+      "title": "Adventski kviz — dan 16",
+      "active": true,
       "questions": [
         {
           "index": 0,
-          "text": "Dan 20, pitanje 1: Testno pitanje za advent kviz (q191)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q191"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q191"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q191"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q191 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 191 na dan 20."
+          "type": "text",
+          "text": "Koji je grčki otok mitološki povezan s labirintom i Minotaurom?",
+          "category": "Geografija",
+          "explanation": "Labirint Minotaura veže se uz Kretu.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Kreta",
+            "Crete"
+          ]
         },
         {
           "index": 1,
-          "text": "Dan 20, pitanje 2: Testno pitanje za advent kviz (q192)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q192 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q192"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q192"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q192"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 192 na dan 20."
+          "type": "text",
+          "text": "Koja rijeka teče kroz Pariz?",
+          "category": "Geografija",
+          "explanation": "Kroz Pariz teče Seine (Seina).",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Seine",
+            "Seina",
+            "rijeka Seine"
+          ]
         },
         {
           "index": 2,
-          "text": "Dan 20, pitanje 3: Testno pitanje za advent kviz (q193)",
+          "type": "choice",
+          "text": "Tko je napisao „Romea i Juliju”?",
+          "category": "Književnost",
+          "explanation": "Tragediju je napisao William Shakespeare.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q193"
+              "text": "Dante"
             },
             {
               "id": "b",
-              "text": "Opcija B za q193 (tocno)"
+              "text": "Shakespeare"
             },
             {
               "id": "c",
-              "text": "Opcija C za q193"
+              "text": "Goethe"
             },
             {
               "id": "d",
-              "text": "Opcija D za q193"
+              "text": "Molière"
             }
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 193 na dan 20."
+          "correctAnswer": "b"
         },
         {
           "index": 3,
-          "text": "Dan 20, pitanje 4: Testno pitanje za advent kviz (q194)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q194"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q194"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q194 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q194"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 194 na dan 20."
+          "type": "text",
+          "text": "Koji kemijski element u periodnom sustavu ima atomski broj 1?",
+          "category": "Kemija",
+          "explanation": "Element s atomskim brojem 1 je vodik (H).",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Vodik",
+            "H",
+            "Hydrogen"
+          ]
         },
         {
           "index": 4,
-          "text": "Dan 20, pitanje 5: Testno pitanje za advent kviz (q195)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q195"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q195"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q195"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q195 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 195 na dan 20."
+          "type": "text",
+          "text": "Koji hrvatski skladatelj napisao je operu „Ero s onoga svijeta”?",
+          "category": "Glazba",
+          "explanation": "Operu je napisao Jakov Gotovac.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Jakov Gotovac",
+            "Gotovac"
+          ]
         },
         {
           "index": 5,
-          "text": "Dan 20, pitanje 6: Testno pitanje za advent kviz (q196)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q196 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q196"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q196"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q196"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 196 na dan 20."
+          "type": "text",
+          "text": "Pizza se dijeli na 8 jednakih komada. Pojedeš 3. Koliki je postotak pojeden?",
+          "category": "Matematika",
+          "explanation": "3/8 = 0,375 = 37,5 %.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "37.5",
+            "37,5",
+            "37.5%",
+            "37,5%",
+            "37.5 posto"
+          ]
         },
         {
           "index": 6,
-          "text": "Dan 20, pitanje 7: Testno pitanje za advent kviz (q197)",
+          "type": "choice",
+          "text": "Koja planeta ima poznate prstenove vidljive već malim teleskopom?",
+          "category": "Opće znanje",
+          "explanation": "Saturn je poznat po spektakularnim prstenovima.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q197"
+              "text": "Mars"
             },
             {
               "id": "b",
-              "text": "Opcija B za q197 (tocno)"
+              "text": "Venera"
             },
             {
               "id": "c",
-              "text": "Opcija C za q197"
+              "text": "Saturn"
             },
             {
               "id": "d",
-              "text": "Opcija D za q197"
+              "text": "Merkur"
             }
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 197 na dan 20."
+          "correctAnswer": "c"
         },
         {
           "index": 7,
-          "text": "Dan 20, pitanje 8: Testno pitanje za advent kviz (q198)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q198"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q198"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q198 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q198"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 198 na dan 20."
+          "type": "text",
+          "text": "Kako se zove znanost o fosilima?",
+          "category": "Biologija",
+          "explanation": "Paleontologija proučava fosile.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Paleontologija",
+            "paleontologija"
+          ]
         },
         {
           "index": 8,
-          "text": "Dan 20, pitanje 9: Testno pitanje za advent kviz (q199)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q199"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q199"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q199"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q199 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 199 na dan 20."
+          "type": "text",
+          "text": "Unutrašnji kutovi trokuta zbrajaju se na koliko stupnjeva?",
+          "category": "Matematika",
+          "explanation": "Zbroj unutrašnjih kutova trokuta je 180°.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "180",
+            "180 stupnjeva",
+            "sto osamdeset"
+          ]
         },
         {
           "index": 9,
-          "text": "Dan 20, pitanje 10: Testno pitanje za advent kviz (q200)",
+          "type": "choice",
+          "text": "U kojem sportu sudac pokazuje žuti i crveni karton?",
+          "category": "Sport",
+          "explanation": "Žuti i crveni karton tipični su za nogomet.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q200 (tocno)"
+              "text": "Plivanje"
             },
             {
               "id": "b",
-              "text": "Opcija B za q200"
+              "text": "Nogomet"
             },
             {
               "id": "c",
-              "text": "Opcija C za q200"
+              "text": "Skijanje"
             },
             {
               "id": "d",
-              "text": "Opcija D za q200"
+              "text": "Streličarstvo"
             }
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 200 na dan 20."
+          "correctAnswer": "b"
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Koja je jedina parna prosti broj?",
+          "category": "Bonus",
+          "explanation": "Jedini parni prosti broj je 2.",
+          "timeLimitSec": 30,
+          "bonus": true,
+          "options": [],
+          "acceptedAnswers": [
+            "2",
+            "dva"
+          ]
         }
       ]
     },
     {
       "dayKey": "2026-12-21",
       "dayNumber": 17,
+      "title": "Adventski kviz — dan 17",
+      "active": true,
       "questions": [
         {
           "index": 0,
-          "text": "Dan 21, pitanje 1: Testno pitanje za advent kviz (q201)",
+          "type": "choice",
+          "text": "Koji ocean razdvaja Europu i Sjevernu Ameriku?",
+          "category": "Geografija",
+          "explanation": "Između Europe i Sjeverne Amerike je Atlantski ocean.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q201"
+              "text": "Tihi"
             },
             {
               "id": "b",
-              "text": "Opcija B za q201 (tocno)"
+              "text": "Indijski"
             },
             {
               "id": "c",
-              "text": "Opcija C za q201"
+              "text": "Atlantski"
             },
             {
               "id": "d",
-              "text": "Opcija D za q201"
+              "text": "Južni"
             }
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 201 na dan 21."
+          "correctAnswer": "c"
         },
         {
           "index": 1,
-          "text": "Dan 21, pitanje 2: Testno pitanje za advent kviz (q202)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q202"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q202"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q202 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q202"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 202 na dan 21."
+          "type": "text",
+          "text": "U kojem poljskom gradu stoji slavni srednjovjekovni trg s „sukiennicama” i tornjem Marijine crkve?",
+          "category": "Geografija",
+          "explanation": "Riječ je o Krakovu (Glavni trg / Rynek).",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Krakov",
+            "Kraków",
+            "Cracow",
+            "Krakow"
+          ]
         },
         {
           "index": 2,
-          "text": "Dan 21, pitanje 3: Testno pitanje za advent kviz (q203)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q203"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q203"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q203"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q203 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 203 na dan 21."
+          "type": "text",
+          "text": "Tko je napisao „Malog princa”?",
+          "category": "Književnost",
+          "explanation": "Napisao ga je Antoine de Saint-Exupéry.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Saint-Exupéry",
+            "Antoine de Saint-Exupéry",
+            "Exupery",
+            "Saint Exupery"
+          ]
         },
         {
           "index": 3,
-          "text": "Dan 21, pitanje 4: Testno pitanje za advent kviz (q204)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q204 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q204"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q204"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q204"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 204 na dan 21."
+          "type": "text",
+          "text": "Koji kemijski simbol ima zlato?",
+          "category": "Kemija",
+          "explanation": "Zlato je Au (od lat. aurum).",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Au"
+          ]
         },
         {
           "index": 4,
-          "text": "Dan 21, pitanje 5: Testno pitanje za advent kviz (q205)",
+          "type": "choice",
+          "text": "Koji instrument ima tipke, pedale i cijevi u crkvi?",
+          "category": "Glazba",
+          "explanation": "Crkvene orgulje imaju tipke, pedale i cijevi.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q205"
+              "text": "Harfa"
             },
             {
               "id": "b",
-              "text": "Opcija B za q205 (tocno)"
+              "text": "Orgulje"
             },
             {
               "id": "c",
-              "text": "Opcija C za q205"
+              "text": "Ksilofon"
             },
             {
               "id": "d",
-              "text": "Opcija D za q205"
+              "text": "Trombon"
             }
           ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 205 na dan 21."
+          "correctAnswer": "b"
         },
         {
           "index": 5,
-          "text": "Dan 21, pitanje 6: Testno pitanje za advent kviz (q206)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q206"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q206"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q206 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q206"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 206 na dan 21."
+          "type": "text",
+          "text": "Koliko je √144?",
+          "category": "Matematika",
+          "explanation": "12 × 12 = 144.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "12",
+            "dvanaest"
+          ]
         },
         {
           "index": 6,
-          "text": "Dan 21, pitanje 7: Testno pitanje za advent kviz (q207)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q207"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q207"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q207"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q207 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 207 na dan 21."
+          "type": "text",
+          "text": "Nastavi niz: 2, 6, 12, 20, 30, __?",
+          "category": "Logika",
+          "explanation": "Razlike: +4, +6, +8, +10, +12 → 30+12 = 42 (ili n(n+1)).",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "42"
+          ]
         },
         {
           "index": 7,
-          "text": "Dan 21, pitanje 8: Testno pitanje za advent kviz (q208)",
+          "type": "choice",
+          "text": "Koja krvna grupa se smatra univerzalnim davateljem?",
+          "category": "Biologija",
+          "explanation": "0− tradicionalno je univerzalni davatelj.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q208 (tocno)"
+              "text": "AB+"
             },
             {
               "id": "b",
-              "text": "Opcija B za q208"
+              "text": "A-"
             },
             {
               "id": "c",
-              "text": "Opcija C za q208"
+              "text": "0-"
             },
             {
               "id": "d",
-              "text": "Opcija D za q208"
+              "text": "B+"
             }
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 208 na dan 21."
+          "correctAnswer": "c"
         },
         {
           "index": 8,
-          "text": "Dan 21, pitanje 9: Testno pitanje za advent kviz (q209)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q209"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q209 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q209"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q209"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 209 na dan 21."
+          "type": "text",
+          "text": "Koliko je zvjezdica na zastavi Europske unije?",
+          "category": "Opće znanje",
+          "explanation": "Zastava EU ima 12 zvjezdica.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "12",
+            "dvanaest"
+          ]
         },
         {
           "index": 9,
-          "text": "Dan 21, pitanje 10: Testno pitanje za advent kviz (q210)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q210"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q210"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q210 (tocno)"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q210"
-            }
-          ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 210 na dan 21."
+          "type": "text",
+          "text": "Koliko igrača jedne odbojkaške momčadi istodobno igra na terenu?",
+          "category": "Sport",
+          "explanation": "Na terenu je 6 igrača jedne odbojkaške momčadi.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "6",
+            "šest"
+          ]
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Koji je rimski broj za 100?",
+          "category": "Bonus",
+          "explanation": "Rimski broj za 100 je C.",
+          "timeLimitSec": 30,
+          "bonus": true,
+          "options": [],
+          "acceptedAnswers": [
+            "C",
+            "c"
+          ]
         }
       ]
     },
     {
       "dayKey": "2026-12-22",
       "dayNumber": 18,
+      "title": "Adventski kviz — dan 18",
+      "active": true,
       "questions": [
         {
           "index": 0,
-          "text": "Dan 22, pitanje 1: Testno pitanje za advent kviz (q211)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q211"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q211"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q211"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q211 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 211 na dan 22."
+          "type": "text",
+          "text": "Koja je danska prijestolnica poznata po kipu Male sirene?",
+          "category": "Geografija",
+          "explanation": "Mala sirena stoji u Kopenhagenu.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Kopenhagen",
+            "Copenhagen",
+            "København"
+          ]
         },
         {
           "index": 1,
-          "text": "Dan 22, pitanje 2: Testno pitanje za advent kviz (q212)",
+          "type": "choice",
+          "text": "Koja je najveća pustinja na Zemlji ako uračunamo i polarne?",
+          "category": "Geografija",
+          "explanation": "Antarktika je najveća (polarna) pustinja.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q212 (tocno)"
+              "text": "Sahara"
             },
             {
               "id": "b",
-              "text": "Opcija B za q212"
+              "text": "Gobi"
             },
             {
               "id": "c",
-              "text": "Opcija C za q212"
+              "text": "Antarktika"
             },
             {
               "id": "d",
-              "text": "Opcija D za q212"
+              "text": "Kalahari"
             }
           ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 212 na dan 22."
+          "correctAnswer": "c"
         },
         {
           "index": 2,
-          "text": "Dan 22, pitanje 3: Testno pitanje za advent kviz (q213)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q213"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q213 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q213"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q213"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 213 na dan 22."
+          "type": "text",
+          "text": "Tko je napisao „Gospodara prstenova”?",
+          "category": "Književnost",
+          "explanation": "Autor je J. R. R. Tolkien.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Tolkien",
+            "J. R. R. Tolkien",
+            "JRR Tolkien"
+          ]
         },
         {
           "index": 3,
-          "text": "Dan 22, pitanje 4: Testno pitanje za advent kviz (q214)",
+          "type": "choice",
+          "text": "Što nastaje kad se natrij baci u vodu? (najuočljiviji efekt)",
+          "category": "Kemija",
+          "explanation": "Natrij burno reagira s vodom (oslobađa se vodik, može planuti).",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q214"
+              "text": "Ništa"
             },
             {
               "id": "b",
-              "text": "Opcija B za q214"
+              "text": "Burna reakcija / plamen / vodik"
             },
             {
               "id": "c",
-              "text": "Opcija C za q214 (tocno)"
+              "text": "Smrzavanje vode"
             },
             {
               "id": "d",
-              "text": "Opcija D za q214"
+              "text": "Voda postaje ulje"
             }
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 214 na dan 22."
+          "correctAnswer": "b"
         },
         {
           "index": 4,
-          "text": "Dan 22, pitanje 5: Testno pitanje za advent kviz (q215)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q215"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q215"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q215"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q215 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 215 na dan 22."
+          "type": "text",
+          "text": "Tko je skladao „Malu noćnu muziku”?",
+          "category": "Glazba",
+          "explanation": "Skladao ju je Wolfgang Amadeus Mozart.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Mozart",
+            "Wolfgang Amadeus Mozart",
+            "W. A. Mozart"
+          ]
         },
         {
           "index": 5,
-          "text": "Dan 22, pitanje 6: Testno pitanje za advent kviz (q216)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q216 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q216"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q216"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q216"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 216 na dan 22."
+          "type": "text",
+          "text": "Pravokutnik ima stranice 9 i 4. Koliki je opseg?",
+          "category": "Matematika",
+          "explanation": "Opseg = 2×(9+4) = 26.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "26",
+            "26 cm",
+            "dvadeset šest"
+          ]
         },
         {
           "index": 6,
-          "text": "Dan 22, pitanje 7: Testno pitanje za advent kviz (q217)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q217"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q217 (tocno)"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q217"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q217"
-            }
-          ],
-          "correctAnswer": "b",
-          "explanation": "Objasnjenje za pitanje 217 na dan 22."
+          "type": "text",
+          "text": "Koji vitamin nastaje u koži uz sunčevu svjetlost?",
+          "category": "Biologija",
+          "explanation": "Uz UV svjetlost nastaje vitamin D.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "D",
+            "vitamin D",
+            "D3"
+          ]
         },
         {
           "index": 7,
-          "text": "Dan 22, pitanje 8: Testno pitanje za advent kviz (q218)",
+          "type": "choice",
+          "text": "Koji je službeni jezik Brazila?",
+          "category": "Opće znanje",
+          "explanation": "U Brazilu je službeni portugalski.",
+          "timeLimitSec": 30,
+          "bonus": false,
           "options": [
             {
               "id": "a",
-              "text": "Opcija A za q218"
+              "text": "Španjolski"
             },
             {
               "id": "b",
-              "text": "Opcija B za q218"
+              "text": "Engleski"
             },
             {
               "id": "c",
-              "text": "Opcija C za q218 (tocno)"
+              "text": "Portugalski"
             },
             {
               "id": "d",
-              "text": "Opcija D za q218"
+              "text": "Francuski"
             }
           ],
-          "correctAnswer": "c",
-          "explanation": "Objasnjenje za pitanje 218 na dan 22."
+          "correctAnswer": "c"
         },
         {
           "index": 8,
-          "text": "Dan 22, pitanje 9: Testno pitanje za advent kviz (q219)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q219"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q219"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q219"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q219 (tocno)"
-            }
-          ],
-          "correctAnswer": "d",
-          "explanation": "Objasnjenje za pitanje 219 na dan 22."
+          "type": "text",
+          "text": "Koliko igrača jedne košarkaške petorke istodobno igra?",
+          "category": "Sport",
+          "explanation": "Na parketu je 5 igrača jedne momčadi.",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "5",
+            "pet"
+          ]
         },
         {
           "index": 9,
-          "text": "Dan 22, pitanje 10: Testno pitanje za advent kviz (q220)",
-          "options": [
-            {
-              "id": "a",
-              "text": "Opcija A za q220 (tocno)"
-            },
-            {
-              "id": "b",
-              "text": "Opcija B za q220"
-            },
-            {
-              "id": "c",
-              "text": "Opcija C za q220"
-            },
-            {
-              "id": "d",
-              "text": "Opcija D za q220"
-            }
-          ],
-          "correctAnswer": "a",
-          "explanation": "Objasnjenje za pitanje 220 na dan 22."
+          "type": "text",
+          "text": "Koji je najviši vrh Hrvatske?",
+          "category": "Geografija",
+          "explanation": "Najviši vrh je Dinara (Sinjal).",
+          "timeLimitSec": 30,
+          "bonus": false,
+          "options": [],
+          "acceptedAnswers": [
+            "Dinara",
+            "Sinjal",
+            "Dinara Sinjal"
+          ]
+        },
+        {
+          "index": 10,
+          "type": "text",
+          "text": "Imam dva novčića. Zbroj je 30 lipa, a jedan nije nikl od 10 lipa. Koji su? (upiši iznose, npr. 20 i 10)",
+          "category": "Bonus",
+          "explanation": "Jedan nije nikl od 10 — ali drugi jest: 20 + 10 = 30.",
+          "timeLimitSec": 30,
+          "bonus": true,
+          "options": [],
+          "acceptedAnswers": [
+            "20 i 10",
+            "10 i 20",
+            "20, 10",
+            "10, 20",
+            "20 lipa i 10 lipa"
+          ]
         }
       ]
     },

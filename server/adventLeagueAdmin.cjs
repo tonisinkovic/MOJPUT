@@ -498,6 +498,7 @@ module.exports = {
   saveAdventDays,
   validateDayKey,
   validateQuestion,
+  normalizeQuestion,
   getDayByKey,
   upsertDay,
   upsertQuestion,
